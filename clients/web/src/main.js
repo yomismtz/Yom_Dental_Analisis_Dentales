@@ -1,22 +1,61 @@
 import './style.css';
 
+const birds = [
+  {name:'Agaporni', image:'Agapornis colorido en rama.png', audio:'agaporni.mp3', colors:['#D96B52','#F2C46D','#76A88D']},
+  {name:'Búho real', image:'Búho real sobre rama con hojas.png', audio:'buho real.mp3', colors:['#6B5748','#C8A878','#879B8C']},
+  {name:'Ninfa', image:'Cacatúa Ninfa Adorable en Perfil.png', audio:'ninfa.mp3', colors:['#E5A35A','#E7D5B4','#A96D55']},
+  {name:'Colibrí', image:'Colibrí turquesa sobre rama y hojas.png', audio:'colibri.mp3', colors:['#168F91','#55C5B5','#E2B95C']},
+  {name:'Cuervo', image:'Cuervo caricaturesco en rama.png', audio:'cuervo.mp3', colors:['#343B48','#6B7891','#B2A7A0']},
+  {name:'Faisán', image:'Faisán colorido de estilo caricaturesco.png', audio:'faisan.mp3', colors:['#A84D35','#D5A34E','#467B68']},
+  {name:'Guacamaya roja', image:'Guacamaya roja colorida en vuelo.png', audio:'guacamaya roja.mp3', colors:['#C83C32','#E9B94D','#2E8B72']},
+  {name:'Guacamayo azul', image:'Guacamayo azul y amarillo caricaturesco.png', audio:'guacamayo azul.mp3', colors:['#2774B9','#E7C64D','#54A7A0']},
+  {name:'Gallo', image:'Gallo caricaturesco multicolor con cola majestuosa.png', audio:'gallo.mp3', colors:['#B84A3D','#D7A747','#477C59']},
+  {name:'Pavo real', image:'Pavo caricaturesco con cola vibrante.png', audio:'pavo real.mp3', colors:['#247D85','#3576A4','#C7A64D']},
+  {name:'Quetzal', image:'Quetzal Adorable de Plumas Esmeralda.png', audio:'quetzal.mp3', colors:['#18866C','#3AAE91','#D8BA61']},
+  {name:'Tucán', image:'Tucán colorido de estilo mascotín.png', audio:'tucan.mp3', colors:['#263B43','#E5A83E','#D85B45']}
+];
+
+const raw = name => 'https://raw.githubusercontent.com/yomismtz/Yom_Dental_Analisis_Dentales/develop/desktop-foundation/app/' + encodeURIComponent(name).replaceAll('%2F','/');
 const app = document.querySelector('#app');
 app.innerHTML = `
   <main class="shell">
     <header class="topbar">
-      <img class="brand" src="/src/Logotipo%20Yom%20Dental%20con%20Colibr%C3%AD.png" alt="YOM Dental" />
-      <span class="eyebrow">PLATAFORMA DE ANÁLISIS ODONTOLÓGICO</span>
+      <img class="brand" src="${raw('Colibrí vectorial de colores vibrantes.png')}" alt="Colibrí YOM Dental" />
+      <div><strong>YOM DENTAL</strong><span class="eyebrow">ANÁLISIS ODONTOLÓGICO</span></div>
+      <span class="top-note">Identidad de aves</span>
     </header>
     <section class="hero">
-      <p class="eyebrow">YOM DENTAL</p>
-      <h1>Análisis odontológico<br><em>con criterio clínico.</em></h1>
-      <p class="intro">Entorno web en preparación. Esta vista confirma la compilación y publicación del cliente web; los módulos clínicos de escritorio todavía no están portados a esta versión.</p>
+      <p class="eyebrow">COLECCIÓN DE AVES</p>
+      <h1>La identidad visual<br><em>vuelve a sus raíces.</em></h1>
+      <p class="intro">Selecciona un ave para cambiar el ambiente visual. Cada una conserva su ilustración, su paleta y su grabación característica.</p>
     </section>
-    <section class="modules" aria-label="Módulos en desarrollo">
-      <article><span>01</span><h2>Cefalometría</h2><p>Base de cálculos disponible para integración.</p></article>
-      <article><span>02</span><h2>Análisis panorámico</h2><p>Flujo académico pendiente de adaptación web.</p></article>
-      <article><span>03</span><h2>Levandoski</h2><p>Módulo de escritorio pendiente de adaptación web.</p></article>
+    <section class="bird-grid" aria-label="Seleccionar ave">
+      ${birds.map((b,i)=>`<article class="bird-card ${i===0?'selected':''}" data-index="${i}" tabindex="0">
+        <div class="bird-art"><img src="${raw(b.image)}" alt="${b.name}" loading="lazy"></div>
+        <div class="bird-info"><h2>${b.name}</h2><div class="swatches">${b.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</div>
+        <button class="sound" data-sound="${i}" type="button">▶ Escuchar ave</button></div>
+      </article>`).join('')}
     </section>
-    <footer>Vista de validación web · No sustituye la aplicación clínica de escritorio.</footer>
-  </main>
-`;
+    <footer>YOM Dental · Identidad visual de aves · Los módulos clínicos web continúan en integración.</footer>
+  </main>`;
+
+let activeAudio = null;
+function selectBird(index){
+  const b=birds[index];
+  document.documentElement.style.setProperty('--bird-accent',b.colors[0]);
+  document.documentElement.style.setProperty('--bird-soft',b.colors[1]);
+  document.querySelectorAll('.bird-card').forEach((el,i)=>el.classList.toggle('selected',i===index));
+}
+document.querySelectorAll('.bird-card').forEach(card=>{
+  card.addEventListener('click',e=>{
+    if(e.target.closest('button')) return;
+    selectBird(Number(card.dataset.index));
+  });
+  card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectBird(Number(card.dataset.index));}});
+});
+document.querySelectorAll('[data-sound]').forEach(btn=>btn.addEventListener('click',()=>{
+  const b=birds[Number(btn.dataset.sound)];
+  if(activeAudio){activeAudio.pause();activeAudio=null;}
+  activeAudio=new Audio(raw(b.audio));
+  activeAudio.play().catch(()=>{btn.textContent='Audio no disponible';});
+}));
