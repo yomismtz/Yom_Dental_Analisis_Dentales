@@ -11,6 +11,7 @@ from .analysis_forms import fields_for
 from .panoramic_form import PanoramicAnalysisDialog
 from .levandoski import LevandoskiDialog
 from .little import LittleDialog
+from .incisor_height import IncisorHeightDialog
 from .moyers import MoyersDialog
 from .photo_analysis import PhotoAnalysisDialog
 from .database import Database
@@ -1262,6 +1263,12 @@ class Workspace(QWidget):
             media=self.db.get_media_for_slot(self.pid,"panoramic")
             image_path=media["current_path"] if media else None
             dlg=LevandoskiDialog(image_path,existing,self)
+        elif key in ("incisor_height_upper", "incisor_height_lower"):
+            arch = "Superior" if key == "incisor_height_upper" else "Inferior"
+            slot = "model_upper_front" if key == "incisor_height_upper" else "model_lower_front"
+            media = self.db.get_media_for_slot(self.pid, slot)
+            image_path = media["current_path"] if media else None
+            dlg = IncisorHeightDialog(image_path, arch, existing, self)
         elif key in ("little_upper", "little_lower"):
             arch = "Superior" if key == "little_upper" else "Inferior"
             slot = "model_upper_occlusal" if key == "little_upper" else "model_lower_occlusal"
