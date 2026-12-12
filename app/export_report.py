@@ -91,6 +91,22 @@ def _analysis_display_rows(key, record):
                 rows.append((f"Registro previo · {label}", value))
         return rows, False
 
+    if key in ("incisor_height_upper", "incisor_height_lower"):
+        measurements = values.get("Mediciones por diente", {}) or {}
+        for tooth, result in measurements.items():
+            rows.append((
+                f"{tooth} · {result.get('diente', 'Incisivo central')}",
+                result.get("altura_clinica_mm") if result.get("altura_clinica_mm") is not None else "Pendiente de calibración o puntos",
+                "", "", result.get("lado", ""),
+            ))
+        if values.get("Píxeles por mm"):
+            rows.append((
+                "Calibración",
+                f"{values.get('Distancia de calibración · mm', '—')} mm",
+                "", "", f"{float(values['Píxeles por mm']):.4f} px/mm",
+            ))
+        return rows, True
+
     if key == "steiner":
         results = values.get("Resultados", {}) or {}
         for measure, result in results.items():
