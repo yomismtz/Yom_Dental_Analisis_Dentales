@@ -28,7 +28,7 @@ ANALYSES = {
  "maturation_integration":"Integración de maduración","carpal":"Maduración esquelética · radiografía carpal",
  "intermaxillary":"Relaciones intermaxilares","moyers":"Moyers I · 75 %",
  "nance_carey":"Discrepancia óseo-dentaria · Nance y Carey","tanaka_johnston":"Tanaka-Johnston",
- "baume":"Baumé","palatal_height":"Altura del paladar","facial_frontal":"Análisis facial frontal",
+ "baume":"Baumé","palatal_height":"Altura del paladar","incisor_height_upper":"Altura clínica de incisivos centrales superiores","incisor_height_lower":"Altura clínica de incisivos centrales inferiores","facial_frontal":"Análisis facial frontal",
  "facial_profile":"Análisis facial de perfil","facial_midlines":"Líneas medias",
  "smile":"Análisis de sonrisa","facial_symmetry":"Simetrías horizontales · quintos",
  "facial_levels":"Análisis de niveles faciales","facial_contour":"Análisis de contorno facial",
@@ -47,6 +47,8 @@ for key in ("intra_right","intra_left","intra_frontal","intra_upper","intra_lowe
  "model_lower_right","model_lower_left","model_lower_front","model_lower_occlusal",
  "model_both_right","model_both_left","model_both_front"):
     BY_SLOT[key]=["intermaxillary","moyers","nance_carey","tanaka_johnston","baume","palatal_height"]
+BY_SLOT["model_upper_front"].append("incisor_height_upper")
+BY_SLOT["model_lower_front"].append("incisor_height_lower")
 BY_SLOT["model_upper_occlusal"].append("little_upper")
 BY_SLOT["model_lower_occlusal"].append("little_lower")
 
