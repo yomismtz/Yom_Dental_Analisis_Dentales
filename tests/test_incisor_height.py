@@ -78,7 +78,7 @@ def test_dialog_selects_the_correct_fdi_teeth(qapp):
     lower.close()
 
 
-def test_un calibrated_measurements_are_not_reported_as_millimeters(qapp):
+def test_uncalibrated_measurements_are_not_reported_as_millimeters(qapp):
     dialog = IncisorHeightDialog(arch="Superior")
     dialog.points["11"] = {"gingival": (10, 10), "incisal": (10, 60)}
     status, values, _, _ = dialog.values()
