@@ -11,6 +11,32 @@ from PySide6.QtWidgets import (
 )
 
 
+def calibrate_pixels_per_mm(pixel_distance, known_mm):
+    """Return image scale after validating both measured and known distances."""
+    pixel_distance = float(pixel_distance)
+    known_mm = float(known_mm)
+    if not math.isfinite(pixel_distance) or pixel_distance <= 0:
+        raise ValueError("La distancia en píxeles debe ser positiva y finita.")
+    if not math.isfinite(known_mm) or known_mm <= 0:
+        raise ValueError("La distancia conocida debe ser positiva y finita.")
+    return pixel_distance / known_mm
+
+
+def measure_height_mm(gingival, incisal, pixels_per_mm):
+    """Measure the straight-line distance between two anatomical points."""
+    if gingival is None or incisal is None or pixels_per_mm is None:
+        return None
+    scale = float(pixels_per_mm)
+    if not math.isfinite(scale) or scale <= 0:
+        raise ValueError("La escala debe ser positiva y finita.")
+    if len(gingival) != 2 or len(incisal) != 2:
+        raise ValueError("Cada punto debe contener coordenadas x e y.")
+    coordinates = tuple(float(v) for v in (*gingival, *incisal))
+    if not all(math.isfinite(v) for v in coordinates):
+        raise ValueError("Las coordenadas deben ser finitas.")
+    return math.dist(coordinates[:2], coordinates[2:]) / scale
+
+
 class HeightCanvas(QGraphicsView):
     point_placed = Signal(float, float)
 
@@ -264,7 +290,7 @@ class IncisorHeightDialog(QDialog):
                 10.0, 0.01, 1000.0, 2
             )
             if ok and millimeters > 0:
-                self.pixels_per_mm = pixel_distance / millimeters
+                self.pixels_per_mm = calibrate_pixels_per_mm(pixel_distance, millimeters)
                 self.calibration_mm = millimeters
                 self.image_status.setText("Escala calibrada para esta imagen.")
             else:
@@ -297,7 +323,7 @@ class IncisorHeightDialog(QDialog):
             pair = self.points[tooth]
             height = None
             if "gingival" in pair and "incisal" in pair and self.pixels_per_mm:
-                height = math.dist(pair["gingival"], pair["incisal"]) / self.pixels_per_mm
+                height = measure_height_mm(pair["gingival"], pair["incisal"], self.pixels_per_mm)
                 complete += 1
             side = "Derecho" if tooth in ("11", "41") else "Izquierdo"
             values = [tooth, side, f"{height:.2f}" if height is not None else "—"]
@@ -320,8 +346,7 @@ class IncisorHeightDialog(QDialog):
         for tooth in self.teeth:
             pair = self.points[tooth]
             height = (
-                math.dist(pair["gingival"], pair["incisal"]) / self.pixels_per_mm
-                if self.pixels_per_mm and "gingival" in pair and "incisal" in pair else None
+                measure_height_mm(pair.get("gingival"), pair.get("incisal"), self.pixels_per_mm)
             )
             measurements[tooth] = {
                 "diente": self.tooth_labels[tooth],
