@@ -510,7 +510,7 @@ body,body *{font-style:var(--avis-font-style,normal)}
 
 /* AVIS · panel de accesibilidad tipográfica */
 :root{--avis-font-weight:400;--avis-font-style:normal}
-body *{
+body *:not(.typography-preview):not(.typography-preview *){
   font-family:var(--avis-font-family)!important;
   font-weight:var(--avis-font-weight)!important;
   font-style:var(--avis-font-style)!important;
