@@ -131,7 +131,7 @@ export default function Panoramic({ onBack }: { onBack: () => void }) {
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob); const anchor = document.createElement("a");
-    anchor.href = url; anchor.download = "YomDental_Panoramica_resultados.json"; anchor.click(); URL.revokeObjectURL(url);
+    anchor.href = url; anchor.download = "YomDental_Panoramica_resultados.json"; document.body.appendChild(anchor); anchor.click(); anchor.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
 
   async function exportReport() {
