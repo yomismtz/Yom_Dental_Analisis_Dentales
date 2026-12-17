@@ -232,19 +232,71 @@ export function getAvisPalette(id: string): AvisPalette {
   return AVIS_PALETTES.find((palette) => palette.id === id) ?? AVIS_PALETTES[1];
 }
 
+function hexRgb(hex: string): [number, number, number] {
+  const value = hex.replace("#", "");
+  return [0, 2, 4].map((index) => parseInt(value.slice(index, index + 2), 16)) as [number, number, number];
+}
+
+function luminance(hex: string): number {
+  const channels = hexRgb(hex).map((channel) => {
+    const value = channel / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+function contrastRatio(first: string, second: string): number {
+  const values = [luminance(first), luminance(second)].sort((a, b) => b - a);
+  return (values[0] + 0.05) / (values[1] + 0.05);
+}
+
+function blendWithWhite(hex: string, amount: number): string {
+  const channels = hexRgb(hex).map((channel) => Math.round(channel + (255 - channel) * amount));
+  return "#" + channels.map((channel) => channel.toString(16).padStart(2, "0")).join("");
+}
+
+function darkenUntilReadable(hex: string, against = "#FFFFFF"): string {
+  let result = hex;
+  for (let amount = 0; amount <= 0.8 && contrastRatio(result, against) < 4.5; amount += 0.04) {
+    const channels = hexRgb(hex).map((channel) => Math.round(channel * (1 - amount)));
+    result = "#" + channels.map((channel) => channel.toString(16).padStart(2, "0")).join("");
+  }
+  return contrastRatio(result, against) >= 4.5 ? result : "#263238";
+}
+
+function readableSurface(hex: string, foreground: string): string {
+  let result = hex;
+  for (let amount = 0; amount <= 0.96 && contrastRatio(foreground, result) < 4.5; amount += 0.04) {
+    result = blendWithWhite(hex, amount);
+  }
+  return contrastRatio(foreground, result) >= 4.5 ? result : "#F4F6F5";
+}
+
 export function applyAvisPalette(palette: AvisPalette): void {
   const root = document.documentElement;
+  // Los colores de plumaje se conservan en los muestrarios; las superficies
+  // funcionales y los tonos de texto se ajustan para cumplir WCAG AA (4.5:1).
+  const plum = darkenUntilReadable(palette.colors.plum, "#FFFFFF");
+  const primary = darkenUntilReadable(palette.colors.primary);
+  const accent = darkenUntilReadable(palette.colors.accent);
+  const background = readableSurface(palette.colors.background, plum);
+  const soft = readableSurface(palette.colors.soft, plum);
+  const muted = contrastRatio(palette.colors.muted, "#FFFFFF") >= 4.5
+    ? palette.colors.muted
+    : darkenUntilReadable(palette.colors.muted);
   const variables: Record<string, string> = {
-    "--avis-plum": palette.colors.plum,
-    "--avis-primary": palette.colors.primary,
-    "--avis-accent": palette.colors.accent,
+    "--avis-plum": plum,
+    "--avis-primary": primary,
+    "--avis-accent": accent,
     "--avis-mint": palette.colors.mint,
-    "--avis-background": palette.colors.background,
-    "--avis-surface": palette.colors.surface,
-    "--avis-soft": palette.colors.soft,
+    "--avis-background": background,
+    "--avis-surface": "#FFFFFF",
+    "--avis-soft": soft,
     "--avis-border": palette.colors.border,
-    "--avis-text": palette.colors.text,
-    "--avis-muted": palette.colors.muted,
+    "--avis-text": contrastRatio(palette.colors.text, "#FFFFFF") >= 4.5
+      ? palette.colors.text
+      : darkenUntilReadable(palette.colors.text),
+    "--avis-muted": muted,
   };
   Object.entries(variables).forEach(([name, value]) => root.style.setProperty(name, value));
 }
