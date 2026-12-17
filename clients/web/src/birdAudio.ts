@@ -44,8 +44,9 @@ const CLIP_GAIN_DB: Partial<Record<PaletteId, number>> = {
   ninfa: 5.1,
   pavo_real: -0.3,
   tucan: 5.3,
-  // This source recording is exceptionally quiet; boost without re-encoding it.
-  agapornis: 22,
+  // This source recording is exceptionally quiet; stronger gain is needed
+  // to bring its perceived loudness close to the other bird calls.
+  agapornis: 30,
 };
 type AudioContextWithWebkit = typeof window & {
   webkitAudioContext?: typeof AudioContext;
