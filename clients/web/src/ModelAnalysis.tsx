@@ -170,7 +170,7 @@ export default function ModelAnalysis({onBack,paletteId}:{onBack:()=>void;palett
  const canExport=Object.values(images).some(Boolean);
  function exportJson(){
   const payload={application:"Yom Dental · Análisis Dentales",analysis:method,images:Object.fromEntries(Object.entries(images).map(([k,v])=>[k,v?{name:v.name,width:v.width,height:v.height}:null])),points,traces,sex,calibration,results:{little,carey,mixed},observations,conclusion,generatedAt:new Date().toISOString(),limitations:"Las medidas en mm dependen de una calibración física válida e independiente por imagen. Las predicciones de Moyers y Tanaka-Johnston son estimaciones estadísticas y requieren validación profesional."};
-  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="YomDental_Analisis_Modelos.json";a.click();URL.revokeObjectURL(url);
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="YomDental_Analisis_Modelos.json";document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),2000);
  }
  async function exportPdf(){
   const canvas=canvasRef.current;if(!canvas||!image){setError("Carga una imagen antes de generar el PDF.");return;}
