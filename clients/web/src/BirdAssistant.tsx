@@ -7,7 +7,7 @@ type Message = { role: "user" | "assistant"; content: string };
 export default function BirdAssistant({ palette, context }: { palette: AvisPalette; context: Record<string, unknown> }) {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<"chat" | "research">("chat");
-  const [messages, setMessages] = useState<Message[]>([{ role: "assistant", content: "Hola. Soy el asistente de AVIS. Puedo orientarte sobre los módulos, puntos anatómicos, colocación y conceptos odontológicos. También puedo ayudarte a localizar artículos científicos verificables." }]);
+  const [messages, setMessages] = useState<Message[]>([{ role: "assistant", content: "Hola, soy AVIS. ¿En qué puedo ayudarte?" }]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState("");
@@ -102,7 +102,7 @@ export default function BirdAssistant({ palette, context }: { palette: AvisPalet
         <p className="bird-assistant-disclaimer">Herramienta educativa y de búsqueda bibliográfica. Verifica los artículos originales; no sustituye el juicio clínico. No compartas datos identificables de pacientes.</p>
       </section>}
       <button type="button" className={"bird-assistant-launcher" + (open ? " is-open" : "")} onClick={() => setOpen((value) => !value)} aria-label={open ? "Cerrar asistente AVIS" : "Abrir asistente AVIS"} aria-expanded={open}>
-        <img src={palette.birdImage} alt="" /><span>{open ? "×" : "Pregúntale al ave"}</span>
+        <img src={palette.birdImage} alt="" /><span>{open ? "×" : "Pregúntale a AVIS"}</span>
       </button>
     </div>
   );
