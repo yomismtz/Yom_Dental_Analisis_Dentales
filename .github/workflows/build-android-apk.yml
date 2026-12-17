@@ -35,13 +35,10 @@ jobs:
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
       - name: Install Android client dependencies
         working-directory: clients/android
-        run: npm install
+        run: npm ci
       - name: Build web assets
         working-directory: clients/android
         run: npm run build:web
-      - name: Install TypeScript for Capacitor config
-        working-directory: clients/android
-        run: npm install --save-dev typescript
       - name: Generate Android project
         working-directory: clients/android
         run: npx cap add android
