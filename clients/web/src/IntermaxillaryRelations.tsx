@@ -162,7 +162,9 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
         ctx.fillText(code, point.x + 7, point.y - 8);
       }
     };
+    img.onerror = () => setError("No fue posible preparar la fotografía seleccionada.");
     img.src = image.url;
+    return () => { img.onload = null; img.onerror = null; img.src = ""; };
   }, [image, activeView, points, paletteId]);
 
   function loadImage(view: ViewKey, event: React.ChangeEvent<HTMLInputElement>) {
