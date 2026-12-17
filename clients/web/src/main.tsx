@@ -489,12 +489,26 @@ function App() {
                   <div><strong>Configuración de lectura</strong><small>Personaliza la interfaz sin modificar mediciones.</small></div>
                   <button type="button" className="typography-panel-close" onClick={() => setTypographyOpen(false)} aria-label="Cerrar configuración">×</button>
                 </div>
-                <label className="typography-setting-field">
-                  <span>Familia tipográfica</span>
-                  <select value={fontChoice} onChange={(event) => setFontChoice(event.target.value)} aria-label="Familia tipográfica de la interfaz">
-                    {FONT_FAMILIES.map((font) => <option key={font.id} value={font.id}>{font.label}</option>)}
-                  </select>
-                </label>
+                <div className="typography-setting-field">
+                  <span>Familia tipográfica · Selecciona una muestra</span>
+                  <div className="typography-font-list" role="listbox" aria-label="Familia tipográfica de la interfaz">
+                    {FONT_FAMILIES.map((font) => (
+                      <button
+                        type="button"
+                        key={font.id}
+                        role="option"
+                        aria-selected={fontChoice === font.id}
+                        className={`typography-font-option${fontChoice === font.id ? " is-selected" : ""}`}
+                        onClick={() => setFontChoice(font.id)}
+                      >
+                        <span className="typography-font-name">{font.label}</span>
+                        <span className="typography-font-sample" style={{fontFamily: font.stack, fontWeight: fontBold ? 700 : 400, fontStyle: fontItalic ? "italic" : "normal"}}>
+                          Análisis Dental · Aa Bb 0123
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 <label className="typography-setting-field">
                   <span>Tamaño de letra <b>{fontSize} px</b></span>
                   <input type="range" min="12" max="22" step="1" value={fontSize} onChange={(event) => setFontSize(Number(event.target.value))} aria-label="Tamaño de letra"/>
