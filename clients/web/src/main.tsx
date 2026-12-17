@@ -80,6 +80,7 @@ function App() {
       if (pendingObjectUrlRef.current) URL.revokeObjectURL(pendingObjectUrlRef.current);
       objectUrlRef.current = "";
       pendingObjectUrlRef.current = "";
+      if (imageRef.current) imageRef.current.src = "";
       imageRef.current = null;
       const canvas = canvasRef.current;
       if (canvas) {
@@ -143,6 +144,7 @@ function App() {
     if (pendingObjectUrlRef.current) URL.revokeObjectURL(pendingObjectUrlRef.current);
     objectUrlRef.current = "";
     pendingObjectUrlRef.current = "";
+    if (imageRef.current) imageRef.current.src = "";
     imageRef.current = null;
     setImageUrl("");
     setFileName("");
