@@ -593,3 +593,54 @@ body *:not(.typography-preview):not(.typography-preview *){
     z-index:1202;
   }
 }
+
+
+/* AVIS · Configuración como ventana modal adaptada a cada paleta */
+.typography-settings-wrap{width:auto;justify-content:center}
+.typography-settings-trigger{
+  width:44px;height:44px;min-width:44px;min-height:44px;
+  padding:0;border-radius:13px;
+}
+.typography-settings-trigger>span:first-child{font-size:23px!important}
+.typography-settings-backdrop{
+  position:fixed;inset:0;z-index:1200;width:100%;height:100%;
+  margin:0;padding:0;border:0;border-radius:0;
+  background:color-mix(in srgb,var(--avis-primary) 17%,rgba(20,31,43,.66));
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  cursor:default;
+}
+.typography-settings-panel{
+  position:fixed;top:50%;left:50%;right:auto;bottom:auto;
+  z-index:1201;transform:translate(-50%,-50%);
+  width:min(440px,calc(100vw - 32px));
+  max-width:calc(100vw - 32px);
+  max-height:calc(100dvh - 36px);
+  padding:20px;
+  border:1px solid color-mix(in srgb,var(--avis-primary) 42%,var(--avis-border));
+  border-top:4px solid var(--avis-primary);
+  border-radius:20px;
+  background:color-mix(in srgb,var(--avis-soft) 72%,var(--avis-surface));
+  color:var(--avis-plum);
+  box-shadow:0 24px 80px rgba(15,28,40,.34);
+  text-align:left;
+}
+.typography-panel-heading{align-items:center}
+.typography-panel-heading strong{color:var(--avis-plum)}
+.typography-setting-field select{background:var(--avis-surface)}
+.typography-toggle-row label{background:color-mix(in srgb,var(--avis-surface) 72%,var(--avis-soft))}
+.typography-preview{background:color-mix(in srgb,var(--avis-surface) 62%,var(--avis-soft))}
+.typography-reset{
+  background:var(--avis-primary);color:white;
+  border:1px solid color-mix(in srgb,var(--avis-primary) 75%,black);
+}
+@media(max-width:700px){
+  .typography-settings-wrap{width:auto;justify-content:center}
+  .typography-settings-trigger{width:44px;justify-content:center}
+  .typography-settings-panel{
+    position:fixed;top:50%;left:50%;right:auto;bottom:auto;
+    width:calc(100vw - 24px);max-width:440px;
+    max-height:calc(100dvh - 28px);margin:0;
+    padding:16px;border-radius:18px;
+    transform:translate(-50%,-50%);
+  }
+}
