@@ -9,44 +9,7 @@
 @media(max-width:700px){.yomdental-mark{width:34px;height:34px;flex-basis:34px;margin-inline:4px;}}
 
 /* AVIS bird assistant */
-.bird-assistant-root{position:fixed;right:22px;bottom:20px;z-index:1000;font-family:inherit}
-.bird-assistant-launcher{display:flex;align-items:center;gap:9px;padding:8px 14px 8px 8px;border:1px solid var(--avis-border);border-radius:999px;background:var(--avis-surface);color:var(--avis-plum);box-shadow:0 8px 28px rgba(25,45,55,.2);font-size:12px;font-weight:800}
-.bird-assistant-launcher img{width:42px;height:42px;object-fit:contain;border-radius:50%;background:var(--avis-soft)}
-.bird-assistant-launcher.is-open{padding-right:12px}
-.bird-assistant-launcher span{white-space:nowrap}
-.bird-assistant-panel{position:absolute;right:0;bottom:64px;width:min(390px,calc(100vw - 28px));height:min(620px,calc(100dvh - 110px));display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--avis-border);border-radius:18px;background:var(--avis-surface);box-shadow:0 16px 54px rgba(25,45,55,.24);color:var(--avis-plum)}
-.bird-assistant-header{display:flex;align-items:center;gap:11px;padding:13px 14px;background:var(--avis-soft);border-bottom:1px solid var(--avis-border)}
-.bird-assistant-header img{width:45px;height:45px;object-fit:contain;border-radius:12px;background:var(--avis-surface)}
-.bird-assistant-header div{display:flex;flex:1;flex-direction:column;gap:3px}
-.bird-assistant-header strong{font-size:14px}
-.bird-assistant-header small{font-size:10px;color:var(--avis-muted)}
-.bird-assistant-close{padding:3px 9px;background:transparent;font-size:25px;color:var(--avis-muted)}
-.bird-assistant-tabs{display:flex;gap:5px;padding:9px 12px;border-bottom:1px solid var(--avis-border)}
-.bird-assistant-tabs button{flex:1;padding:9px 6px;background:transparent;color:var(--avis-muted);font-size:11px;font-weight:700}
-.bird-assistant-tabs button.active{background:var(--avis-soft);color:var(--avis-plum)}
-.bird-assistant-messages,.bird-articles{flex:1;min-height:0;overflow-y:auto;padding:12px}
-.bird-message{max-width:92%;margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--avis-soft)}
-.bird-message.user{margin-left:auto;background:var(--avis-background)}
-.bird-message span{font-size:9px;font-weight:900;letter-spacing:.08em;color:var(--avis-accent)}
-.bird-message p{margin:5px 0 0;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-.bird-suggestions{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
-.bird-suggestions button{padding:7px 9px;border:1px solid var(--avis-border);background:var(--avis-background);font-size:10px;text-align:left}
-.bird-assistant-compose{display:flex;align-items:flex-end;gap:8px;padding:10px 12px;border-top:1px solid var(--avis-border)}
-.bird-assistant-compose textarea,.bird-research-form input{width:100%;min-width:0;border:1px solid var(--avis-border);border-radius:9px;padding:10px;background:var(--avis-background);color:var(--avis-plum);font:inherit;font-size:12px;resize:vertical}
-.bird-assistant-compose button{padding:10px 12px;font-size:11px}
-.bird-research-form{display:flex;flex-direction:column;gap:7px;padding:12px;border-bottom:1px solid var(--avis-border)}
-.bird-research-form label{font-size:11px;font-weight:800}
-.bird-research-form button{font-size:11px}
-.bird-articles article{display:flex;flex-direction:column;gap:6px;padding:11px 0;border-bottom:1px solid var(--avis-border)}
-.bird-articles article strong{font-size:12px;line-height:1.45}
-.bird-articles article p{margin:0;color:var(--avis-muted);font-size:10px;line-height:1.45}
-.bird-articles article small{font-size:10px;color:var(--avis-muted);line-height:1.4;overflow-wrap:anywhere}
-.bird-articles article a{color:var(--avis-primary);font-size:11px;font-weight:800;text-decoration:underline}
-.bird-research-empty,.bird-articles>p{font-size:11px;line-height:1.5;color:var(--avis-muted)}
-.bird-research-notice{padding:9px;border-radius:8px;background:var(--avis-soft);font-size:10px;line-height:1.5;color:var(--avis-muted)}
 .bird-assistant-error{margin:0;padding:9px 12px;background:#fff1f1;color:#9a2437;font-size:11px;line-height:1.45}
-.bird-assistant-disclaimer{margin:0;padding:8px 12px;background:var(--avis-background);color:var(--avis-muted);font-size:9px;line-height:1.45}
-@media(max-width:700px){.bird-assistant-root{right:12px;bottom:12px}.bird-assistant-panel{right:-2px;bottom:60px;width:min(390px,calc(100vw - 24px));height:min(650px,calc(100dvh - 92px))}.bird-assistant-launcher img{width:38px;height:38px}}
 
 
 /* Visual refinement · AVIS */
@@ -165,22 +128,11 @@ table{overflow:hidden}
 th{background:linear-gradient(90deg,var(--avis-soft),color-mix(in srgb,var(--avis-soft) 50%,white))}
 th:first-child{border-radius:10px 0 0 0}
 .download-button{min-height:46px}
-.bird-assistant-root{right:26px;bottom:24px}
-.bird-assistant-launcher{
   padding:9px 17px 9px 9px;border:1px solid rgba(191,220,212,.95);
   background:rgba(255,255,255,.94);backdrop-filter:blur(14px);
   box-shadow:0 12px 34px rgba(38,60,80,.2);font-size:12px;letter-spacing:.01em;
   transition:transform .2s ease,box-shadow .2s ease
 }
-.bird-assistant-launcher:hover{transform:translateY(-3px);box-shadow:0 16px 38px rgba(38,60,80,.24)}
-.bird-assistant-launcher img{width:44px;height:44px}
-.bird-assistant-panel{border-color:rgba(191,220,212,.95);box-shadow:0 24px 70px rgba(25,45,55,.28);border-radius:22px}
-.bird-assistant-header{background:linear-gradient(120deg,var(--avis-soft),rgba(255,255,255,.96))}
-.bird-assistant-header img{box-shadow:0 4px 12px rgba(38,60,80,.08)}
-.bird-assistant-tabs button.active{box-shadow:inset 0 -2px 0 var(--avis-primary)}
-.bird-message{border:1px solid rgba(191,220,212,.45);border-radius:15px 15px 15px 5px}
-.bird-message.user{border-radius:15px 15px 5px 15px;border-color:rgba(191,220,212,.55)}
-.bird-assistant-compose textarea:focus,.bird-research-form input:focus,.form-field textarea:focus,.calibration-input:focus{
   outline:none;border-color:var(--avis-primary);box-shadow:0 0 0 3px rgba(8,127,117,.11)
 }
 @media(max-width:700px){
@@ -198,9 +150,6 @@ th:first-child{border-radius:10px 0 0 0}
   .analysis-heading{gap:12px}
   .panel{padding:16px;border-radius:15px}
   .mode-row{padding:14px;border-radius:14px}
-  .bird-assistant-root{right:12px;bottom:12px}
-  .bird-assistant-launcher{padding:7px 12px 7px 7px}
-  .bird-assistant-launcher img{width:38px;height:38px}
 }
 @media(hover:none){
   .module-card:hover{transform:none;box-shadow:0 8px 26px rgba(38,60,80,.045)}
@@ -226,14 +175,13 @@ li::marker{color:var(--avis-primary);font-weight:800}
 }
 .panel li::marker,.guide li::marker,.automatic-conclusions li::marker{color:var(--avis-accent)}
 /* Avisos y cuadros informativos */
-.guide,.unit-notice,.placement-hint,.audio-notice,.bird-research-notice,
 .automatic-conclusions,.completion-hint{
   border-radius:14px;padding:15px 17px;line-height:1.65
 }
 .guide{background:linear-gradient(115deg,color-mix(in srgb,var(--avis-soft) 82%,white),var(--avis-surface))}
 .unit-notice{border:1px solid var(--avis-border);background:color-mix(in srgb,var(--avis-soft) 72%,white);color:var(--avis-plum)}
 .placement-hint{border:1px solid var(--avis-border);color:var(--avis-plum)}
-.error-text,.bird-assistant-error,[role="alert"]{
+.error-text,[role="alert"]{
   border:1px solid color-mix(in srgb,#b4233c 25%,white);
   border-radius:12px;padding:11px 14px;background:#fff5f5;color:#8f1d32
 }
@@ -290,9 +238,6 @@ tbody tr:nth-child(even){background:color-mix(in srgb,var(--avis-background) 55%
 tbody tr:hover{background:color-mix(in srgb,var(--avis-soft) 55%,white)}
 .point-chip{padding:7px 10px;border-radius:999px}
 .point-done{border-color:color-mix(in srgb,var(--avis-primary) 35%,var(--avis-border))}
-.bird-message{padding:12px 14px;box-shadow:0 3px 12px rgba(38,60,80,.035)}
-.bird-message p{line-height:1.65}
-.bird-assistant-compose textarea{min-height:44px}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
   outline:3px solid color-mix(in srgb,var(--avis-primary) 48%,white);outline-offset:2px
 }
@@ -401,7 +346,6 @@ body{font-family:var(--avis-font-family)}
 body *{font-family:var(--avis-font-family)!important}
 :where(p,li,label,button,input,select,textarea,td,th,small,.guide,.unit-notice,
 .placement-hint,.audio-notice,.clinical-note,.file-meta,.point-chip,.module-count,
-.bird-message p,.bird-assistant-tabs button,.bird-assistant-compose button){
   font-size:calc(var(--avis-font-size)*.875)!important;
 }
 :where(h1,.analysis-heading h1){font-size:calc(var(--avis-font-size)*1.85)!important;line-height:1.14}
@@ -786,8 +730,6 @@ tbody tr{transition:background .15s ease}
 .palette-control:hover{border-color:color-mix(in srgb,var(--avis-primary) 42%,var(--avis-border));box-shadow:0 8px 22px rgba(28,48,61,.08)}
 .palette-bird-icon{transition:transform .2s ease}
 .palette-control:hover .palette-bird-icon{transform:rotate(-4deg) scale(1.04)}
-.bird-assistant-launcher{border-color:color-mix(in srgb,var(--avis-primary) 26%,var(--avis-border))}
-.bird-assistant-launcher img{object-fit:contain}
 @media(max-width:700px){
   .hero{padding-top:34px;padding-bottom:28px}
   .grid{gap:14px}
