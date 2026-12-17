@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { buildPhotoReportPdf, loadAvisLogoDataUrl, loadAvisBirdIconDataUrl, loadAvisBirdWatermarkDataUrl, loadYomDentalLogoDataUrl, loadYomDentalWatermarkDataUrl } from "./pdfReport";
 import { renderPhotoReportImage } from "./reportImage";
@@ -42,6 +42,26 @@ export default function Panoramic({ onBack }: { onBack: () => void }) {
   const [format, setFormat] = useState<"pdf" | "jpeg" | "png">("pdf");
   const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
+  const readerRef = useRef<FileReader | null>(null);
+  const loadTokenRef = useRef(0);
+
+  useEffect(() => () => {
+    loadTokenRef.current += 1;
+    readerRef.current?.abort();
+    readerRef.current = null;
+    fileRef.current && (fileRef.current.value = "");
+  }, []);
+
+  function resetAnalysis(nextType: "select" | "systematic" | "levandoski" = "select") {
+    loadTokenRef.current += 1;
+    readerRef.current?.abort();
+    readerRef.current = null;
+    if (fileRef.current) fileRef.current.value = "";
+    setFileName(""); setPhotoDataUrl(""); setImageSize(null);
+    setAnswers({}); setDetails({}); setPresentTeeth([]);
+    setObservations(""); setConclusion(""); setStatus("En proceso");
+    setFormat("pdf"); setError(""); setAnalysisType(nextType);
+  }
 
   const completed = useMemo(() => REVIEW.filter((item) => Boolean(answers[item.id])).length, [answers]);
   const conclusions = useMemo(() => REVIEW.flatMap((item) => {
@@ -50,23 +70,29 @@ export default function Panoramic({ onBack }: { onBack: () => void }) {
     return [`${item.title}: ${answer}.${details[item.id] ? " " + details[item.id] : ""}`];
   }), [answers, details]);
 
-  if (analysisType === "levandoski") return <Levandoski onBack={() => setAnalysisType("select")} />;
+  if (analysisType === "levandoski") return <Levandoski onBack={() => resetAnalysis("select")} />;
   if (analysisType === "select") return <section className="analysis-page">
     <div className="analysis-heading"><div><button className="text-button" onClick={onBack}>← Volver al inicio</button><p className="eyebrow">YOM DENTAL · ANÁLISIS PANORÁMICO</p><h1>Radiografía panorámica</h1><p>Selecciona el tipo de análisis que deseas realizar.</p></div></div>
     <div className="workspace">
-      <button className="panel" style={{textAlign:"left",cursor:"pointer",minHeight:180}} onClick={() => setAnalysisType("systematic")}><h2>Análisis sistemático</h2><p>Revisión estructurada en 16 fases: calidad técnica, orientación, anatomía, dentición, soporte óseo y hallazgos.</p><strong>Iniciar revisión sistemática →</strong></button>
-      <button className="panel" style={{textAlign:"left",cursor:"pointer",minHeight:180}} onClick={() => setAnalysisType("levandoski")}><h2>Análisis de Levandoski</h2><p>Colocación de puntos anatómicos, trazado de líneas, mediciones bilaterales y cálculo de discrepancias derecha-izquierda.</p><strong>Iniciar análisis de Levandoski →</strong></button>
+      <button className="panel" style={{textAlign:"left",cursor:"pointer",minHeight:180}} onClick={() => resetAnalysis("systematic")}><h2>Análisis sistemático</h2><p>Revisión estructurada en 16 fases: calidad técnica, orientación, anatomía, dentición, soporte óseo y hallazgos.</p><strong>Iniciar revisión sistemática →</strong></button>
+      <button className="panel" style={{textAlign:"left",cursor:"pointer",minHeight:180}} onClick={() => resetAnalysis("levandoski")}><h2>Análisis de Levandoski</h2><p>Colocación de puntos anatómicos, trazado de líneas, mediciones bilaterales y cálculo de discrepancias derecha-izquierda.</p><strong>Iniciar análisis de Levandoski →</strong></button>
     </div>
   </section>;
   function loadImage(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
     if (file.type && !file.type.startsWith("image/")) { setError("Selecciona una imagen compatible."); return; }
+    const token = ++loadTokenRef.current;
+    readerRef.current?.abort();
     const reader = new FileReader();
+    readerRef.current = reader;
     reader.onload = () => {
+      if (token !== loadTokenRef.current) return;
+      readerRef.current = null;
       const url = String(reader.result ?? "");
       const image = new Image();
       image.onload = () => {
+        if (token !== loadTokenRef.current) return;
         const normalized = document.createElement("canvas");
         normalized.width = image.naturalWidth;
         normalized.height = image.naturalHeight;
@@ -78,10 +104,10 @@ export default function Panoramic({ onBack }: { onBack: () => void }) {
         setFileName(file.name);
         setError("");
       };
-      image.onerror = () => setError("No fue posible abrir la imagen seleccionada.");
+      image.onerror = () => { if (token === loadTokenRef.current) setError("No fue posible abrir la imagen seleccionada."); };
       image.src = url;
     };
-    reader.onerror = () => setError("No fue posible leer el archivo.");
+    reader.onerror = () => { if (token === loadTokenRef.current) setError("No fue posible leer el archivo."); readerRef.current = null; };
     reader.readAsDataURL(file);
     event.target.value = "";
   }
@@ -157,7 +183,7 @@ export default function Panoramic({ onBack }: { onBack: () => void }) {
   }
 
   return <section className="analysis-page">
-    <div className="analysis-heading"><div><button className="text-button" onClick={() => setAnalysisType("select")}>← Cambiar tipo de análisis</button><p className="eyebrow">YOM DENTAL · HERRAMIENTA WEB</p><h1>Revisión sistemática panorámica</h1><p>Registra los hallazgos en las 16 fases. La imagen y los datos se procesan localmente.</p></div><span className="module-count">{completed}/16 fases </span></div>
+    <div className="analysis-heading"><div><button className="text-button" onClick={() => resetAnalysis("select")}>← Cambiar tipo de análisis</button><p className="eyebrow">YOM DENTAL · HERRAMIENTA WEB</p><h1>Revisión sistemática panorámica</h1><p>Registra los hallazgos en las 16 fases. La imagen y los datos se procesan localmente.</p></div><span className="module-count">{completed}/16 fases </span></div>
     <div className="guide"><strong>Revisión panorámica sistemática</strong><p>Registra calidad técnica, anatomía, dentición, soporte óseo y hallazgos. Selecciona una opción por fase y añade localización o descripción cuando sea necesario. Las fases son una guía académica, no una lectura diagnóstica automática.</p></div>
     <div className="workspace">
       <section className="panel photo-panel">
