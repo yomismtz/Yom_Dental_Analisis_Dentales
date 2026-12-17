@@ -41,6 +41,9 @@ function App() {
   const [reportFormat, setReportFormat] = useState<"pdf" | "png" | "jpeg">("pdf");
   const [paletteAudioNotice, setPaletteAudioNotice] = useState("");
   const [paletteId, setPaletteId] = useState("colibri");
+  const [fontSize, setFontSize] = useState(16);
+  const [fontChoice, setFontChoice] = useState("inter");
+  const [pdfTypeface, setPdfTypeface] = useState("helvetica");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
   const objectUrlRef = useRef("");
@@ -74,6 +77,18 @@ function App() {
   useEffect(() => {
     applyAvisPalette(activePalette);
   }, [activePalette]);
+  useEffect(() => {
+    const root = document.documentElement;
+    const choices: Record<string, string> = {
+      inter: "Inter, system-ui, sans-serif", arial: "Arial, Helvetica, sans-serif",
+      georgia: "Georgia, serif", times: "\"Times New Roman\", Times, serif",
+      verdana: "Verdana, Geneva, sans-serif", tahoma: "Tahoma, Geneva, sans-serif",
+      trebuchet: "\"Trebuchet MS\", sans-serif", courier: "\"Courier New\", monospace",
+      garamond: "Garamond, \"Times New Roman\", serif", palatino: "\"Palatino Linotype\", Palatino, serif"
+    };
+    root.style.setProperty("--avis-font-size", `${fontSize}px`);
+    root.style.setProperty("--avis-font-family", choices[fontChoice] ?? choices.inter);
+  }, [fontSize, fontChoice]);
 
   useEffect(() => {
     return () => {
@@ -344,6 +359,7 @@ function App() {
         professionalConclusion: conclusion,
         generatedAt: new Date(),
         palette: activePalette.colors,
+        pdfTypeface,
         paletteName: activePalette.name,
         logoDataUrl: await loadAvisLogoDataUrl(activePalette.colors.background),
         clinicLogoDataUrl: await loadYomDentalLogoDataUrl(activePalette.colors, activePalette.clinicLogoImage),
@@ -426,6 +442,15 @@ function App() {
         </button>
         <div className="yomdental-mark" role="img" aria-label="YomDental · consultorio de la Dra. Yomira Salgado Martínez" />
         <div className="topbar-actions">
+          <div className="typography-control" aria-label="Personalizar tipografía">
+            <label><span>LETRA</span><select aria-label="Tipo de letra" value={fontChoice} onChange={(event) => setFontChoice(event.target.value)}>
+              <option value="inter">Inter</option><option value="arial">Arial</option><option value="georgia">Georgia</option><option value="times">Times New Roman</option><option value="verdana">Verdana</option><option value="tahoma">Tahoma</option><option value="trebuchet">Trebuchet MS</option><option value="courier">Courier New</option><option value="garamond">Garamond</option><option value="palatino">Palatino</option>
+            </select></label>
+            <label className="font-size-control"><span>TAMAÑO <b>{fontSize}px</b></span><input aria-label="Tamaño de letra" type="range" min="12" max="22" step="1" value={fontSize} onChange={(event) => setFontSize(Number(event.target.value))} /></label>
+            <label><span>TIPO EN PDF</span><select aria-label="Tipo de letra de informes PDF" value={pdfTypeface} onChange={(event) => setPdfTypeface(event.target.value)}>
+              <option value="helvetica">Helvetica</option><option value="helveticaOblique">Helvetica cursiva</option><option value="times">Times</option><option value="timesItalic">Times cursiva</option><option value="courier">Courier</option><option value="courierOblique">Courier cursiva</option><option value="helveticaBold">Helvetica negrita</option><option value="timesBold">Times negrita</option><option value="courierBold">Courier negrita</option><option value="helveticaBoldOblique">Helvetica negrita cursiva</option>
+            </select></label>
+          </div>
           <label className="palette-control" htmlFor="palette-select">
             <span>PALETA</span>
             <img className="palette-bird-icon" src={activePalette.birdImage} alt={`Ave de la paleta ${activePalette.name}`} />
@@ -487,11 +512,11 @@ function App() {
           <footer className="home-footer">Versión web de prueba. Utiliza fotografías ficticias o desidentificadas.</footer>
         </>
       ) : screen === "cephalometry" ? (
-        <Cephalometry onBack={returnHome} />
+        <Cephalometry onBack={returnHome} pdfTypeface={pdfTypeface} />
       ) : screen === "panoramic" ? (
-        <Panoramic onBack={returnHome} />
+        <Panoramic onBack={returnHome} pdfTypeface={pdfTypeface} />
       ) : screen === "models" ? (
-        <ModelAnalysis onBack={returnHome} paletteId={paletteId} />
+        <ModelAnalysis onBack={returnHome} paletteId={paletteId} pdfTypeface={pdfTypeface} />
       ) : screen === "age" ? (
         <DentalAge onBack={returnHome} />
       ) : (
