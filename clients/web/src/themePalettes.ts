@@ -201,6 +201,31 @@ export const AVIS_PALETTES: AvisPalette[] = [
       text: "#123B78", muted: "#123B78",
     },
   },
+
+  {
+    id: "gallo",
+    name: "Gallo",
+    bird: "🐓",
+    birdImage: import.meta.env.BASE_URL + "palette-birds/Gallo caricaturesco multicolor con cola majestuosa.png",
+    clinicLogoImage: import.meta.env.BASE_URL + "Logotipo Yom Dental con Colibrí.png",
+    swatches: ["#B84A3D", "#D7A747", "#477C59", "#F4E7C8", "#8F302C", "#E7A52B", "#315A42", "#282326"],
+    colors: {plum: "#282326", primary: "#B84A3D", accent: "#D7A747", mint: "#F4E7C8",
+      background: "#F4E7C8", surface: "#FFFFFF", soft: "#477C59", border: "#8F302C",
+      text: "#282326", muted: "#654638",
+    },
+  },
+  {
+    id: "cuervo",
+    name: "Cuervo",
+    bird: "🐦‍⬛",
+    birdImage: import.meta.env.BASE_URL + "palette-birds/Cuervo caricaturesco en rama.png",
+    clinicLogoImage: import.meta.env.BASE_URL + "Logotipo Yom Dental con Colibrí.png",
+    swatches: ["#343B48", "#6B7891", "#B2A7A0", "#E7E5E2", "#222832", "#8994A5", "#5A4D50", "#F7F6F3"],
+    colors: {plum: "#222832", primary: "#343B48", accent: "#6B7891", mint: "#F7F6F3",
+      background: "#F7F6F3", surface: "#FFFFFF", soft: "#B2A7A0", border: "#8994A5",
+      text: "#222832", muted: "#5A606C",
+    },
+  },
 ];
 
 export function getAvisPalette(id: string): AvisPalette {
