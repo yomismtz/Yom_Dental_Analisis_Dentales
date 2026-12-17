@@ -25,6 +25,7 @@ export type PhotoReportInput = {
   palette: PaletteColors;
   paletteName?: string;
   reportLabel?: string;
+  pdfTypeface?: string;
   logoDataUrl?: string;
   clinicLogoDataUrl?: string;
   clinicWatermarkDataUrl?: string;
@@ -400,13 +401,26 @@ function createPdf(input: PhotoReportInput): Uint8Array {
     photoBytes,
     ascii("\nendstream\nendobj\n"),
   ]);
+  const pdfFonts: Record<string, [string, string]> = {
+    helvetica: ["/Helvetica", "/Helvetica-Bold"],
+    helveticaOblique: ["/Helvetica-Oblique", "/Helvetica-BoldOblique"],
+    times: ["/Times-Roman", "/Times-Bold"],
+    timesItalic: ["/Times-Italic", "/Times-BoldItalic"],
+    courier: ["/Courier", "/Courier-Bold"],
+    courierOblique: ["/Courier-Oblique", "/Courier-BoldOblique"],
+    helveticaBold: ["/Helvetica-Bold", "/Helvetica-Bold"],
+    timesBold: ["/Times-Bold", "/Times-Bold"],
+    courierBold: ["/Courier-Bold", "/Courier-Bold"],
+    helveticaBoldOblique: ["/Helvetica-BoldOblique", "/Helvetica-BoldOblique"],
+  };
+  const selectedFonts = pdfFonts[input.pdfTypeface ?? "helvetica"] ?? pdfFonts.helvetica;
   const objects: Uint8Array[] = [
     ascii("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n"),
     ascii("2 0 obj\n<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>\nendobj\n"),
     ascii("3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> /XObject << " + page1XObjects + " >> >> /Contents 8 0 R >>\nendobj\n"),
     ascii("4 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> /XObject << " + page2XObjects + " >> >> /Contents 9 0 R >>\nendobj\n"),
-    ascii("5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n"),
-    ascii("6 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n"),
+    ascii(`5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont ${selectedFonts[0]} /Encoding /WinAnsiEncoding >>\nendobj\n`),
+    ascii(`6 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont ${selectedFonts[1]} /Encoding /WinAnsiEncoding >>\nendobj\n`),
     imageObject,
     concatBytes([ascii(`8 0 obj\n<< /Length ${ascii(page1).length} >>\nstream\n`), ascii(page1), ascii("\nendstream\nendobj\n")]),
     concatBytes([ascii(`9 0 obj\n<< /Length ${ascii(page2).length} >>\nstream\n`), ascii(page2), ascii("\nendstream\nendobj\n")]),
