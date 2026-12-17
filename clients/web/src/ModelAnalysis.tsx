@@ -83,7 +83,9 @@ export default function ModelAnalysis({onBack,paletteId}:{onBack:()=>void;palett
    if(calibrationLine.length===1){ctx.beginPath();ctx.arc(calibrationLine[0].x,calibrationLine[0].y,Math.max(4,img.naturalWidth/500),0,Math.PI*2);ctx.fillStyle="#E07A5F";ctx.fill();}
    if(calibrationLine.length===2){ctx.beginPath();ctx.moveTo(calibrationLine[0].x,calibrationLine[0].y);ctx.lineTo(calibrationLine[1].x,calibrationLine[1].y);ctx.strokeStyle="#E07A5F";ctx.lineWidth=Math.max(2,img.naturalWidth/800);ctx.stroke();}
   };
+  img.onerror=()=>setError("No fue posible preparar la vista de la imagen.");
   img.src=image.url;
+  return ()=>{img.onload=null;img.onerror=null;img.src="";};
  },[image,view,method,points,traces,calibration,calibrationPoints]);
  function resetModelData(){
   loadGeneration.current+=1;objectUrls.current.forEach(url=>URL.revokeObjectURL(url));objectUrls.current.clear();
