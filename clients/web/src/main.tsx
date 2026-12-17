@@ -177,6 +177,8 @@ function App() {
     const file = event.target.files?.[0];
     if (!file) return;
     clearImage();
+    setPoints({}); setSelectedPoint(""); setActivePoint(""); setVisualValues({});
+    setObservations(""); setConclusion(""); setStatus("En proceso");
     if (file.type && !file.type.startsWith("image/")) {
       setImageError("El archivo seleccionado no está identificado como una imagen compatible con el navegador.");
       return;
