@@ -77,13 +77,14 @@ export default function Cephalometry({ onBack }: { onBack: () => void }) {
     for(const [code,p] of Object.entries(result.calculated)){ctx.beginPath();ctx.arc(p.x,p.y,Math.max(3,imageSize.width/600),0,Math.PI*2);ctx.fillStyle="#F4C95D";ctx.fill();}
     if(calibrationPoints.length===2){ctx.strokeStyle="#E07A5F";ctx.beginPath();ctx.moveTo(calibrationPoints[0].x,calibrationPoints[0].y);ctx.lineTo(calibrationPoints[1].x,calibrationPoints[1].y);ctx.stroke();}
   },[imageUrl,imageSize,points,result.calculated,calibrationPoints]);
-  useEffect(()=>()=>{if(objectUrlRef.current)URL.revokeObjectURL(objectUrlRef.current);},[]);
+  useEffect(()=>()=>{if(objectUrlRef.current)URL.revokeObjectURL(objectUrlRef.current);objectUrlRef.current="";imageRef.current=null;const canvas=canvasRef.current;if(canvas){const ctx=canvas.getContext("2d");ctx?.clearRect(0,0,canvas.width,canvas.height);canvas.width=0;canvas.height=0;}},[]);
   function loadImage(event:React.ChangeEvent<HTMLInputElement>){const file=event.target.files?.[0];if(!file)return;
     if(file.type&&!file.type.startsWith("image/")){setError("Selecciona un archivo de imagen compatible.");return;}
     if(objectUrlRef.current)URL.revokeObjectURL(objectUrlRef.current);
+    objectUrlRef.current="";imageRef.current=null;setImageUrl("");setImageSize(null);setFileName("");setPoints({});setCalibrationPoints([]);setPxPerMm(null);
     const url=URL.createObjectURL(file),img=new Image();
     img.onload=()=>{imageRef.current=img;objectUrlRef.current=url;setImageUrl(url);setImageSize({width:img.naturalWidth,height:img.naturalHeight});setFileName(file.name);setPoints({});setCalibrationPoints([]);setPxPerMm(null);setFinalized(false);setError("");};
-    img.onerror=()=>{URL.revokeObjectURL(url);setError("No fue posible abrir la imagen.");};img.src=url;event.target.value="";
+    img.onerror=()=>{URL.revokeObjectURL(url);if(objectUrlRef.current===url)objectUrlRef.current="";imageRef.current=null;setImageUrl("");setImageSize(null);setFileName("");setError("No fue posible abrir la imagen.");};img.src=url;event.target.value="";
   }
   function handleCanvasClick(event:React.MouseEvent<HTMLCanvasElement>){if(!imageSize||finalized)return;const rect=event.currentTarget.getBoundingClientRect();const p={x:(event.clientX-rect.left)/rect.width*imageSize.width,y:(event.clientY-rect.top)/rect.height*imageSize.height};
     if(calibrationMode){const next=[...calibrationPoints,p];if(next.length===2){const px=distance(next[0],next[1]),mm=Number(knownDistance);if(px<=0||!Number.isFinite(mm)||mm<=0){setError("La distancia conocida debe ser mayor que cero.");setCalibrationPoints([]);return;}setCalibrationPoints(next);setPxPerMm(px/mm);setCalibrationMode(false);setError("");}else setCalibrationPoints(next);return;}
