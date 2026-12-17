@@ -696,3 +696,108 @@ body *:not(.typography-preview):not(.typography-preview *){
   font-size:16px!important;
   line-height:1.35;
 }
+
+
+/* AVIS · Pulido visual: jerarquía, microdetalles y estados */
+:root{
+  --avis-card-radius:22px;
+  --avis-card-line:color-mix(in srgb,var(--avis-primary) 18%,var(--avis-border));
+}
+.topbar{
+  border-color:color-mix(in srgb,var(--avis-primary) 20%,var(--avis-border));
+  box-shadow:0 10px 32px rgba(27,45,58,.055);
+}
+.brand-button{min-width:0}
+.brand-mark{transition:transform .25s ease,filter .25s ease}
+.brand-button:hover .brand-mark{transform:translateY(-2px) rotate(-2deg);filter:drop-shadow(0 7px 10px rgba(38,60,80,.16))}
+.brand-copy{min-width:0}
+.yomdental-mark{opacity:.82;transition:opacity .2s ease,transform .2s ease}
+.topbar:focus-within .yomdental-mark{opacity:1;transform:scale(1.04)}
+.hero{padding-top:54px;padding-bottom:42px}
+.hero-logo{filter:drop-shadow(0 14px 22px rgba(31,53,67,.09))}
+.hero-slogan{letter-spacing:-.052em;text-wrap:balance}
+.hero-description{max-width:600px}
+.grid{gap:20px}
+.module-card{
+  min-height:252px;
+  border:1px solid var(--avis-card-line);
+  border-radius:var(--avis-card-radius);
+  background:
+    radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--avis-soft) 58%,transparent),transparent 58%),
+    linear-gradient(150deg,#fff 0%,color-mix(in srgb,var(--avis-background) 35%,#fff) 100%);
+  box-shadow:0 9px 28px rgba(28,48,61,.055);
+}
+.module-card:before{
+  right:-32px;top:-44px;width:156px;height:156px;
+  background:radial-gradient(circle,color-mix(in srgb,var(--avis-accent) 12%,transparent),transparent 70%);
+  transition:transform .35s ease,opacity .35s ease;
+}
+.module-card:hover:before{transform:scale(1.18);opacity:.9}
+.module-card:after{
+  left:24px;right:24px;height:3px;
+  background:linear-gradient(90deg,var(--avis-primary),color-mix(in srgb,var(--avis-accent) 78%,var(--avis-primary)),transparent);
+}
+.module-card:nth-child(2):after{background:linear-gradient(90deg,var(--avis-accent),var(--avis-primary),transparent)}
+.module-card:nth-child(3):after{background:linear-gradient(90deg,var(--avis-primary),var(--avis-accent),transparent)}
+.module-card:nth-child(4):after{background:linear-gradient(90deg,var(--avis-accent),var(--avis-primary),transparent)}
+.module-card:nth-child(5):after{background:linear-gradient(90deg,var(--avis-primary),var(--avis-accent),transparent)}
+.module-card>span{
+  gap:8px;min-width:0;height:29px;padding:0 11px;
+  border:1px solid color-mix(in srgb,var(--avis-primary) 15%,var(--avis-border));
+  background:color-mix(in srgb,var(--avis-soft) 74%,white);
+  font-variant-numeric:tabular-nums;
+}
+.module-card-active>span:after{
+  content:"Disponible";font-size:9px;letter-spacing:.045em;font-weight:800;
+  color:var(--avis-primary);text-transform:uppercase;
+}
+.module-card:not(.module-card-active)>span:after{
+  content:"En integración";font-size:9px;letter-spacing:.035em;font-weight:800;
+  color:var(--avis-muted);text-transform:uppercase;
+}
+.module-card h2{margin-top:21px;line-height:1.22}
+.module-card p{max-width:36ch}
+.module-card button{
+  min-height:45px;border-radius:12px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+.module-card button:focus-visible{outline-offset:4px}
+.primary{letter-spacing:.005em}
+.analysis-heading{padding:4px 0 16px;border-bottom:1px solid color-mix(in srgb,var(--avis-border) 62%,transparent)}
+.analysis-heading h1{letter-spacing:-.05em}
+.panel,.mode-row{background:color-mix(in srgb,var(--avis-surface) 96%,var(--avis-background))}
+.panel{box-shadow:0 10px 30px rgba(28,48,61,.05)}
+.panel-heading h2{letter-spacing:-.035em}
+.panel-heading p{max-width:58ch}
+.guide{background:linear-gradient(110deg,color-mix(in srgb,var(--avis-soft) 82%,white),var(--avis-surface))}
+.unit-notice{border-color:color-mix(in srgb,var(--avis-primary) 17%,var(--avis-border))}
+.table-wrap{box-shadow:0 5px 18px rgba(28,48,61,.035)}
+tbody tr{transition:background .15s ease}
+.point-chip{min-height:32px;padding-inline:11px}
+.point-done{background:color-mix(in srgb,var(--avis-primary) 11%,white);border-color:color-mix(in srgb,var(--avis-primary) 36%,var(--avis-border))}
+.typography-settings-trigger{border-color:color-mix(in srgb,var(--avis-primary) 24%,var(--avis-border));transition:transform .18s ease,box-shadow .18s ease}
+.typography-settings-trigger:hover{transform:translateY(-2px) rotate(-4deg);box-shadow:0 8px 20px rgba(28,48,61,.13)}
+.typography-settings-panel{border-radius:22px;box-shadow:0 28px 90px rgba(15,28,40,.38)}
+.typography-font-list{scrollbar-width:thin;scrollbar-color:var(--avis-primary) transparent}
+.typography-font-option{transition:border-color .16s ease,background .16s ease,transform .16s ease}
+.typography-font-option:hover{transform:translateX(2px)}
+.typography-font-option.is-selected{box-shadow:inset 3px 0 0 var(--avis-primary)}
+.palette-control{transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.palette-control:hover{border-color:color-mix(in srgb,var(--avis-primary) 42%,var(--avis-border));box-shadow:0 8px 22px rgba(28,48,61,.08)}
+.palette-bird-icon{transition:transform .2s ease}
+.palette-control:hover .palette-bird-icon{transform:rotate(-4deg) scale(1.04)}
+.bird-assistant-launcher{border-color:color-mix(in srgb,var(--avis-primary) 26%,var(--avis-border))}
+.bird-assistant-launcher img{object-fit:contain}
+@media(max-width:700px){
+  .hero{padding-top:34px;padding-bottom:28px}
+  .grid{gap:14px}
+  .module-card{min-height:0;padding:22px 20px 19px;border-radius:18px}
+  .module-card h2{margin-top:18px}
+  .module-card p{max-width:none}
+  .module-card:after{left:20px;right:20px}
+  .analysis-heading{padding-bottom:13px}
+  .typography-settings-panel{border-radius:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  .brand-mark,.module-card:before,.typography-font-option,.palette-bird-icon{transition:none!important}
+}
