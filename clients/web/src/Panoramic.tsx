@@ -99,15 +99,18 @@ export default function Panoramic({ onBack }: { onBack: () => void }) {
         const context = normalized.getContext("2d");
         if (!context) { setError("No fue posible preparar la imagen panorámica."); return; }
         context.drawImage(image, 0, 0);
-        setPhotoDataUrl(normalized.toDataURL("image/jpeg", 0.94));
+        const normalizedDataUrl = normalized.toDataURL("image/jpeg", 0.94);
+        normalized.width = 0; normalized.height = 0;
+        setPhotoDataUrl(normalizedDataUrl);
         setImageSize({ width: image.naturalWidth, height: image.naturalHeight });
         setFileName(file.name);
         setError("");
+        image.onload = null; image.onerror = null; image.src = "";
       };
       image.onerror = () => { if (token === loadTokenRef.current) setError("No fue posible abrir la imagen seleccionada."); };
       image.src = url;
     };
-    reader.onerror = () => { if (token === loadTokenRef.current) setError("No fue posible leer el archivo."); readerRef.current = null; };
+    reader.onerror = () => { if (token === loadTokenRef.current) setError("No fue posible leer el archivo."); if (readerRef.current === reader) readerRef.current = null; };
     reader.readAsDataURL(file);
     event.target.value = "";
   }
