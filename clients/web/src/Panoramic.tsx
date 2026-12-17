@@ -102,7 +102,7 @@ export default function Panoramic({ onBack }: { onBack: () => void }) {
   async function exportReport() {
     if (!photoDataUrl || !imageSize) { setError("Carga la radiografía panorámica antes de generar el informe."); return; }
     try {
-      const paletteId = (() => { try { return window.localStorage.getItem("avis.palette") ?? "colibri"; } catch { return "colibri"; } })();
+      const paletteId = "colibri";
       const activePalette = getAvisPalette(paletteId);
       const palette = activePalette.colors;
       const results = REVIEW.map((item) => ({ label: item.title, value: answers[item.id] ?? "Pendiente", reference: details[item.id] || item.prompt }));
