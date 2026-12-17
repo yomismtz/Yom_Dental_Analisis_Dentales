@@ -50,9 +50,9 @@ export const AVIS_PALETTES: AvisPalette[] = [
     birdImage: import.meta.env.BASE_URL + "palette-birds/Búho real sobre rama con hojas.png",
     clinicLogoImage: import.meta.env.BASE_URL + "palette-logos/Logo YOM Dental en tonos búho.png",
     swatches: ["#805137", "#452B25", "#C68A32", "#F0E2C9", "#C6A77F", "#D4BD99", "#89847E", "#F7F3E9"],
-    colors: {plum: "#F7F3E9", primary: "#805137", accent: "#452B25", mint: "#F0E2C9",
+    colors: {plum: "#452B25", primary: "#805137", accent: "#452B25", mint: "#F0E2C9",
       background: "#F0E2C9", surface: "#FFFFFF", soft: "#D4BD99", border: "#89847E",
-      text: "#F7F3E9", muted: "#89847E",
+      text: "#33231D", muted: "#654735",
     },
   },
   {
