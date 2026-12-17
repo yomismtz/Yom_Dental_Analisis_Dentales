@@ -644,3 +644,55 @@ body *:not(.typography-preview):not(.typography-preview *){
     transform:translate(-50%,-50%);
   }
 }
+
+
+/* AVIS · Selector tipográfico con muestras reales por familia */
+.typography-font-list{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:7px;
+  max-height:250px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:3px 4px 3px 0;
+  margin-top:8px;
+}
+.typography-font-option{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:4px;
+  width:100%;
+  min-width:0;
+  padding:9px 11px;
+  border:1px solid var(--avis-border);
+  border-radius:10px;
+  background:var(--avis-surface);
+  color:var(--avis-text);
+  text-align:left;
+  cursor:pointer;
+}
+.typography-font-option:hover,
+.typography-font-option:focus-visible{
+  border-color:var(--avis-primary);
+  outline:2px solid color-mix(in srgb,var(--avis-primary) 24%,transparent);
+  outline-offset:1px;
+}
+.typography-font-option.is-selected{
+  border:2px solid var(--avis-primary);
+  padding:8px 10px;
+  background:color-mix(in srgb,var(--avis-soft) 58%,var(--avis-surface));
+}
+.typography-font-name{
+  color:var(--avis-muted);
+  font-family:var(--avis-font-family);
+  font-size:11px!important;
+  font-weight:700;
+}
+.typography-font-sample{
+  display:block;
+  overflow-wrap:anywhere;
+  color:var(--avis-text);
+  font-size:16px!important;
+  line-height:1.35;
+}
