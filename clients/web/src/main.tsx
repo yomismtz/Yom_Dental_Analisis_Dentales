@@ -5,6 +5,7 @@ import "./style.css";
 import { buildPhotoReportPdf, loadAvisLogoDataUrl, loadAvisBirdIconDataUrl, loadAvisBirdWatermarkDataUrl, loadYomDentalLogoDataUrl, loadYomDentalWatermarkDataUrl } from "./pdfReport";
 import { renderPhotoReportImage } from "./reportImage";
 import { AVIS_PALETTES, applyAvisPalette, getAvisPalette } from "./themePalettes";
+import BirdAssistant from "./BirdAssistant";
 import Cephalometry from "./Cephalometry";
 import Panoramic from "./Panoramic";
 import ModelAnalysis from "./ModelAnalysis";
@@ -620,6 +621,17 @@ function App() {
           </div>
         </section>
       )}
+      <BirdAssistant
+        palette={activePalette}
+        context={{
+          application: "AVIS · Análisis Odontológico Integral",
+          screen,
+          module: screen === "home" ? "Inicio" : screen === "photo" ? config.title : screen === "cephalometry" ? "Cefalometría lateral" : screen === "panoramic" ? "Análisis panorámico" : screen === "models" ? "Análisis de modelos dentales" : "Edad dental",
+          selectedPoint: selectedPoint ? (config.points.find((point) => point.code === selectedPoint)?.label ? selectedPoint + " · " + config.points.find((point) => point.code === selectedPoint)?.label : selectedPoint) : null,
+          placedPointsCount: screen === "photo" ? placedCount : undefined,
+          palette: activePalette.name
+        }}
+      />
       <footer className="yomdental-footer">
         <strong>YomDental</strong> · Este sistema fue generado por la Dra. Yomira Salgado Martínez
         <span>Cirujano Dentista · Especialidad en Ortodoncia · Maestría en Ciencias Odontológicas · Doctorado en Educación</span>
