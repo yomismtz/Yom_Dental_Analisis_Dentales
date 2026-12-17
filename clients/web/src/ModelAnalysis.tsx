@@ -39,6 +39,7 @@ export default function ModelAnalysis({onBack,paletteId}:{onBack:()=>void;palett
  const [view,setView]=useState<ViewKey>("lower");
  const [images,setImages]=useState<Partial<Record<ViewKey,ImageInfo>>>({});
  const objectUrls=useRef<Set<string>>(new Set());
+ const loadGeneration=useRef(0);
  const [points,setPoints]=useState<PointSets>(EMPTY_POINTS);
  const [traces,setTraces]=useState<TraceSets>(EMPTY_TRACES);
  const [selected,setSelected]=useState<string>(LITTLE_CONTACTS[0].a);
@@ -56,7 +57,7 @@ export default function ModelAnalysis({onBack,paletteId}:{onBack:()=>void;palett
  const options=pointOptions(method,view);
  const [observations,setObservations]=useState("");
  const [conclusion,setConclusion]=useState("");
- useEffect(()=>()=>{objectUrls.current.forEach(url=>URL.revokeObjectURL(url));objectUrls.current.clear();},[]);
+ useEffect(()=>()=>{loadGeneration.current+=1;objectUrls.current.forEach(url=>URL.revokeObjectURL(url));objectUrls.current.clear();const canvas=canvasRef.current;if(canvas){const ctx=canvas.getContext("2d");ctx?.clearRect(0,0,canvas.width,canvas.height);canvas.width=0;canvas.height=0;}},[]);
  useEffect(()=>{
   const canvas=canvasRef.current;if(!canvas||!image)return;
   const img=new Image();
@@ -84,14 +85,20 @@ export default function ModelAnalysis({onBack,paletteId}:{onBack:()=>void;palett
   };
   img.src=image.url;
  },[image,view,method,points,traces,calibration,calibrationPoints]);
- function changeMethod(next:Method){if(next==="intermaxillary"){setMethod(next);setPlacing(false);setTraceMode("");setCalibrationMode(false);return;}const nextView:ViewKey=next==="moyers"||next==="tanaka"?"incisors":next==="little"?"lower":"upper";setMethod(next);setTraceMode("");setPlacing(false);setCalibrationMode(false);setCalibrationPoints([]);setView(nextView);setSelected(pointOptions(next,nextView)[0]?.[0]??"");setZoom(.7);}
+ function resetModelData(){
+  loadGeneration.current+=1;objectUrls.current.forEach(url=>URL.revokeObjectURL(url));objectUrls.current.clear();
+  setImages({});setPoints(EMPTY_POINTS);setTraces(EMPTY_TRACES);setCalibration({});setCalibrationPoints([]);
+  setPlacing(false);setTraceMode("");setCalibrationMode(false);setZoom(.7);setSex("Seleccionar");
+  setObservations("");setConclusion("");setError("");
+ }
+ function changeMethod(next:Method){if(next===method)return;resetModelData();if(next==="intermaxillary"){setMethod(next);return;}const nextView:ViewKey=next==="moyers"||next==="tanaka"?"incisors":next==="little"?"lower":"upper";setMethod(next);setTraceMode("");setPlacing(false);setCalibrationMode(false);setCalibrationPoints([]);setView(nextView);setSelected(pointOptions(next,nextView)[0]?.[0]??"");setZoom(.7);}
  function changeView(next:ViewKey){setView(next);setPlacing(false);setTraceMode("");setCalibrationMode(false);setCalibrationPoints([]);setSelected(pointOptions(method,next)[0]?.[0]??"");}
  function loadImage(event:React.ChangeEvent<HTMLInputElement>){
   const file=event.target.files?.[0];if(!file)return;
   if(file.type&&!file.type.startsWith("image/")){setError("Selecciona un archivo de imagen válido.");return;}
-  const url=URL.createObjectURL(file),img=new Image();objectUrls.current.add(url);
-  img.onload=()=>{setImages(prev=>{const old=prev[view];if(old?.url){URL.revokeObjectURL(old.url);objectUrls.current.delete(old.url);}return {...prev,[view]:{url,name:file.name,width:img.naturalWidth,height:img.naturalHeight}};});setPoints(prev=>({...prev,[view]:{}}));setTraces(prev=>({...prev,[view]:{}}));setCalibration(prev=>{const next={...prev};delete next[view];return next;});setCalibrationMode(false);setCalibrationPoints([]);setError("");};
-  img.onerror=()=>{URL.revokeObjectURL(url);setError("No fue posible abrir la imagen.");};img.src=url;event.target.value="";
+  const generation=loadGeneration.current;const url=URL.createObjectURL(file),img=new Image();objectUrls.current.add(url);
+  img.onload=()=>{if(generation!==loadGeneration.current){URL.revokeObjectURL(url);objectUrls.current.delete(url);return;}setImages(prev=>{const old=prev[view];if(old?.url){URL.revokeObjectURL(old.url);objectUrls.current.delete(old.url);}return {...prev,[view]:{url,name:file.name,width:img.naturalWidth,height:img.naturalHeight}};});setPoints(prev=>({...prev,[view]:{}}));setTraces(prev=>({...prev,[view]:{}}));setCalibration(prev=>{const next={...prev};delete next[view];return next;});setCalibrationMode(false);setCalibrationPoints([]);setError("");};
+  img.onerror=()=>{URL.revokeObjectURL(url);objectUrls.current.delete(url);if(generation===loadGeneration.current)setError("No fue posible abrir la imagen.");};img.src=url;event.target.value="";
  }
  function clickCanvas(event:React.MouseEvent<HTMLCanvasElement>){
   if(!image)return;const rect=event.currentTarget.getBoundingClientRect();
@@ -174,7 +181,7 @@ export default function ModelAnalysis({onBack,paletteId}:{onBack:()=>void;palett
   const pdf=buildPhotoReportPdf({title:"Análisis de modelos dentales · "+(method==="carey"&&view==="upper"?"Perímetro de arcada superior":method),mode:"models",fileName:image.name,status:"En proceso",photoDataUrl:canvas.toDataURL("image/jpeg",.92),photoWidth:image.width,photoHeight:image.height,horizontalGuides:false,points:activePoints,results:rows,conclusions:["Resultado de apoyo académico; verificar las referencias y la calidad del modelo.",observations,conclusion].filter(Boolean),visualAssessment:{},observations,professionalConclusion:"Las mediciones se convierten a milímetros mediante la calibración de esta imagen. Confirmar que el patrón de escala esté coplanar y que los puntos anatómicos sean correctos antes de la interpretación clínica.",generatedAt:new Date(),palette:activePalette.colors,paletteName:activePalette.name,logoDataUrl:await loadAvisLogoDataUrl(),clinicLogoDataUrl:await loadYomDentalLogoDataUrl(activePalette.colors),clinicWatermarkDataUrl:await loadYomDentalWatermarkDataUrl(activePalette.colors),birdIconDataUrl:await loadAvisBirdIconDataUrl(activePalette.birdImage),birdWatermarkDataUrl:await loadAvisBirdWatermarkDataUrl(activePalette.birdImage),reportLabel:"Reporte de modelos dentales"});
   const blob=new Blob([new Uint8Array(pdf).buffer as ArrayBuffer],{type:"application/pdf"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="YomDental_Analisis_Modelos.pdf";a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1500);
  }
- if(method==="intermaxillary")return <IntermaxillaryRelations onBack={()=>setMethod("little")} paletteId={paletteId}/>;
+ if(method==="intermaxillary")return <IntermaxillaryRelations onBack={()=>{resetModelData();setMethod("little");}} paletteId={paletteId}/>;
  const title=method==="little"?(view==="lower"?"Índice de irregularidad de Little":"Irregularidad anterior · adaptación maxilar"):method==="moyers"?"Dentición mixta · Moyers 75 %":method==="tanaka"?"Dentición mixta · Tanaka-Johnston":view==="upper"?"Perímetro de arcada superior":"Análisis de espacio · Carey";
  return <section className="analysis-page">
   <div className="analysis-heading"><div><button className="text-button" onClick={onBack}>← Volver al inicio</button><p className="eyebrow">YOM DENTAL · MODELOS DENTALES</p><h1>{title}</h1><p>Carga los modelos oclusales superior e inferior y registra los puntos y recorridos manualmente.</p></div><span className="module-count">{Object.values(images).filter(Boolean).length} / 3 vistas cargadas</span></div>
