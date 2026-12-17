@@ -421,7 +421,7 @@ function App() {
     <main className="shell">
       <header className="topbar">
         <button className="brand-button" onClick={returnHome} aria-label="Volver al inicio">
-          <img className="brand-mark" src="/Logotipo Yom Dental con Colibrí.png" alt="" />
+          <img className="brand-mark" src={activePalette.clinicLogoImage} alt={`Logotipo Yom Dental · ${activePalette.name}`} />
           <span className="brand-copy"><strong>YOM DENTAL</strong><small>ANÁLISIS DENTALES</small></span>
         </button>
         <div className="yomdental-mark" role="img" aria-label="YomDental · consultorio de la Dra. Yomira Salgado Martínez" />
