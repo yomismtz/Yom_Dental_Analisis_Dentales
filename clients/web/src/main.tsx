@@ -23,6 +23,34 @@ import {
 
 const PHOTO_MODES = Object.keys(PHOTO_CONFIG) as PhotoMode[];
 
+const FONT_FAMILIES = [
+  { id: "inter", label: "Inter", stack: "Inter, system-ui, sans-serif" },
+  { id: "arial", label: "Arial", stack: "Arial, Helvetica, sans-serif" },
+  { id: "helvetica", label: "Helvetica", stack: "Helvetica, Arial, sans-serif" },
+  { id: "georgia", label: "Georgia", stack: "Georgia, serif" },
+  { id: "times", label: "Times New Roman", stack: "\"Times New Roman\", Times, serif" },
+  { id: "verdana", label: "Verdana", stack: "Verdana, Geneva, sans-serif" },
+  { id: "tahoma", label: "Tahoma", stack: "Tahoma, Geneva, sans-serif" },
+  { id: "trebuchet", label: "Trebuchet MS", stack: "\"Trebuchet MS\", sans-serif" },
+  { id: "courier", label: "Courier New", stack: "\"Courier New\", monospace" },
+  { id: "garamond", label: "Garamond", stack: "Garamond, \"Times New Roman\", serif" },
+  { id: "palatino", label: "Palatino", stack: "\"Palatino Linotype\", Palatino, serif" },
+  { id: "book-antiqua", label: "Book Antiqua", stack: "\"Book Antiqua\", Palatino, serif" },
+  { id: "cambria", label: "Cambria", stack: "Cambria, Georgia, serif" },
+  { id: "constantia", label: "Constantia", stack: "Constantia, Georgia, serif" },
+  { id: "baskerville", label: "Baskerville", stack: "Baskerville, \"Baskerville Old Face\", serif" },
+  { id: "didot", label: "Didot", stack: "Didot, \"Bodoni MT\", serif" },
+  { id: "bodoni", label: "Bodoni", stack: "\"Bodoni MT\", Didot, serif" },
+  { id: "century", label: "Century Gothic", stack: "\"Century Gothic\", sans-serif" },
+  { id: "futura", label: "Futura", stack: "Futura, \"Century Gothic\", sans-serif" },
+  { id: "optima", label: "Optima", stack: "Optima, \"Segoe UI\", sans-serif" },
+  { id: "segoe", label: "Segoe UI", stack: "\"Segoe UI\", Tahoma, sans-serif" },
+  { id: "calibri", label: "Calibri", stack: "Calibri, \"Segoe UI\", sans-serif" },
+  { id: "candara", label: "Candara", stack: "Candara, Calibri, sans-serif" },
+  { id: "comic", label: "Comic Sans MS", stack: "\"Comic Sans MS\", cursive" },
+  { id: "monaco", label: "Monaco", stack: "Monaco, Consolas, monospace" },
+] as const;
+
 function App() {
   const [screen, setScreen] = useState<"home" | "photo" | "cephalometry" | "panoramic" | "models" | "age">("home");
   const [mode, setMode] = useState<PhotoMode>("facial_frontal");
@@ -43,6 +71,9 @@ function App() {
   const [paletteId, setPaletteId] = useState("colibri");
   const [fontSize, setFontSize] = useState(16);
   const [fontChoice, setFontChoice] = useState("inter");
+  const [fontBold, setFontBold] = useState(false);
+  const [fontItalic, setFontItalic] = useState(false);
+  const [typographyOpen, setTypographyOpen] = useState(false);
   const [pdfTypeface, setPdfTypeface] = useState("helvetica");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
@@ -79,19 +110,12 @@ function App() {
   }, [activePalette]);
   useEffect(() => {
     const root = document.documentElement;
-    const choices: Record<string, string> = {
-      inter: "Inter, system-ui, sans-serif", arial: "Arial, Helvetica, sans-serif",
-      georgia: "Georgia, serif", times: "\"Times New Roman\", Times, serif",
-      verdana: "Verdana, Geneva, sans-serif", tahoma: "Tahoma, Geneva, sans-serif",
-      trebuchet: "\"Trebuchet MS\", sans-serif", courier: "\"Courier New\", monospace",
-      garamond: "Garamond, \"Times New Roman\", serif", palatino: "\"Palatino Linotype\", Palatino, serif",
-      italic: "Georgia, \"Times New Roman\", serif",
-      handwritten: "\"Segoe Print\", \"Bradley Hand\", \"Comic Sans MS\", cursive"
-    };
+    const selectedFont = FONT_FAMILIES.find((font) => font.id === fontChoice) ?? FONT_FAMILIES[0];
     root.style.setProperty("--avis-font-size", `${fontSize}px`);
-    root.style.setProperty("--avis-font-family", choices[fontChoice] ?? choices.inter);
-    root.style.setProperty("--avis-font-style", fontChoice === "italic" ? "italic" : "normal");
-  }, [fontSize, fontChoice]);
+    root.style.setProperty("--avis-font-family", selectedFont.stack);
+    root.style.setProperty("--avis-font-weight", fontBold ? "700" : "400");
+    root.style.setProperty("--avis-font-style", fontItalic ? "italic" : "normal");
+  }, [fontSize, fontChoice, fontBold, fontItalic]);
 
   useEffect(() => {
     return () => {
@@ -445,14 +469,56 @@ function App() {
         </button>
         <div className="yomdental-mark" role="img" aria-label="YomDental · consultorio de la Dra. Yomira Salgado Martínez" />
         <div className="topbar-actions">
-          <div className="typography-control" aria-label="Personalizar tipografía">
-            <label><span>LETRA</span><select aria-label="Tipo de letra" value={fontChoice} onChange={(event) => setFontChoice(event.target.value)}>
-              <option value="inter">Inter</option><option value="arial">Arial</option><option value="georgia">Georgia</option><option value="times">Times New Roman</option><option value="verdana">Verdana</option><option value="tahoma">Tahoma</option><option value="trebuchet">Trebuchet MS</option><option value="courier">Courier New</option><option value="garamond">Garamond</option><option value="palatino">Palatino</option><option value="italic">Cursiva</option><option value="handwritten">Manuscrita</option>
-            </select></label>
-            <label className="font-size-control"><span>TAMAÑO <b>{fontSize}px</b></span><input aria-label="Tamaño de letra" type="range" min="12" max="22" step="1" value={fontSize} onChange={(event) => setFontSize(Number(event.target.value))} /></label>
-            <label><span>TIPO EN PDF</span><select aria-label="Tipo de letra de informes PDF" value={pdfTypeface} onChange={(event) => setPdfTypeface(event.target.value)}>
-              <option value="helvetica">Helvetica</option><option value="helveticaOblique">Helvetica cursiva</option><option value="times">Times</option><option value="timesItalic">Times cursiva</option><option value="courier">Courier</option><option value="courierOblique">Courier cursiva</option><option value="helveticaBold">Helvetica negrita</option><option value="timesBold">Times negrita</option><option value="courierBold">Courier negrita</option><option value="helveticaBoldOblique">Helvetica negrita cursiva</option>
-            </select></label>
+          <div className="typography-settings-wrap">
+            <button
+              type="button"
+              className="typography-settings-trigger"
+              aria-label="Abrir configuración de tipografía"
+              aria-expanded={typographyOpen}
+              aria-controls="avis-typography-panel"
+              onClick={() => setTypographyOpen((open) => !open)}
+              title="Configuración de lectura"
+            >
+              <span aria-hidden="true">⚙</span>
+              <span className="settings-trigger-label">Lectura</span>
+            </button>
+            {typographyOpen && (
+              <section className="typography-settings-panel" id="avis-typography-panel" aria-label="Configuración de lectura">
+                <div className="typography-panel-heading">
+                  <div><strong>Configuración de lectura</strong><small>Personaliza la interfaz sin modificar mediciones.</small></div>
+                  <button type="button" className="typography-panel-close" onClick={() => setTypographyOpen(false)} aria-label="Cerrar configuración">×</button>
+                </div>
+                <label className="typography-setting-field">
+                  <span>Familia tipográfica</span>
+                  <select value={fontChoice} onChange={(event) => setFontChoice(event.target.value)} aria-label="Familia tipográfica de la interfaz">
+                    {FONT_FAMILIES.map((font) => <option key={font.id} value={font.id}>{font.label}</option>)}
+                  </select>
+                </label>
+                <label className="typography-setting-field">
+                  <span>Tamaño de letra <b>{fontSize} px</b></span>
+                  <input type="range" min="12" max="22" step="1" value={fontSize} onChange={(event) => setFontSize(Number(event.target.value))} aria-label="Tamaño de letra"/>
+                  <small>De 12 a 22 px · Inicial: 16 px</small>
+                </label>
+                <div className="typography-toggle-row">
+                  <label><input type="checkbox" checked={fontBold} onChange={(event) => setFontBold(event.target.checked)}/> <strong>Negrita</strong></label>
+                  <label><input type="checkbox" checked={fontItalic} onChange={(event) => setFontItalic(event.target.checked)}/> <em>Cursiva</em></label>
+                </div>
+                <div className="typography-preview" style={{fontFamily: FONT_FAMILIES.find((font) => font.id === fontChoice)?.stack, fontSize: `${fontSize}px`, fontWeight: fontBold ? 700 : 400, fontStyle: fontItalic ? "italic" : "normal"}}>
+                  AVIS · Análisis dentales
+                  <small>Vista previa de lectura</small>
+                </div>
+                <div className="typography-pdf-setting">
+                  <label className="typography-setting-field">
+                    <span>Tipografía de informes PDF</span>
+                    <select aria-label="Tipo de letra de informes PDF" value={pdfTypeface} onChange={(event) => setPdfTypeface(event.target.value)}>
+                      <option value="helvetica">Helvetica</option><option value="helveticaOblique">Helvetica cursiva</option><option value="times">Times</option><option value="timesItalic">Times cursiva</option><option value="courier">Courier</option><option value="courierOblique">Courier cursiva</option><option value="helveticaBold">Helvetica negrita</option><option value="timesBold">Times negrita</option><option value="courierBold">Courier negrita</option><option value="helveticaBoldOblique">Helvetica negrita cursiva</option>
+                    </select>
+                  </label>
+                  <small>El PDF conserva el tamaño, las posiciones y las dimensiones originales.</small>
+                </div>
+                <button type="button" className="typography-reset" onClick={() => {setFontChoice("inter");setFontSize(16);setFontBold(false);setFontItalic(false);setPdfTypeface("helvetica");}}>Restablecer ajustes</button>
+              </section>
+            )}
           </div>
           <label className="palette-control" htmlFor="palette-select">
             <span>PALETA</span>
