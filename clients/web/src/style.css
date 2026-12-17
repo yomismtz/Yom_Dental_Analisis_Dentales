@@ -501,3 +501,8 @@ dialog[open]{
   .shell{max-width:1500px}
   .analysis-page{max-width:1360px}
 }
+
+
+/* Tipografías alternativas del selector AVIS */
+:root{--avis-font-style:normal}
+body,body *{font-style:var(--avis-font-style,normal)}
