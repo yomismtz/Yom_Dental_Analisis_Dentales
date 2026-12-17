@@ -40,13 +40,7 @@ function App() {
   const [status, setStatus] = useState("En proceso");
   const [reportFormat, setReportFormat] = useState<"pdf" | "png" | "jpeg">("pdf");
   const [paletteAudioNotice, setPaletteAudioNotice] = useState("");
-  const [paletteId, setPaletteId] = useState(() => {
-    try {
-      return window.localStorage.getItem("avis.palette") ?? "colibri";
-    } catch {
-      return "colibri";
-    }
-  });
+  const [paletteId, setPaletteId] = useState("colibri");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
   const objectUrlRef = useRef("");
@@ -75,11 +69,6 @@ function App() {
 
   useEffect(() => {
     applyAvisPalette(activePalette);
-    try {
-      window.localStorage.setItem("avis.palette", activePalette.id);
-    } catch {
-      // La selección sigue activa durante esta sesión aunque el navegador bloquee el almacenamiento local.
-    }
   }, [activePalette]);
 
   useEffect(() => {
