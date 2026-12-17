@@ -77,13 +77,13 @@ export default function Cephalometry({ onBack }: { onBack: () => void }) {
     for(const [code,p] of Object.entries(result.calculated)){ctx.beginPath();ctx.arc(p.x,p.y,Math.max(3,imageSize.width/600),0,Math.PI*2);ctx.fillStyle="#F4C95D";ctx.fill();}
     if(calibrationPoints.length===2){ctx.strokeStyle="#E07A5F";ctx.beginPath();ctx.moveTo(calibrationPoints[0].x,calibrationPoints[0].y);ctx.lineTo(calibrationPoints[1].x,calibrationPoints[1].y);ctx.stroke();}
   },[imageUrl,imageSize,points,result.calculated,calibrationPoints]);
-  useEffect(()=>()=>{loadGeneration.current+=1;if(objectUrlRef.current)URL.revokeObjectURL(objectUrlRef.current);if(pendingUrlRef.current)URL.revokeObjectURL(pendingUrlRef.current);objectUrlRef.current="";pendingUrlRef.current="";imageRef.current=null;const canvas=canvasRef.current;if(canvas){const ctx=canvas.getContext("2d");ctx?.clearRect(0,0,canvas.width,canvas.height);canvas.width=0;canvas.height=0;}},[]);
+  useEffect(()=>()=>{loadGeneration.current+=1;if(objectUrlRef.current)URL.revokeObjectURL(objectUrlRef.current);if(pendingUrlRef.current)URL.revokeObjectURL(pendingUrlRef.current);objectUrlRef.current="";pendingUrlRef.current="";if(imageRef.current)imageRef.current.src="";imageRef.current=null;const canvas=canvasRef.current;if(canvas){const ctx=canvas.getContext("2d");ctx?.clearRect(0,0,canvas.width,canvas.height);canvas.width=0;canvas.height=0;}},[]);
   function loadImage(event:React.ChangeEvent<HTMLInputElement>){const file=event.target.files?.[0];if(!file)return;
     if(file.type&&!file.type.startsWith("image/")){setError("Selecciona un archivo de imagen compatible.");return;}
     loadGeneration.current+=1;const generation=loadGeneration.current;
     if(objectUrlRef.current)URL.revokeObjectURL(objectUrlRef.current);
     if(pendingUrlRef.current)URL.revokeObjectURL(pendingUrlRef.current);
-    objectUrlRef.current="";pendingUrlRef.current="";imageRef.current=null;setImageUrl("");setImageSize(null);setFileName("");setPoints({});setCalibrationPoints([]);setPxPerMm(null);
+    objectUrlRef.current="";pendingUrlRef.current="";if(imageRef.current)imageRef.current.src="";imageRef.current=null;setImageUrl("");setImageSize(null);setFileName("");setPoints({});setCalibrationPoints([]);setPxPerMm(null);
     const url=URL.createObjectURL(file),img=new Image();pendingUrlRef.current=url;
     img.onload=()=>{if(generation!==loadGeneration.current){URL.revokeObjectURL(url);return;}pendingUrlRef.current="";imageRef.current=img;objectUrlRef.current=url;setImageUrl(url);setImageSize({width:img.naturalWidth,height:img.naturalHeight});setFileName(file.name);setPoints({});setCalibrationPoints([]);setPxPerMm(null);setFinalized(false);setError("");};
     img.onerror=()=>{URL.revokeObjectURL(url);if(pendingUrlRef.current===url)pendingUrlRef.current="";if(generation===loadGeneration.current){if(objectUrlRef.current===url)objectUrlRef.current="";imageRef.current=null;setImageUrl("");setImageSize(null);setFileName("");setError("No fue posible abrir la imagen.");}};img.src=url;event.target.value="";
