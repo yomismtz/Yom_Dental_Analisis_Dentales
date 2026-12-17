@@ -84,10 +84,13 @@ function App() {
       georgia: "Georgia, serif", times: "\"Times New Roman\", Times, serif",
       verdana: "Verdana, Geneva, sans-serif", tahoma: "Tahoma, Geneva, sans-serif",
       trebuchet: "\"Trebuchet MS\", sans-serif", courier: "\"Courier New\", monospace",
-      garamond: "Garamond, \"Times New Roman\", serif", palatino: "\"Palatino Linotype\", Palatino, serif"
+      garamond: "Garamond, \"Times New Roman\", serif", palatino: "\"Palatino Linotype\", Palatino, serif",
+      italic: "Georgia, \"Times New Roman\", serif",
+      handwritten: "\"Segoe Print\", \"Bradley Hand\", \"Comic Sans MS\", cursive"
     };
     root.style.setProperty("--avis-font-size", `${fontSize}px`);
     root.style.setProperty("--avis-font-family", choices[fontChoice] ?? choices.inter);
+    root.style.setProperty("--avis-font-style", fontChoice === "italic" ? "italic" : "normal");
   }, [fontSize, fontChoice]);
 
   useEffect(() => {
@@ -444,7 +447,7 @@ function App() {
         <div className="topbar-actions">
           <div className="typography-control" aria-label="Personalizar tipografía">
             <label><span>LETRA</span><select aria-label="Tipo de letra" value={fontChoice} onChange={(event) => setFontChoice(event.target.value)}>
-              <option value="inter">Inter</option><option value="arial">Arial</option><option value="georgia">Georgia</option><option value="times">Times New Roman</option><option value="verdana">Verdana</option><option value="tahoma">Tahoma</option><option value="trebuchet">Trebuchet MS</option><option value="courier">Courier New</option><option value="garamond">Garamond</option><option value="palatino">Palatino</option>
+              <option value="inter">Inter</option><option value="arial">Arial</option><option value="georgia">Georgia</option><option value="times">Times New Roman</option><option value="verdana">Verdana</option><option value="tahoma">Tahoma</option><option value="trebuchet">Trebuchet MS</option><option value="courier">Courier New</option><option value="garamond">Garamond</option><option value="palatino">Palatino</option><option value="italic">Cursiva</option><option value="handwritten">Manuscrita</option>
             </select></label>
             <label className="font-size-control"><span>TAMAÑO <b>{fontSize}px</b></span><input aria-label="Tamaño de letra" type="range" min="12" max="22" step="1" value={fontSize} onChange={(event) => setFontSize(Number(event.target.value))} /></label>
             <label><span>TIPO EN PDF</span><select aria-label="Tipo de letra de informes PDF" value={pdfTypeface} onChange={(event) => setPdfTypeface(event.target.value)}>
