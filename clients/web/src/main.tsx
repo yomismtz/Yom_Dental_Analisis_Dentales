@@ -473,17 +473,18 @@ function App() {
             <button
               type="button"
               className="typography-settings-trigger"
-              aria-label="Abrir configuración de tipografía"
+              aria-label="Configuración"
               aria-expanded={typographyOpen}
               aria-controls="avis-typography-panel"
               onClick={() => setTypographyOpen((open) => !open)}
-              title="Configuración de lectura"
+              title="Configuración"
             >
               <span aria-hidden="true">⚙</span>
-              <span className="settings-trigger-label">Lectura</span>
             </button>
             {typographyOpen && (
-              <section className="typography-settings-panel" id="avis-typography-panel" aria-label="Configuración de lectura">
+              <>
+                <button type="button" className="typography-settings-backdrop" aria-label="Cerrar configuración" onClick={() => setTypographyOpen(false)} />
+                <section className="typography-settings-panel" id="avis-typography-panel" role="dialog" aria-modal="true" aria-label="Configuración de lectura">
                 <div className="typography-panel-heading">
                   <div><strong>Configuración de lectura</strong><small>Personaliza la interfaz sin modificar mediciones.</small></div>
                   <button type="button" className="typography-panel-close" onClick={() => setTypographyOpen(false)} aria-label="Cerrar configuración">×</button>
@@ -517,7 +518,8 @@ function App() {
                   <small>El PDF conserva el tamaño, las posiciones y las dimensiones originales.</small>
                 </div>
                 <button type="button" className="typography-reset" onClick={() => {setFontChoice("inter");setFontSize(16);setFontBold(false);setFontItalic(false);setPdfTypeface("helvetica");}}>Restablecer ajustes</button>
-              </section>
+                </section>
+              </>
             )}
           </div>
           <label className="palette-control" htmlFor="palette-select">
