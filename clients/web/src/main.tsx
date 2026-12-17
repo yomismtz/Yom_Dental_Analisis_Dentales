@@ -5,7 +5,6 @@ import "./style.css";
 import { buildPhotoReportPdf, loadAvisLogoDataUrl, loadAvisBirdIconDataUrl, loadAvisBirdWatermarkDataUrl, loadYomDentalLogoDataUrl, loadYomDentalWatermarkDataUrl } from "./pdfReport";
 import { renderPhotoReportImage } from "./reportImage";
 import { AVIS_PALETTES, applyAvisPalette, getAvisPalette } from "./themePalettes";
-import { playBirdCall, stopBirdCall } from "./birdAudio";
 import Cephalometry from "./Cephalometry";
 import Panoramic from "./Panoramic";
 import ModelAnalysis from "./ModelAnalysis";
@@ -54,9 +53,11 @@ function App() {
     const nextPalette = getAvisPalette(nextId);
     setPaletteId(nextPalette.id);
     setPaletteAudioNotice("");
-    void playBirdCall(nextPalette.id).catch(() => {
-      setPaletteAudioNotice("No fue posible reproducir el canto. Activa el sonido del dispositivo y vuelve a seleccionar la paleta.");
-    });
+    void import("./birdAudio")
+      .then(({ playBirdCall }) => playBirdCall(nextPalette.id))
+      .catch(() => {
+        setPaletteAudioNotice("No fue posible reproducir el canto. Activa el sonido del dispositivo y vuelve a seleccionar la paleta.");
+      });
   }
   const visualFields = VISUAL_OPTIONS[config.formula] ?? {};
   const results = useMemo(() => calculatePhotoResults(mode, points), [mode, points]);
@@ -410,7 +411,7 @@ function App() {
   }
 
   function returnHome() {
-    stopBirdCall();
+    void import("./birdAudio").then(({ stopBirdCall }) => stopBirdCall());
     clearImage();
     setScreen("home");
   }
