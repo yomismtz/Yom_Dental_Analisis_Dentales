@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { getAvisPalette } from "./themePalettes";
 
@@ -39,11 +39,20 @@ export default function DentalAge({onBack}:{onBack:()=>void}){
  const [cervicalImage,setCervicalImage]=useState("");
  const [cervicalStage,setCervicalStage]=useState("");
  const [cervicalNotes,setCervicalNotes]=useState("");
+ const readersRef=useRef<Set<FileReader>>(new Set());
+ const generationRef=useRef(0);
+ useEffect(()=>()=>{generationRef.current+=1;readersRef.current.forEach(reader=>reader.abort());readersRef.current.clear();},[]);
+ function resetStudy(nextStudy:Study="select"){
+  generationRef.current+=1;readersRef.current.forEach(reader=>reader.abort());readersRef.current.clear();
+  setStudy(nextStudy);setSex("Femenino");setStages({});setNotes("");setDentalImage("");setCarpalImage("");
+  setGpPlate("");setGpAge("");setGpNotes("");setFishman({});setCarpalNotes("");setCarpalSide("Izquierda");
+  setCervicalImage("");setCervicalStage("");setCervicalNotes("");
+ }
  const selected=Object.values(stages).filter(v=>v!=="").length;
  const score=useMemo(()=>Object.values(stages).reduce((s,v)=>s+(v===""?0:Number(v)),0),[stages]);
  const labels=study==="demirjian"?DEMIRJIAN:NOLLA;
  const highestFishman=useMemo(()=>{let highest=0;for(let i=1;i<=11;i++){if(fishman[String(i)]==="Presente")highest=i;}return highest;},[fishman]);
- function loadImage(file:File|null,setter:(value:string)=>void){if(!file)return;if(!file.type.startsWith("image/"))return;const reader=new FileReader();reader.onload=()=>setter(String(reader.result??""));reader.readAsDataURL(file);}
+ function loadImage(file:File|null,setter:(value:string)=>void){if(!file)return;if(!file.type.startsWith("image/"))return;const generation=generationRef.current;const reader=new FileReader();readersRef.current.add(reader);reader.onload=()=>{readersRef.current.delete(reader);if(generation===generationRef.current&&typeof reader.result==="string")setter(reader.result);};reader.onerror=()=>readersRef.current.delete(reader);reader.onabort=()=>readersRef.current.delete(reader);reader.readAsDataURL(file);}
  function exportReport(){
   const paletteId = "colibri";
   const activePalette=getAvisPalette(paletteId);
@@ -56,16 +65,16 @@ export default function DentalAge({onBack}:{onBack:()=>void}){
  }
  return <section className="analysis-page">
   {String(study)==="select"?<>
-   <div className="analysis-heading"><div><button className="text-button" onClick={onBack}>← Volver al inicio</button><p className="eyebrow">YOM DENTAL · DESARROLLO Y MADURACIÓN</p><h1>Edad y maduración</h1><p>Selecciona un solo estudio para comenzar. No es necesario realizar los demás.</p></div></div>
+   <div className="analysis-heading"><div><button className="text-button" onClick={()=>{resetStudy();onBack();}}>← Volver al inicio</button><p className="eyebrow">YOM DENTAL · DESARROLLO Y MADURACIÓN</p><h1>Edad y maduración</h1><p>Selecciona un solo estudio para comenzar. No es necesario realizar los demás.</p></div></div>
    <div className="workspace">
-    <button type="button" className="panel" style={{textAlign:"left",cursor:"pointer",minHeight:170}} onClick={()=>setStudy("nolla")}><h2>Edad dental · Nolla</h2><p>Estadios 0–10 en los siete dientes mandibulares izquierdos.</p><strong>Iniciar Nolla →</strong></button>
-    <button type="button" className="panel" style={{textAlign:"left",cursor:"pointer",minHeight:170}} onClick={()=>setStudy("demirjian")}><h2>Edad dental · Demirjian</h2><p>Estadios A–H en los siete dientes mandibulares izquierdos.</p><strong>Iniciar Demirjian →</strong></button>
-    <button type="button" className="panel" style={{textAlign:"left",cursor:"pointer",minHeight:170}} onClick={()=>setStudy("cervical")}><h2>Maduración vertebral cervical</h2><p>Estadios CS1–CS6 en radiografía lateral.</p><strong>Iniciar CVM →</strong></button>
-    <button type="button" className="panel" style={{textAlign:"left",cursor:"pointer",minHeight:170}} onClick={()=>setStudy("greulich")}><h2>Edad ósea · Greulich y Pyle</h2><p>Comparación de la radiografía carpal con el atlas de referencia.</p><strong>Iniciar Greulich y Pyle →</strong></button>
-    <button type="button" className="panel" style={{textAlign:"left",cursor:"pointer",minHeight:170}} onClick={()=>setStudy("fishman")}><h2>Maduración carpal · Fishman</h2><p>Registro independiente de los once indicadores SMI.</p><strong>Iniciar Fishman →</strong></button>
+    <button type="button" className="panel" style={{textAlign:"left",cursor:"pointer",minHeight:170}} onClick={()=>resetStudy("nolla")}><h2>Edad dental · Nolla</h2><p>Estadios 0–10 en los siete dientes mandibulares izquierdos.</p><strong>Iniciar Nolla →</strong></button>
+    <button type="button" className="panel" style={{textAlign:"left",cursor:"pointer",minHeight:170}} onClick={()=>resetStudy("demirjian")}><h2>Edad dental · Demirjian</h2><p>Estadios A–H en los siete dientes mandibulares izquierdos.</p><strong>Iniciar Demirjian →</strong></button>
+    <button type="button" className="panel" style={{textAlign:"left",cursor:"pointer",minHeight:170}} onClick={()=>resetStudy("cervical")}><h2>Maduración vertebral cervical</h2><p>Estadios CS1–CS6 en radiografía lateral.</p><strong>Iniciar CVM →</strong></button>
+    <button type="button" className="panel" style={{textAlign:"left",cursor:"pointer",minHeight:170}} onClick={()=>resetStudy("greulich")}><h2>Edad ósea · Greulich y Pyle</h2><p>Comparación de la radiografía carpal con el atlas de referencia.</p><strong>Iniciar Greulich y Pyle →</strong></button>
+    <button type="button" className="panel" style={{textAlign:"left",cursor:"pointer",minHeight:170}} onClick={()=>resetStudy("fishman")}><h2>Maduración carpal · Fishman</h2><p>Registro independiente de los once indicadores SMI.</p><strong>Iniciar Fishman →</strong></button>
    </div>
   </>:<>
-  <div className="analysis-heading"><div><button className="text-button" onClick={()=>setStudy("select")}>← Cambiar tipo de estudio</button><p className="eyebrow">YOM DENTAL · DESARROLLO Y MADURACIÓN</p><h1>{study==="nolla"?"Edad dental · Nolla":study==="demirjian"?"Edad dental · Demirjian":study==="greulich"?"Edad ósea · Greulich y Pyle":study==="fishman"?"Maduración carpal · Fishman":"Maduración vertebral cervical"}</h1><p>Se registra únicamente el estudio seleccionado.</p></div>{(study==="nolla"||study==="demirjian")?<span className="module-count">{selected}/7 dientes</span>:study==="fishman"?<span className="module-count">SMI {highestFishman||"—"}/11</span>:null}</div>
+  <div className="analysis-heading"><div><button className="text-button" onClick={()=>resetStudy("select")}>← Cambiar tipo de estudio</button><p className="eyebrow">YOM DENTAL · DESARROLLO Y MADURACIÓN</p><h1>{study==="nolla"?"Edad dental · Nolla":study==="demirjian"?"Edad dental · Demirjian":study==="greulich"?"Edad ósea · Greulich y Pyle":study==="fishman"?"Maduración carpal · Fishman":"Maduración vertebral cervical"}</h1><p>Se registra únicamente el estudio seleccionado.</p></div>{(study==="nolla"||study==="demirjian")?<span className="module-count">{selected}/7 dientes</span>:study==="fishman"?<span className="module-count">SMI {highestFishman||"—"}/11</span>:null}</div>
   <div className="guide"><strong>Importante</strong><p>Los estadios radiográficos describen maduración. No deben convertirse automáticamente en edad cronológica sin las tablas normativas, población de referencia y validación correspondientes. La asignación de estadios es responsabilidad del profesional.</p></div>
   {(study==="nolla"||study==="demirjian")&&<section className="panel">
    <div className="panel-heading"><div><h2>Edad dental</h2><p>Registra los siete dientes mandibulares izquierdos según el método seleccionado.</p></div></div>
