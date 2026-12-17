@@ -562,3 +562,34 @@ body *:not(.typography-preview):not(.typography-preview *){
     width:auto;max-height:calc(100dvh - 24px);margin:auto;padding:15px}
   .typography-settings-trigger{width:100%;justify-content:center}
 }
+
+
+/* AVIS · Corrección de superposición del panel de configuración */
+.topbar{
+  position:relative;
+  z-index:1101;
+  overflow:visible;
+  /* backdrop-filter crea un containing block que desplaza los paneles fixed en móvil. */
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+.topbar-actions,.typography-settings-wrap{
+  position:relative;
+  z-index:1102;
+  overflow:visible;
+}
+.typography-settings-panel{z-index:1202}
+@media(max-width:700px){
+  .typography-settings-panel{
+    position:fixed;
+    top:auto;
+    right:10px;
+    bottom:12px;
+    left:10px;
+    width:auto;
+    max-width:480px;
+    max-height:calc(100dvh - 24px);
+    margin-inline:auto;
+    z-index:1202;
+  }
+}
