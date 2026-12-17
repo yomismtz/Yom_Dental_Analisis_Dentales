@@ -277,7 +277,7 @@ dialog h1,dialog h2,dialog h3,[role="dialog"] h1,[role="dialog"] h2,[role="dialo
   border:1px solid var(--avis-border);border-radius:20px;
   background:var(--avis-surface);box-shadow:var(--avis-dialog-shadow)
 }
-[role="dialog] button,[role="alertdialog"] button,dialog button,
+[role="dialog"] button,[role="alertdialog"] button,dialog button,
 .modal button,.dialog button{min-height:40px}
 [role="dialog"] p,[role="alertdialog"] p,dialog p{line-height:1.65}
 [role="dialog"] ul,[role="alertdialog"] ul,dialog ul{padding-left:1.35rem}
