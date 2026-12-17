@@ -44,6 +44,8 @@ function App() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
   const objectUrlRef = useRef("");
+  const pendingObjectUrlRef = useRef("");
+  const imageLoadGeneration = useRef(0);
 
   const config = PHOTO_CONFIG[mode];
   const activePalette = getAvisPalette(paletteId);
@@ -73,8 +75,11 @@ function App() {
 
   useEffect(() => {
     return () => {
+      imageLoadGeneration.current += 1;
       if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
+      if (pendingObjectUrlRef.current) URL.revokeObjectURL(pendingObjectUrlRef.current);
       objectUrlRef.current = "";
+      pendingObjectUrlRef.current = "";
       imageRef.current = null;
       const canvas = canvasRef.current;
       if (canvas) {
@@ -133,8 +138,11 @@ function App() {
   }, [imageUrl, imageSize, points, mode, activePalette.id]);
 
   function clearImage() {
+    imageLoadGeneration.current += 1;
     if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
+    if (pendingObjectUrlRef.current) URL.revokeObjectURL(pendingObjectUrlRef.current);
     objectUrlRef.current = "";
+    pendingObjectUrlRef.current = "";
     imageRef.current = null;
     setImageUrl("");
     setFileName("");
@@ -173,9 +181,13 @@ function App() {
       setImageError("El archivo seleccionado no está identificado como una imagen compatible con el navegador.");
       return;
     }
+    const generation = imageLoadGeneration.current;
     const url = URL.createObjectURL(file);
+    pendingObjectUrlRef.current = url;
     const image = new Image();
     image.onload = () => {
+      if (generation !== imageLoadGeneration.current) { URL.revokeObjectURL(url); return; }
+      pendingObjectUrlRef.current = "";
       imageRef.current = image;
       objectUrlRef.current = url;
       setFileName(file.name);
@@ -185,6 +197,8 @@ function App() {
     };
     image.onerror = () => {
       URL.revokeObjectURL(url);
+      if (pendingObjectUrlRef.current === url) pendingObjectUrlRef.current = "";
+      if (generation !== imageLoadGeneration.current) return;
       setImageError("El navegador no pudo abrir esta imagen. Prueba con JPEG, PNG, WebP, BMP o TIFF compatible.");
     };
     image.src = url;
