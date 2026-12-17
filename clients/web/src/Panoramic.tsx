@@ -87,6 +87,8 @@ export default function Panoramic({ onBack }: { onBack: () => void }) {
     if (file.type && !file.type.startsWith("image/")) { setError("Selecciona una imagen compatible."); return; }
     const token = ++loadTokenRef.current;
     readerRef.current?.abort();
+    setPhotoDataUrl(""); setImageSize(null); setFileName("");
+    setAnswers({}); setDetails({}); setPresentTeeth([]); setObservations(""); setConclusion(""); setStatus("En proceso"); setError("");
     const reader = new FileReader();
     readerRef.current = reader;
     reader.onload = () => {
