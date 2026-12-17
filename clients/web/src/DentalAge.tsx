@@ -45,7 +45,7 @@ export default function DentalAge({onBack}:{onBack:()=>void}){
  const highestFishman=useMemo(()=>{let highest=0;for(let i=1;i<=11;i++){if(fishman[String(i)]==="Presente")highest=i;}return highest;},[fishman]);
  function loadImage(file:File|null,setter:(value:string)=>void){if(!file)return;if(!file.type.startsWith("image/"))return;const reader=new FileReader();reader.onload=()=>setter(String(reader.result??""));reader.readAsDataURL(file);}
  function exportReport(){
-  const paletteId=(()=>{try{return window.localStorage.getItem("avis.palette")??"colibri";}catch{return "colibri";}})();
+  const paletteId = "colibri";
   const activePalette=getAvisPalette(paletteId);
   const data={application:"Yom Dental · Análisis Dentales",palette:{id:activePalette.id,name:activePalette.name,colors:activePalette.colors,birdIcon:activePalette.birdImage},analysis:study==="nolla"?"Edad dental · Nolla":study==="demirjian"?"Edad dental · Demirjian":study==="greulich"?"Edad ósea · Greulich y Pyle":study==="fishman"?"Maduración carpal · Fishman":"Maduración vertebral cervical",sex,study,
    ...((study==="nolla"||study==="demirjian")?{dental:{method:study,referenceTeeth:TEETH,stages:Object.fromEntries(TEETH.map(t=>[t,stages[t]??null])),totalNollaScore:study==="nolla"?score:null,evaluatedTeeth:selected,imageIncluded:Boolean(dentalImage),observations:notes,interpretation:study==="nolla"?"La suma de estadios no se convierte directamente a años. Requiere tabla normativa validada para sexo y población.":"Se requieren puntuaciones Demirjian específicas por sexo y tabla de conversión validada."}}:{}),
