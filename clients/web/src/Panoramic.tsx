@@ -28,7 +28,7 @@ const REVIEW: ReviewField[] = [
 
 type AnswerMap = Record<string, string>;
 
-export default function Panoramic({ onBack }: { onBack: () => void }) {
+export default function Panoramic({ onBack, pdfTypeface = "helvetica" }: { onBack: () => void; pdfTypeface?: string }) {
   const [analysisType, setAnalysisType] = useState<"select" | "systematic" | "levandoski">("select");
   const [fileName, setFileName] = useState("");
   const [photoDataUrl, setPhotoDataUrl] = useState("");
@@ -171,6 +171,7 @@ export default function Panoramic({ onBack }: { onBack: () => void }) {
         birdIconDataUrl: await loadAvisBirdIconDataUrl(activePalette.birdImage, activePalette.colors.background),
         birdWatermarkDataUrl: await loadAvisBirdWatermarkDataUrl(activePalette.birdImage, activePalette.colors.background),
         reportLabel: "Reporte panorámico",
+        pdfTypeface,
       };
       let blob: Blob;
       let extension: string;
