@@ -11,7 +11,9 @@ export type PaletteId =
   | "agapornis"
   | "colorin_siete_colores"
   | "flamenco"
-  | "tangara_paraiso";
+  | "tangara_paraiso"
+  | "gallo"
+  | "cuervo";
 
 export type PaletteColors = {
   plum: string;
