@@ -107,6 +107,7 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
   const [conclusion, setConclusion] = useState("");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const objectUrls = useRef<Set<string>>(new Set());
+  const loadGeneration = useRef(0);
 
   const image = images[activeView];
   const options = pointOptions(activeView, dentition || "permanente");
@@ -116,9 +117,25 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
   const threshold = Math.max(0, Number(tolerance) || 0);
 
   useEffect(() => () => {
+    loadGeneration.current += 1;
     objectUrls.current.forEach(url => URL.revokeObjectURL(url));
     objectUrls.current.clear();
+    const canvas = canvasRef.current;
+    if (canvas) { const ctx = canvas.getContext("2d"); ctx?.clearRect(0, 0, canvas.width, canvas.height); canvas.width = 0; canvas.height = 0; }
   }, []);
+
+  function resetStudy(nextDentition: Dentition | "" = "") {
+    loadGeneration.current += 1;
+    objectUrls.current.forEach(url => URL.revokeObjectURL(url));
+    objectUrls.current.clear();
+    setDentition(nextDentition); setImages({}); setPoints({}); setActiveView("occlusion_frontal");
+    setSelectedPoint("upperIncisal"); setPlacing(false); setError(""); setZoom(1); setTolerance("0");
+    setAnteriorDirection({ occlusion_right: "left", occlusion_left: "right" });
+    setRightMolarUnavailable(false); setLeftMolarUnavailable(false); setRightCanineUnavailable(false); setLeftCanineUnavailable(false);
+    setRightTerminalUnavailable(false); setLeftTerminalUnavailable(false); setRightOpenBite("No"); setLeftOpenBite("No");
+    setPosteriorCrossbite("No valorable"); setAnteriorCrossbite("No valorable"); setScissorBite("No valorable"); setBrodieBite("No valorable");
+    setScaleComparable(false); setOverbiteMin(""); setOverbiteMax(""); setObservations(""); setConclusion("");
+  }
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -156,10 +173,12 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
       event.target.value = "";
       return;
     }
+    const generation = loadGeneration.current;
     const url = URL.createObjectURL(file);
     objectUrls.current.add(url);
     const img = new Image();
     img.onload = () => {
+      if (generation !== loadGeneration.current) { URL.revokeObjectURL(url); objectUrls.current.delete(url); return; }
       setImages(previous => {
         const old = previous[view];
         if (old) {
@@ -174,7 +193,7 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
     img.onerror = () => {
       URL.revokeObjectURL(url);
       objectUrls.current.delete(url);
-      setError("No fue posible abrir la imagen seleccionada.");
+      if (generation === loadGeneration.current) setError("No fue posible abrir la imagen seleccionada.");
     };
     img.src = url;
     event.target.value = "";
@@ -377,10 +396,10 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
     </section> : <>
       <div className="mode-row">
         <label htmlFor="dentition-change">Dentición</label>
-        <select id="dentition-change" value={dentition} onChange={event => { const next = event.target.value as Dentition; setDentition(next); setPoints({}); setSelectedPoint(pointOptions(activeView, next)[0]?.[0] || ""); }}>
+        <select id="dentition-change" value={dentition} onChange={event => resetStudy(event.target.value as Dentition)}>
           <option value="permanente">Permanente</option><option value="mixta">Mixta</option><option value="temporal">Temporal</option>
         </select>
-        <button className="secondary" onClick={() => { setDentition(""); setImages({}); setPoints({}); }}>Reiniciar selección</button>
+        <button className="secondary" onClick={() => resetStudy()}>Reiniciar selección</button>
       </div>
       <section className="panel">
         <div className="panel-heading"><div><h2>2. Carga de las once fotografías</h2><p>Las once vistas son obligatorias y se reutilizan en los tres planos del análisis.</p></div></div>
