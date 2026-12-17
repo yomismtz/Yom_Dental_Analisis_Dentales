@@ -32,6 +32,21 @@ const CLIPS: Partial<Record<PaletteId, { start: number; duration: number }>> = {
   agapornis:      { start: 64.366,  duration: 2.296 },
 };
 
+// Per-clip gain compensation measured from the decoded sprite (RMS/peak).
+// Quiet recordings receive more gain; already loud clips are slightly attenuated.
+const CLIP_GAIN_DB: Partial<Record<PaletteId, number>> = {
+  buho_real: -0.5,
+  colibri: 10.5,
+  guacamayo_azul: -1.1,
+  guacamaya_roja: 2.3,
+  quetzal: -1.1,
+  faisan: 3.4,
+  ninfa: 5.1,
+  pavo_real: -0.3,
+  tucan: 5.3,
+  // This source recording is exceptionally quiet; boost without re-encoding it.
+  agapornis: 22,
+};
 type AudioContextWithWebkit = typeof window & {
   webkitAudioContext?: typeof AudioContext;
 };
@@ -114,11 +129,24 @@ export async function playBirdCall(paletteId: PaletteId): Promise<void> {
   if (request !== playbackRequest) return;
 
   const source = context.createBufferSource();
+  const gain = context.createGain();
+  const limiter = context.createDynamicsCompressor();
   source.buffer = buffer;
-  source.connect(context.destination);
+  gain.gain.value = 10 ** ((CLIP_GAIN_DB[paletteId] ?? 0) / 20);
+  // Keep transients under control after boosting quieter recordings.
+  limiter.threshold.value = -3;
+  limiter.knee.value = 0;
+  limiter.ratio.value = 12;
+  limiter.attack.value = 0.003;
+  limiter.release.value = 0.25;
+  source.connect(gain);
+  gain.connect(limiter);
+  limiter.connect(context.destination);
   source.onended = () => {
     if (activeSource === source) activeSource = null;
     source.disconnect();
+    gain.disconnect();
+    limiter.disconnect();
   };
   activeSource = source;
   source.start(0, clip.start, clip.duration);
