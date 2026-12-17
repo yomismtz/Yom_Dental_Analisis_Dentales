@@ -7,3 +7,43 @@
 
 .yomdental-mark{width:44px;height:44px;flex:0 0 44px;background:linear-gradient(135deg,var(--avis-plum),var(--avis-primary) 55%,var(--avis-accent));-webkit-mask:url("/Logotipo%20Yom%20Dental%20con%20Colibr%C3%AD.png") center/contain no-repeat;mask:url("/yomdental-logo.svg") center/contain no-repeat;margin-inline:12px;}
 @media(max-width:700px){.yomdental-mark{width:34px;height:34px;flex-basis:34px;margin-inline:4px;}}
+
+/* AVIS bird assistant */
+.bird-assistant-root{position:fixed;right:22px;bottom:20px;z-index:1000;font-family:inherit}
+.bird-assistant-launcher{display:flex;align-items:center;gap:9px;padding:8px 14px 8px 8px;border:1px solid var(--avis-border);border-radius:999px;background:var(--avis-surface);color:var(--avis-plum);box-shadow:0 8px 28px rgba(25,45,55,.2);font-size:12px;font-weight:800}
+.bird-assistant-launcher img{width:42px;height:42px;object-fit:contain;border-radius:50%;background:var(--avis-soft)}
+.bird-assistant-launcher.is-open{padding-right:12px}
+.bird-assistant-launcher span{white-space:nowrap}
+.bird-assistant-panel{position:absolute;right:0;bottom:64px;width:min(390px,calc(100vw - 28px));height:min(620px,calc(100dvh - 110px));display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--avis-border);border-radius:18px;background:var(--avis-surface);box-shadow:0 16px 54px rgba(25,45,55,.24);color:var(--avis-plum)}
+.bird-assistant-header{display:flex;align-items:center;gap:11px;padding:13px 14px;background:var(--avis-soft);border-bottom:1px solid var(--avis-border)}
+.bird-assistant-header img{width:45px;height:45px;object-fit:contain;border-radius:12px;background:var(--avis-surface)}
+.bird-assistant-header div{display:flex;flex:1;flex-direction:column;gap:3px}
+.bird-assistant-header strong{font-size:14px}
+.bird-assistant-header small{font-size:10px;color:var(--avis-muted)}
+.bird-assistant-close{padding:3px 9px;background:transparent;font-size:25px;color:var(--avis-muted)}
+.bird-assistant-tabs{display:flex;gap:5px;padding:9px 12px;border-bottom:1px solid var(--avis-border)}
+.bird-assistant-tabs button{flex:1;padding:9px 6px;background:transparent;color:var(--avis-muted);font-size:11px;font-weight:700}
+.bird-assistant-tabs button.active{background:var(--avis-soft);color:var(--avis-plum)}
+.bird-assistant-messages,.bird-articles{flex:1;min-height:0;overflow-y:auto;padding:12px}
+.bird-message{max-width:92%;margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--avis-soft)}
+.bird-message.user{margin-left:auto;background:var(--avis-background)}
+.bird-message span{font-size:9px;font-weight:900;letter-spacing:.08em;color:var(--avis-accent)}
+.bird-message p{margin:5px 0 0;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.bird-suggestions{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
+.bird-suggestions button{padding:7px 9px;border:1px solid var(--avis-border);background:var(--avis-background);font-size:10px;text-align:left}
+.bird-assistant-compose{display:flex;align-items:flex-end;gap:8px;padding:10px 12px;border-top:1px solid var(--avis-border)}
+.bird-assistant-compose textarea,.bird-research-form input{width:100%;min-width:0;border:1px solid var(--avis-border);border-radius:9px;padding:10px;background:var(--avis-background);color:var(--avis-plum);font:inherit;font-size:12px;resize:vertical}
+.bird-assistant-compose button{padding:10px 12px;font-size:11px}
+.bird-research-form{display:flex;flex-direction:column;gap:7px;padding:12px;border-bottom:1px solid var(--avis-border)}
+.bird-research-form label{font-size:11px;font-weight:800}
+.bird-research-form button{font-size:11px}
+.bird-articles article{display:flex;flex-direction:column;gap:6px;padding:11px 0;border-bottom:1px solid var(--avis-border)}
+.bird-articles article strong{font-size:12px;line-height:1.45}
+.bird-articles article p{margin:0;color:var(--avis-muted);font-size:10px;line-height:1.45}
+.bird-articles article small{font-size:10px;color:var(--avis-muted);line-height:1.4;overflow-wrap:anywhere}
+.bird-articles article a{color:var(--avis-primary);font-size:11px;font-weight:800;text-decoration:underline}
+.bird-research-empty,.bird-articles>p{font-size:11px;line-height:1.5;color:var(--avis-muted)}
+.bird-research-notice{padding:9px;border-radius:8px;background:var(--avis-soft);font-size:10px;line-height:1.5;color:var(--avis-muted)}
+.bird-assistant-error{margin:0;padding:9px 12px;background:#fff1f1;color:#9a2437;font-size:11px;line-height:1.45}
+.bird-assistant-disclaimer{margin:0;padding:8px 12px;background:var(--avis-background);color:var(--avis-muted);font-size:9px;line-height:1.45}
+@media(max-width:700px){.bird-assistant-root{right:12px;bottom:12px}.bird-assistant-panel{right:-2px;bottom:60px;width:min(390px,calc(100vw - 24px));height:min(650px,calc(100dvh - 92px))}.bird-assistant-launcher img{width:38px;height:38px}}
