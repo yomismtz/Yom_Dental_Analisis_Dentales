@@ -21,10 +21,23 @@ export default defineConfig({
         icons: [{ src: 'avis-icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }]
       },
       workbox: {
-        // The ten bird calls are embedded in the bundled JavaScript sprite.
-        // Precache that bundle so palette sounds are available without internet.
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // Keep installation light: palette artwork and bird audio are
+        // fetched only when needed, then cached for subsequent offline use.
+        globPatterns: ['**/*.{js,css,html,svg,woff2}'],
+        globIgnores: ['**/birdAudio-*.js'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) =>
+              url.origin === self.location.origin &&
+              /(?:palette-birds|palette-logos)\/.*\.(?:png|jpe?g|webp)$/i.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'avis-palette-images',
+              expiration: { maxEntries: 40, maxAgeSeconds: 60 * 60 * 24 * 30 },
+            },
+          },
+        ],
       },
     }),
   ],
