@@ -43,12 +43,14 @@ export default function Panoramic({ onBack }: { onBack: () => void }) {
   const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const readerRef = useRef<FileReader | null>(null);
+  const imageRef = useRef<HTMLImageElement | null>(null);
   const loadTokenRef = useRef(0);
 
   useEffect(() => () => {
     loadTokenRef.current += 1;
     readerRef.current?.abort();
     readerRef.current = null;
+    if (imageRef.current) { imageRef.current.onload = null; imageRef.current.onerror = null; imageRef.current.src = ""; imageRef.current = null; }
     fileRef.current && (fileRef.current.value = "");
   }, []);
 
@@ -56,6 +58,7 @@ export default function Panoramic({ onBack }: { onBack: () => void }) {
     loadTokenRef.current += 1;
     readerRef.current?.abort();
     readerRef.current = null;
+    if (imageRef.current) { imageRef.current.onload = null; imageRef.current.onerror = null; imageRef.current.src = ""; imageRef.current = null; }
     if (fileRef.current) fileRef.current.value = "";
     setFileName(""); setPhotoDataUrl(""); setImageSize(null);
     setAnswers({}); setDetails({}); setPresentTeeth([]);
@@ -91,6 +94,7 @@ export default function Panoramic({ onBack }: { onBack: () => void }) {
       readerRef.current = null;
       const url = String(reader.result ?? "");
       const image = new Image();
+      imageRef.current = image;
       image.onload = () => {
         if (token !== loadTokenRef.current) return;
         const normalized = document.createElement("canvas");
@@ -105,9 +109,9 @@ export default function Panoramic({ onBack }: { onBack: () => void }) {
         setImageSize({ width: image.naturalWidth, height: image.naturalHeight });
         setFileName(file.name);
         setError("");
-        image.onload = null; image.onerror = null; image.src = "";
+        image.onload = null; image.onerror = null; image.src = ""; if (imageRef.current === image) imageRef.current = null;
       };
-      image.onerror = () => { if (token === loadTokenRef.current) setError("No fue posible abrir la imagen seleccionada."); };
+      image.onerror = () => { if (token === loadTokenRef.current) setError("No fue posible abrir la imagen seleccionada."); image.onload = null; image.onerror = null; image.src = ""; if (imageRef.current === image) imageRef.current = null; };
       image.src = url;
     };
     reader.onerror = () => { if (token === loadTokenRef.current) setError("No fue posible leer el archivo."); if (readerRef.current === reader) readerRef.current = null; };
