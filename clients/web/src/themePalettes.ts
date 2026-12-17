@@ -76,7 +76,7 @@ export const AVIS_PALETTES: AvisPalette[] = [
     swatches: ["#1555A0", "#55A6D9", "#F2C544", "#F8F7F0", "#4C9B50", "#28AFAF", "#718A9C", "#202329"],
     colors: {plum: "#202329", primary: "#1555A0", accent: "#55A6D9", mint: "#F8F7F0",
       background: "#F8F7F0", surface: "#FFFFFF", soft: "#28AFAF", border: "#718A9C",
-      text: "#202329", muted: "#718A9C",
+      text: "#202329", muted: "#52677B",
     },
   },
   {
