@@ -1,0 +1,9 @@
+{
+  "appId": "mx.yomdental.analisisdentales",
+  "appName": "Yom Dental · Análisis Dentales",
+  "webDir": "../web/dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
