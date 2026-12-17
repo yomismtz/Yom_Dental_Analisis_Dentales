@@ -94,7 +94,7 @@ export default function Cephalometry({ onBack }: { onBack: () => void }) {
     const canvas=canvasRef.current;
     if(!canvas||!imageSize){setError("Carga una radiografía antes de generar el informe.");return;}
     try{
-      const paletteId=(()=>{try{return window.localStorage.getItem("avis.palette")??"colibri";}catch{return "colibri";}})();
+      const paletteId = "colibri";
       const activePalette=getAvisPalette(paletteId);
       const palette=activePalette.colors;
       const rows=REFERENCES.map(r=>({label:r.label,value:result.values[r.key]===undefined?"Pendiente":result.values[r.key].toFixed(2)+r.unit,reference:r.normal}));
