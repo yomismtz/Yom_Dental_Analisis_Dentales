@@ -1551,3 +1551,70 @@ footer{padding-top:16px;border-top:1px solid color-mix(in srgb,var(--avis-primar
 @media(prefers-reduced-motion:reduce){
   .typography-settings-trigger:hover{transform:none}
 }
+
+
+/* AVIS · Fix modal de configuración en móviles: scroll interno y cierre siempre accesible */
+.topbar{
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.typography-settings-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:1200;
+  touch-action:manipulation;
+}
+.typography-settings-panel{
+  position:fixed;
+  top:max(12px,env(safe-area-inset-top));
+  right:12px;
+  bottom:max(12px,env(safe-area-inset-bottom));
+  left:12px;
+  width:min(440px,calc(100vw - 24px));
+  max-width:calc(100vw - 24px);
+  max-height:calc(100vh - 24px);
+  max-height:calc(100dvh - 24px);
+  height:auto;
+  margin:auto;
+  transform:none;
+  overflow-x:hidden;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  touch-action:pan-y;
+  z-index:1201;
+}
+.typography-panel-heading{
+  position:sticky;
+  top:-20px;
+  z-index:5;
+  flex-shrink:0;
+}
+.typography-panel-close{
+  position:relative;
+  z-index:6;
+  min-width:40px;
+  min-height:40px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:10px;
+  background:color-mix(in srgb,var(--avis-primary) 9%,var(--avis-surface));
+  color:var(--avis-plum);
+  touch-action:manipulation;
+}
+@media(max-width:700px){
+  .typography-settings-panel{
+    top:max(10px,env(safe-area-inset-top));
+    right:10px;
+    bottom:max(10px,env(safe-area-inset-bottom));
+    left:10px;
+    width:calc(100vw - 20px);
+    max-width:460px;
+    max-height:calc(100vh - 20px);
+    max-height:calc(100dvh - 20px);
+    padding:15px;
+    border-radius:18px;
+  }
+  .typography-panel-heading{top:-15px}
+}
