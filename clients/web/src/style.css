@@ -128,13 +128,6 @@ table{overflow:hidden}
 th{background:linear-gradient(90deg,var(--avis-soft),color-mix(in srgb,var(--avis-soft) 50%,white))}
 th:first-child{border-radius:10px 0 0 0}
 .download-button{min-height:46px}
-  padding:9px 17px 9px 9px;border:1px solid rgba(191,220,212,.95);
-  background:rgba(255,255,255,.94);backdrop-filter:blur(14px);
-  box-shadow:0 12px 34px rgba(38,60,80,.2);font-size:12px;letter-spacing:.01em;
-  transition:transform .2s ease,box-shadow .2s ease
-}
-  outline:none;border-color:var(--avis-primary);box-shadow:0 0 0 3px rgba(8,127,117,.11)
-}
 @media(max-width:700px){
   .shell{padding:12px 12px 30px}
   .topbar{padding:12px;border-radius:15px;gap:10px}
