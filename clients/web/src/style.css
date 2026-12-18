@@ -1357,3 +1357,95 @@ footer{padding-top:16px;border-top:1px solid color-mix(in srgb,var(--avis-primar
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* AVIS visual pass 3 · editorial hierarchy and clearer work surfaces */
+.hero{
+  position:relative;
+  isolation:isolate;
+  padding-block:54px 42px;
+}
+.hero:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:min(780px,94%);
+  height:72%;
+  top:14%;
+  left:50%;
+  transform:translateX(-50%);
+  border-radius:48% 52% 42% 58% / 56% 42% 58% 44%;
+  background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--avis-soft) 72%,transparent),transparent 70%);
+  pointer-events:none;
+}
+.hero-logo{max-height:220px;object-fit:contain}
+.hero-slogan{max-width:900px;text-wrap:balance}
+.hero-description{text-wrap:pretty}
+.grid{align-items:stretch}
+.module-card{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+}
+.module-card h2{line-height:1.2;text-wrap:balance}
+.module-card p{flex:1;text-wrap:pretty}
+.module-card button{margin-top:18px;min-height:44px}
+.module-card:focus-within{
+  border-color:var(--avis-primary);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--avis-primary) 12%,transparent),var(--avis-shadow);
+}
+.analysis-heading{
+  position:relative;
+  padding:8px 0 18px;
+  border-bottom:1px solid color-mix(in srgb,var(--avis-primary) 18%,var(--avis-border));
+}
+.analysis-heading .eyebrow{letter-spacing:.18em}
+.analysis-heading h1{max-width:850px;text-wrap:balance}
+.analysis-heading p:not(.eyebrow){text-wrap:pretty}
+.mode-row{
+  background:linear-gradient(110deg,var(--avis-surface),color-mix(in srgb,var(--avis-soft) 38%,var(--avis-surface)));
+}
+.mode-row label{letter-spacing:.01em}
+.guide{position:relative;overflow:hidden}
+.guide:after{
+  content:"";
+  position:absolute;
+  right:-26px;
+  bottom:-44px;
+  width:110px;
+  height:110px;
+  border:1px solid color-mix(in srgb,var(--avis-primary) 15%,transparent);
+  border-radius:50%;
+  box-shadow:0 0 0 12px color-mix(in srgb,var(--avis-primary) 4%,transparent),0 0 0 24px color-mix(in srgb,var(--avis-primary) 3%,transparent);
+  pointer-events:none;
+}
+.panel-heading{padding-bottom:12px;border-bottom:1px solid color-mix(in srgb,var(--avis-primary) 13%,var(--avis-border))}
+.panel-heading h2{line-height:1.25}
+.panel-heading p{max-width:58ch;text-wrap:pretty}
+.form-field label,.visual-field span{letter-spacing:.01em}
+.form-field input,.form-field select,.form-field textarea,
+.visual-field select,.calibration-input{
+  border-radius:11px;
+  min-height:42px;
+  background:color-mix(in srgb,var(--avis-surface) 94%,var(--avis-soft));
+}
+.form-field textarea{min-height:88px}
+.download-button{letter-spacing:.01em}
+.clinical-note{padding:11px 12px;border-radius:10px;background:color-mix(in srgb,var(--avis-soft) 54%,var(--avis-surface))}
+.yomdental-footer{margin-top:38px;padding-top:20px}
+.yomdental-footer strong{letter-spacing:.1em;text-transform:uppercase}
+@media(min-width:1100px){
+  .hero{padding-top:62px}
+  .grid{gap:20px}
+  .module-card{padding:28px}
+}
+@media(max-width:700px){
+  .hero{padding-block:32px 26px}
+  .hero:before{height:65%;top:17%}
+  .hero-logo{max-height:150px}
+  .module-card{gap:0}
+  .module-card button{margin-top:14px}
+  .analysis-heading{padding-bottom:14px}
+  .panel-heading{padding-bottom:10px}
+  .guide:after{opacity:.55}
+}
