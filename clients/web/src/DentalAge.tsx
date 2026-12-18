@@ -9,6 +9,55 @@ type Sex = "Femenino" | "Masculino";
 const TEETH = ["37","36","35","34","33","32","31"];
 const NOLLA = ["0 · Ausencia de cripta","1 · Presencia de cripta","2 · Calcificación inicial","3 · Un tercio de corona","4 · Dos tercios de corona","5 · Corona casi completa","6 · Corona completa","7 · Un tercio de raíz","8 · Dos tercios de raíz","9 · Raíz casi completa, ápice abierto","10 · Ápice cerrado"];
 const DEMIRJIAN = ["A · Calcificación inicial en cúspides","B · Unión de puntos calcificados","C · Formación de esmalte y dentina","D · Corona completa hasta unión amelocementaria","E · Longitud radicular menor que corona","F · Longitud radicular igual o mayor que corona","G · Paredes del conducto paralelas, ápice abierto","H · Ápice cerrado"];
+const DEMIRJIAN_SCORES:Record<Sex,number[][]>={
+ "Masculino":[
+  [0,2.1,3.5,5.9,10.1,12.5,13.2,13.6,15.4],
+  [0,0,0,0,8.0,9.6,12.3,17.0,19.3],
+  [0,1.7,3.1,5.4,9.7,12.0,12.8,13.2,14.4],
+  [0,0,0,3.4,7.0,11.0,12.3,12.7,13.5],
+  [0,0,0,0,3.5,7.9,10.0,11.0,11.9],
+  [0,0,0,0,3.2,5.2,7.8,11.7,13.7],
+  [0,0,0,0,0,1.9,4.1,8.2,11.8]
+ ],
+ "Femenino":[
+  [0,2.7,3.9,6.9,11.1,13.5,14.2,14.5,15.6],
+  [0,0,0,0,4.5,6.2,9.0,14.0,16.2],
+  [0,1.8,3.4,6.5,10.6,12.7,13.5,13.8,14.6],
+  [0,0,0,3.7,7.5,11.8,13.1,13.4,14.1],
+  [0,0,0,0,3.8,7.3,10.3,11.6,12.4],
+  [0,0,0,0,3.2,5.6,8.0,12.2,14.2],
+  [0,0,0,0,0,2.4,5.1,9.3,12.9]
+ ]
+};
+// Conversión anual extraída de la tabla original de Demirjian et al. (1973).
+// Interpolación lineal entre edades enteras: aproximación computacional, no reproducción de todos los renglones decimales.
+const DEMIRJIAN_AGE_ANCHORS:Record<Sex,[number,number][]>={
+ "Masculino":[[3,12.4],[4,18.2],[5,25.4],[6,33.6],[7,46.7],[8,71.6],[9,83.6],[10,89.0],[11,92.0],[12,94.0],[13,95.6],[14,96.6],[15,97.6],[16,98.4]],
+ "Femenino":[[3,13.7],[4,21.0],[5,28.9],[6,38.0],[7,51.0],[8,78.8],[9,87.2],[10,91.8],[11,94.5],[12,96.3],[13,97.3],[14,98.3],[15,99.2],[16,100.0]]
+};
+const ERUPTION_HURME_LOWER:Record<Sex,{tooth:string;mean:number;sd:number}[]>={
+ "Masculino":[
+  {tooth:"31",mean:6.54,sd:.78},{tooth:"32",mean:7.70,sd:.88},{tooth:"33",mean:10.79,sd:1.27},
+  {tooth:"34",mean:10.82,sd:1.47},{tooth:"35",mean:11.47,sd:1.68},{tooth:"36",mean:6.21,sd:.80},{tooth:"37",mean:12.12,sd:1.36}
+ ],
+ "Femenino":[
+  {tooth:"31",mean:6.26,sd:.78},{tooth:"32",mean:7.34,sd:.88},{tooth:"33",mean:9.86,sd:1.27},
+  {tooth:"34",mean:10.18,sd:1.47},{tooth:"35",mean:10.89,sd:1.68},{tooth:"36",mean:5.94,sd:.80},{tooth:"37",mean:11.66,sd:1.36}
+ ]
+};
+function interpolateDentalAge(score:number,sex:Sex):number|null{
+ const rows=DEMIRJIAN_AGE_ANCHORS[sex];
+ if(score<rows[0][1]||score>rows[rows.length-1][1])return null;
+ for(let i=1;i<rows.length;i++){const [age1,score1]=rows[i-1];const [age2,score2]=rows[i];if(score<=score2)return age1+(score-score1)/(score2-score1)*(age2-age1);}
+ return rows[rows.length-1][0];
+}
+function chronologicalAgeYears(birth:string,exam:string):number|null{
+ if(!birth||!exam)return null;const b=new Date(birth+"T12:00:00"),e=new Date(exam+"T12:00:00");if(Number.isNaN(+b)||Number.isNaN(+e)||e<b)return null;
+ let years=e.getFullYear()-b.getFullYear();const anniversary=new Date(b);anniversary.setFullYear(b.getFullYear()+years);if(anniversary>e)years--;
+ const last=new Date(b);last.setFullYear(b.getFullYear()+years);const next=new Date(last);next.setFullYear(last.getFullYear()+1);
+ return years+(e-last)/(next-last);
+}
+
 const FISHMAN = [
  ["SMI 1","Falange proximal del tercer dedo: epífisis tan ancha como la diáfisis"],
  ["SMI 2","Falange media del tercer dedo: epífisis tan ancha como la diáfisis"],
@@ -49,6 +98,9 @@ export default function DentalAge({onBack}:{onBack:()=>void}){
  const [study,setStudy]=useState<Study>("select");
  const [sex,setSex]=useState<Sex>("Femenino");
  const [stages,setStages]=useState<Record<string,string>>({});
+ const [birthDate,setBirthDate]=useState("");
+ const [examDate,setExamDate]=useState("");
+ const [eruption,setEruption]=useState<Record<string,string>>({});
  const [notes,setNotes]=useState("");
  const [dentalImage,setDentalImage]=useState("");
  const [carpalImage,setCarpalImage]=useState("");
@@ -68,11 +120,24 @@ export default function DentalAge({onBack}:{onBack:()=>void}){
  useEffect(()=>()=>{generationRef.current+=1;readersRef.current.forEach(reader=>reader.abort());readersRef.current.clear();},[]);
  function resetStudy(nextStudy:Study="select"){
   generationRef.current+=1;readersRef.current.forEach(reader=>reader.abort());readersRef.current.clear();
-  setStudy(nextStudy);setSex("Femenino");setStages({});setNotes("");setDentalImage("");setCarpalImage("");
+  setStudy(nextStudy);setSex("Femenino");setStages({});setBirthDate("");setExamDate("");setEruption({});setNotes("");setDentalImage("");setCarpalImage("");
   setGpPlate("");setGpAge("");setGpNotes("");setGpConfirmed(false);setFishman({});setCarpalNotes("");setCarpalSide("Izquierda");
   setCervicalImage("");setCervicalStage("");setCervicalMorphology({c2:"",c3:"",c4:"",c3Shape:"",c4Shape:""});setCervicalNotes("");
  }
  const selected=Object.values(stages).filter(v=>v!=="").length;
+ const chronologicalAge=chronologicalAgeYears(birthDate,examDate);
+ const demirjianToothScores=TEETH.map((tooth,index)=>({tooth,stage:stages[tooth]??"",score:stages[tooth]===""?null:(DEMIRJIAN_SCORES[sex][index][Number(stages[tooth])]??null)}));
+ const demirjianComplete=study==="demirjian"&&demirjianToothScores.every(row=>row.stage!==""&&row.score!==null);
+ const demirjianMaturityScore=demirjianComplete?demirjianToothScores.reduce((sum,row)=>sum+(row.score??0),0):null;
+ const estimatedDentalAge=demirjianMaturityScore===null?null:interpolateDentalAge(demirjianMaturityScore,sex);
+ const dentalAgeDifference=estimatedDentalAge!==null&&chronologicalAge!==null?estimatedDentalAge-chronologicalAge:null;
+ const eruptionResults=TEETH.map((tooth,index)=>{
+  const norm=ERUPTION_HURME_LOWER[sex][index],status=eruption[tooth]??"";
+  let interpretation="Sin registrar";if(status==="erupted")interpretation=chronologicalAge!==null&&chronologicalAge<norm.mean-norm.sd?"Emergencia temprana respecto a Hurme": "Emergencia presente; revisar intervalo de referencia";
+  if(status==="not-erupted")interpretation=chronologicalAge!==null&&chronologicalAge>norm.mean+norm.sd?"Emergencia tardía respecto a Hurme":"No erupcionado; dentro del margen orientativo o aún por observar";
+  return {tooth,status,meanAge:norm.mean,sd:norm.sd,lower:norm.mean-norm.sd,upper:norm.mean+norm.sd,interpretation};
+ });
+
  const score=useMemo(()=>Object.values(stages).reduce((s,v)=>s+(v===""?0:Number(v)),0),[stages]);
  const labels=study==="demirjian"?DEMIRJIAN:NOLLA;
  const highestFishman=useMemo(()=>{let highest=0;for(let i=1;i<=11;i++){if(fishman[String(i)]==="Presente")highest=i;}return highest;},[fishman]);
@@ -107,7 +172,7 @@ export default function DentalAge({onBack}:{onBack:()=>void}){
   const paletteId = "colibri";
   const activePalette=getAvisPalette(paletteId);
   const data={application:"Yom Dental · Análisis Dentales",palette:{id:activePalette.id,name:activePalette.name,colors:activePalette.colors,birdIcon:activePalette.birdImage},analysis:study==="nolla"?"Edad dental · Nolla":study==="demirjian"?"Edad dental · Demirjian":study==="greulich"?"Edad ósea · Greulich y Pyle":study==="fishman"?"Maduración carpal · Fishman":"Maduración vertebral cervical",sex,study,
-   ...((study==="nolla"||study==="demirjian")?{dental:{method:study,referenceTeeth:TEETH,stages:Object.fromEntries(TEETH.map(t=>[t,stages[t]??null])),totalNollaScore:study==="nolla"?score:null,evaluatedTeeth:selected,imageIncluded:Boolean(dentalImage),observations:notes,interpretation:study==="nolla"?"La suma de estadios no se convierte directamente a años. Requiere tabla normativa validada para sexo y población.":"Se requieren puntuaciones Demirjian específicas por sexo y tabla de conversión validada."}}:{}),
+   ...((study==="nolla"||study==="demirjian")?{dental:{method:study,referenceTeeth:TEETH,stages:Object.fromEntries(TEETH.map(t=>[t,stages[t]??null])),totalNollaScore:study==="nolla"?score:null,evaluatedTeeth:selected,imageIncluded:Boolean(dentalImage),observations:notes,...(study==="demirjian"?{chronologicalAgeYears:chronologicalAge,dob:birthDate||null,examDate:examDate||null,maturityScore:demirjianMaturityScore,estimatedDentalAgeYears:estimatedDentalAge,dentalMaturityVsChronologicalAgeYears:dentalAgeDifference,interpretation:dentalAgeDifference===null?"Completar los siete estadios y las fechas para estimar edad dental.":Math.abs(dentalAgeDifference)<0.5?"Maduración dental cercana a la edad cronológica (diferencia menor de 6 meses).":dentalAgeDifference>0?"Maduración dental adelantada respecto a la edad cronológica.":"Maduración dental retrasada respecto a la edad cronológica.",eruptionReference:"Hurme 1949 · mandíbula · media ±1 DE; referencia internacional histórica",eruptionByTooth:eruptionResults}:{}),interpretation:study==="nolla"?"La suma de estadios no se convierte directamente a años; requiere tabla normativa validada para sexo y población.":"Puntuaciones y conversión originales de Demirjian 1973 para población franco-canadiense; la conversión debe interpretarse según población."}}:{}),
    ...(study==="greulich"?{carpal:{method:"Greulich y Pyle",side:carpalSide,sexReference:sex,closestAtlasStandard:gpPlate||null,manuallyRecordedBoneAge:gpAge||null,comparisonRegistered:gpConfirmed,imageIncluded:Boolean(carpalImage),observations:gpNotes,interpretation:"La edad ósea se registra según la lámina del atlas seleccionada por el profesional. No equivale a edad cronológica ni constituye una lectura automática de la radiografía."}}:{}),
    ...(study==="fishman"?{carpal:{method:"Fishman",side:carpalSide,indicators:FISHMAN.map(([id,description],i)=>({id,description,status:fishman[String(i+1)]||"No evaluado"})),highestObservedIndicator:highestFishman||null,imageIncluded:Boolean(carpalImage),observations:carpalNotes,interpretation:"El SMI más alto registrado describe maduración esquelética; no equivale por sí mismo a edad cronológica."}}:{}),
    ...(study==="cervical"?{cervical:{method:"CVM · Baccetti/Franchi/McNamara",stage:inferCvmStage(cervicalMorphology)||null,vertebralMorphology:cervicalMorphology,professionalStage:cervicalStage||null,imageIncluded:Boolean(cervicalImage),observations:cervicalNotes,interpretation:"El CVM clasifica maduración esquelética cervical en seis estadios; no calcula una edad ósea numérica ni edad cronológica."}}:{}),createdAt:new Date().toISOString()};
@@ -131,12 +196,13 @@ export default function DentalAge({onBack}:{onBack:()=>void}){
    <div style={gridStyle}>
     <div className="form-field"><label>Método seleccionado</label><input readOnly value={study==="nolla"?"Nolla · estadios 0–10":"Demirjian · estadios A–H"} style={selectStyle}/></div>
     <div className="form-field"><label htmlFor="age-sex">Sexo requerido por las referencias normativas</label><select id="age-sex" style={selectStyle} value={sex} onChange={e=>setSex(e.target.value as Sex)}><option>Femenino</option><option>Masculino</option></select></div>
+    {study==="demirjian"&&<><div className="form-field"><label htmlFor="birth-date">Fecha de nacimiento</label><input id="birth-date" type="date" value={birthDate} max={examDate||undefined} onChange={e=>setBirthDate(e.target.value)} style={selectStyle}/></div><div className="form-field"><label htmlFor="exam-date">Fecha de radiografía / valoración</label><input id="exam-date" type="date" value={examDate} min={birthDate||undefined} onChange={e=>setExamDate(e.target.value)} style={selectStyle}/></div></>}
    </div>
    <div className="form-field"><label htmlFor="dental-image">Radiografía panorámica o imagen diagnóstica</label><input id="dental-image" type="file" capture={Capacitor.isNativePlatform() ? "environment" : undefined} accept="image/*" onChange={e=>{loadImage(e.target.files?.[0]??null,setDentalImage,()=>{setStages({});setNotes("");});e.target.value="";}}/></div>
    {dentalImage&&<img src={dentalImage} alt="Radiografía dental cargada" style={{maxWidth:"100%",maxHeight:280,objectFit:"contain",display:"block",margin:"12px auto"}}/>}
    <h3>Registro por pieza</h3>
-   <div style={gridStyle}>{TEETH.map(t=><div className="form-field" key={t}><label htmlFor={"stage-"+t}>Diente {t}</label><select id={"stage-"+t} style={selectStyle} value={stages[t]??""} onChange={e=>setStages(p=>({...p,[t]:e.target.value}))}><option value="">Sin evaluar</option>{labels.map((s,i)=><option key={s} value={study==="nolla"?String(i):String(i+1)}>{s}</option>)}</select></div>)}</div>
-   <div className="automatic-conclusions"><h3>{study==="nolla"?"Suma de estadios Nolla":"Registro Demirjian"}</h3><p className="result-value">{study==="nolla"?score.toFixed(1):selected+" de 7 dientes evaluados"}</p><p className="clinical-note">{study==="nolla"?"La suma no es una edad en años; requiere tabla normativa por sexo y población.":"Los estadios A–H requieren puntuaciones específicas por sexo y una tabla de conversión validada."}</p></div>
+   <div style={gridStyle}>{TEETH.map((t,index)=><div className="form-field" key={t}><label htmlFor={"stage-"+t}>Diente {t}</label><select id={"stage-"+t} style={selectStyle} value={stages[t]??""} onChange={e=>setStages(p=>({...p,[t]:e.target.value}))}><option value="">Sin evaluar</option>{(study==="demirjian"?labels.map((label,i)=>({label,value:String(i+1)})):labels.map((label,i)=>({label,value:String(i)}))).map(option=><option key={option.label} value={option.value}>{option.label}</option>)}</select>{study==="demirjian"&&<small className="clinical-note">Puntuación: {stages[t]!==undefined&&stages[t]!==""?(DEMIRJIAN_SCORES[sex][index][Number(stages[t])]??"No disponible"):"—"}</small>}</div>)}</div>
+   {study==="nolla"?<div className="automatic-conclusions"><h3>Suma de estadios Nolla</h3><p className="result-value">{score.toFixed(1)}</p><p className="clinical-note">La suma no es una edad en años; requiere tabla normativa por sexo y población.</p></div>:<><div className="automatic-conclusions"><h3>Edad dental · Demirjian (7 dientes)</h3><p><strong>Puntuación de madurez:</strong> {demirjianMaturityScore===null?"Completa los siete dientes":demirjianMaturityScore.toFixed(1)+" / 100"}</p><p><strong>Edad dental estimada:</strong> {estimatedDentalAge===null?"—":estimatedDentalAge.toFixed(2)+" años"}</p><p><strong>Edad cronológica:</strong> {chronologicalAge===null?"Registra ambas fechas":chronologicalAge.toFixed(2)+" años"}</p><p><strong>Comparación:</strong> {dentalAgeDifference===null?"Pendiente":Math.abs(dentalAgeDifference)<0.5?"Cercana a la edad cronológica":dentalAgeDifference>0?"Maduración dental adelantada":"Maduración dental retrasada"}{dentalAgeDifference!==null?" ("+(dentalAgeDifference>0?"+":"")+dentalAgeDifference.toFixed(2)+" años)":""}</p><p className="clinical-note">Puntuación por diente y conversión por sexo basadas en Demirjian et al. (1973). Para la conversión mensual se interpola entre referencias anuales publicadas; no equivale a una norma mexicana validada.</p></div><h3>Comparación de emergencia clínica · mandíbula</h3><p className="clinical-note">Marca si cada diente ya presenta emergencia en boca. Referencia histórica de Hurme (1949), media ±1 desviación estándar, diferenciada por sexo. Es orientativa y no sustituye una norma mexicana.</p><div style={gridStyle}>{TEETH.map((tooth,index)=>{const norm=ERUPTION_HURME_LOWER[sex][index],row=eruptionResults[index];return <div className="form-field" key={tooth}><label htmlFor={"eruption-"+tooth}>Diente {tooth} · emergencia clínica</label><select id={"eruption-"+tooth} style={selectStyle} value={eruption[tooth]??""} onChange={e=>setEruption(v=>({...v,[tooth]:e.target.value}))}><option value="">Sin registrar</option><option value="erupted">Erupcionado / emergido</option><option value="not-erupted">No erupcionado</option></select><small className="clinical-note">Media {norm.mean.toFixed(2)} ± {norm.sd.toFixed(2)} años</small><small className="clinical-note">{row.interpretation}</small></div>})}</div></>}
    <div className="form-field"><label htmlFor="age-notes">Observaciones dentales</label><textarea id="age-notes" rows={3} value={notes} onChange={e=>setNotes(e.target.value)}/></div>
   </section>}
   {(study==="greulich"||study==="fishman")&&<section className="panel" style={{marginTop:20}}>
