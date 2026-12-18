@@ -62,6 +62,32 @@ export default function DentalAge({onBack}:{onBack:()=>void}){
  const labels=study==="demirjian"?DEMIRJIAN:NOLLA;
  const highestFishman=useMemo(()=>{let highest=0;for(let i=1;i<=11;i++){if(fishman[String(i)]==="Presente")highest=i;}return highest;},[fishman]);
  function loadImage(file:File|null,setter:(value:string)=>void,resetRelated:()=>void){if(!file)return;if(!file.type.startsWith("image/"))return;const generation=generationRef.current;setter("");resetRelated();const reader=new FileReader();readersRef.current.add(reader);reader.onload=()=>{readersRef.current.delete(reader);if(generation===generationRef.current&&typeof reader.result==="string")setter(reader.result);};reader.onerror=()=>readersRef.current.delete(reader);reader.onabort=()=>readersRef.current.delete(reader);reader.readAsDataURL(file);}
+ async function exportGreulichPdf(){
+  if(!carpalImage||!gpConfirmed||!gpPlate||!gpAge)return;
+  const image=new Image();image.src=carpalImage;
+  await new Promise<void>((resolve,reject)=>{image.onload=()=>resolve();image.onerror=()=>reject(new Error("No fue posible leer la radiografía."));});
+  const palette=getAvisPalette("colibri");
+  const bytes=buildPhotoReportPdf({
+   title:"Edad ósea · Greulich y Pyle",mode:"carpal",fileName:"Radiografía carpal",status:"Comparación registrada",
+   photoDataUrl:carpalImage,photoWidth:image.naturalWidth,photoHeight:image.naturalHeight,horizontalGuides:false,points:{},
+   results:[
+    {label:"Método",value:"Greulich y Pyle",reference:"Comparación visual con el atlas original"},
+    {label:"Sexo de referencia",value:sex,reference:"Serie de estándares correspondiente al sexo"},
+    {label:"Lado radiografiado",value:carpalSide,reference:"Lado registrado por el profesional"},
+    {label:"Estándar más semejante",value:gpPlate,reference:"Seleccionado por el profesional"},
+    {label:"Edad ósea registrada",value:gpAge,reference:"Edad asignada según la lámina consultada"}
+   ],
+   conclusions:[
+    "La comparación y asignación de la edad ósea fueron registradas por el profesional responsable.",
+    "El método Greulich y Pyle compara la radiografía con estándares de referencia por sexo. No realiza lectura automática de la imagen.",
+    "La edad ósea no equivale a edad cronológica. Considerar las limitaciones de aplicabilidad poblacional del atlas."
+   ],
+   visualAssessment:{},observations:gpNotes,professionalConclusion:"Resultado de comparación visual documentado por el profesional.",
+   generatedAt:new Date(),palette:palette.colors,paletteName:palette.name,reportLabel:"Informe de edad ósea",pdfTypeface:"helvetica"
+  });
+  const blob=new Blob([new Uint8Array(bytes)],{type:"application/pdf"});
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="YomDental_Greulich_Pyle.pdf";a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1500);
+ }
  function exportReport(){
   const paletteId = "colibri";
   const activePalette=getAvisPalette(paletteId);
@@ -122,6 +148,7 @@ export default function DentalAge({onBack}:{onBack:()=>void}){
   </section>}
   {study==="cervical"&&<section className="panel" style={{marginTop:20}}><div className="panel-heading"><div><h2>Maduración vertebral cervical · CVM</h2><p>Registro del estadio en radiografía lateral.</p></div></div><div className="form-field"><label htmlFor="cervical-image">Radiografía lateral</label><input id="cervical-image" type="file" capture={Capacitor.isNativePlatform() ? "environment" : undefined} accept="image/*" onChange={e=>{loadImage(e.target.files?.[0]??null,setCervicalImage,()=>{setCervicalStage("");setCervicalNotes("");});e.target.value="";}}/></div>{cervicalImage&&<img src={cervicalImage} alt="Radiografía lateral cargada" style={{maxWidth:"100%",maxHeight:320,objectFit:"contain",display:"block",margin:"12px auto"}}/>}<div className="form-field"><label htmlFor="cervical-stage">Estadio CVM</label><select id="cervical-stage" style={selectStyle} value={cervicalStage} onChange={e=>setCervicalStage(e.target.value)}><option value="">Sin evaluar</option><option value="CS1">CS1</option><option value="CS2">CS2</option><option value="CS3">CS3</option><option value="CS4">CS4</option><option value="CS5">CS5</option><option value="CS6">CS6</option></select></div><div className="form-field"><label htmlFor="cervical-notes">Observaciones</label><textarea id="cervical-notes" rows={3} value={cervicalNotes} onChange={e=>setCervicalNotes(e.target.value)}/></div><p className="clinical-note">La valoración CS1–CS6 requiere evaluar la morfología de C2, C3 y C4, incluidas sus concavidades inferiores. El estadio debe asignarlo el profesional; no se convierte automáticamente en edad cronológica.</p></section>}
   <div style={{display:"flex",justifyContent:"flex-end",marginTop:18}}><button className="primary download-button" onClick={exportReport} disabled={study==="greulich"&&!gpConfirmed}>Exportar informe del estudio (JSON)</button></div>
+  {study==="greulich"&&<button type="button" className="secondary download-button" disabled={!gpConfirmed||!carpalImage} onClick={()=>void exportGreulichPdf()}>Generar informe PDF</button>}
   </>}
  </section>;
 }
