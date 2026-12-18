@@ -33,9 +33,10 @@ function pointOptions(method:Method,view:ViewKey){
 }
 
 function modelPointGuide(method:Method,view:ViewKey,code:string):{title:string;where:string;place:string;check:string}{
- const tooth=code.match(/^(\\d{2})_(M|D)$/);
- if(tooth){
-  const [,number,surface]=tooth;
+ const [number,surface]=code.split("_");
+ const isTooth=/^[0-9]{2}$/.test(number??"")&&(surface==="M"||surface==="D");
+ if(isTooth){
+ if(isTooth){
   const surfaceName=surface==="M"?"mesial (hacia la línea media)":"distal (alejado de la línea media)";
   const isLittle=method==="little";
   return {title:`${number} · ${surfaceName}`,
