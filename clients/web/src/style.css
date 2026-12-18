@@ -1090,3 +1090,9 @@ tbody tr:nth-child(even){background:color-mix(in srgb,var(--avis-background) 58%
 .review-controls select{min-height:44px;white-space:normal}
 .review-controls textarea{min-height:88px;resize:vertical}
 @media(max-width:760px){.review-list{grid-template-columns:minmax(0,1fr);gap:11px}.review-card{padding:15px}.review-card-heading h3{font-size:15px}.review-controls select,.review-controls textarea{font-size:14px}}
+
+
+/* Odontograma FDI: número completo, centrado y sin saltos de línea */
+.odontogram-tooth{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;min-width:44px;height:42px;min-height:42px;padding:0!important;margin:0;border-radius:9px;font-size:13px!important;line-height:1!important;font-weight:700;letter-spacing:0;white-space:nowrap;overflow:hidden;text-align:center;box-sizing:border-box}
+.odontogram-tooth[aria-pressed="true"]{opacity:1}
+@media(max-width:700px){.odontogram-tooth{flex-basis:42px;width:42px;min-width:42px;height:40px;min-height:40px;font-size:12px!important}}
