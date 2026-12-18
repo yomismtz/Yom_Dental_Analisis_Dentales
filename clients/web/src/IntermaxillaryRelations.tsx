@@ -59,6 +59,27 @@ function pointOptions(view: ViewKey, dentition: Dentition): Array<[string, strin
   if (view === "lower_frontal") return [["lowerGingival", LABELS.lowerGingival], ["lowerIncisal", LABELS.lowerIncisal]];
   return [];
 }
+
+function relationPointGuide(view:ViewKey,dentition:Dentition,code:string):{where:string;place:string;check:string}{
+ const side=view==="occlusion_right"?"derecho":view==="occlusion_left"?"izquierdo":"frontal";
+ const guides:Record<string,{where:string;place:string;check:string}>={
+  molarUpper:{where:"Vértice de la cúspide mesiovestibular del primer molar permanente superior (16 derecho o 26 izquierdo).",place:"En vista lateral, identifica el primer molar superior y marca la punta de su cúspide mesiovestibular, no el centro de la corona.",check:"Debe compararse con el surco vestibular del primer molar inferior. Confirma que la vista corresponde al lado "+side+" del paciente."},
+  molarLower:{where:"Surco vestibular principal del primer molar permanente inferior (46 derecho o 36 izquierdo).",place:"Marca el punto donde el surco vestibular principal cruza la superficie oclusal, no una cúspide ni el margen gingival.",check:"Debe compararse con la cúspide mesiovestibular del primer molar superior. Confirma el lado del paciente."},
+  canineUpper:{where:"Vértice de la cúspide del canino permanente superior (13 derecho o 23 izquierdo).",place:"Localiza la punta cuspídea del canino superior en la vista lateral y marca su extremo más prominente.",check:"No uses la cúspide del primer premolar ni el borde incisal del lateral."},
+  canineLower:{where:"Vértice de la cúspide del canino permanente inferior (43 derecho o 33 izquierdo).",place:"Localiza la punta cuspídea del canino inferior y marca su extremo más prominente.",check:"No uses la cúspide del primer premolar ni el borde incisal del lateral."},
+  terminalUpper:{where:"Punto más posterior de la superficie distal del segundo molar temporal superior.",place:"Identifica el segundo molar temporal superior y marca el extremo más distal de su corona, siguiendo el contorno distal.",check:"Solo se utiliza en dentición temporal; no lo sustituyas por el primer molar permanente."},
+  terminalLower:{where:"Punto más posterior de la superficie distal del segundo molar temporal inferior.",place:"Identifica el segundo molar temporal inferior y marca el extremo más distal de su corona, siguiendo el contorno distal.",check:"Solo se utiliza en dentición temporal; no lo sustituyas por el primer molar permanente."},
+  overjetUpper:{where:"Borde incisal del incisivo central superior, en la vista lateral.",place:"Marca el punto más anterior del borde incisal superior que participa en la relación horizontal con el incisivo inferior.",check:"Mantén la misma referencia de incisivo en ambos registros y no marques el labio ni la cara vestibular."},
+  overjetLower:{where:"Borde incisal del incisivo central inferior, en la vista lateral.",place:"Marca el punto más anterior del borde incisal inferior que se relaciona con el incisivo superior.",check:"No marques el borde gingival ni el centro de la corona."},
+  upperIncisal:{where:"Borde incisal de los incisivos centrales superiores, en la vista frontal u oclusal en oclusión.",place:"Marca el punto medio del borde incisal entre los incisivos centrales superiores, usando la línea media como referencia.",check:"No coloques el marcador en un solo incisivo lateral ni en el labio."},
+  lowerIncisal:{where:"Borde incisal de los incisivos centrales inferiores, en la vista frontal u oclusal en oclusión.",place:"Marca el punto medio del borde incisal entre los incisivos centrales inferiores, usando la línea media como referencia.",check:"No coloques el marcador en un solo incisivo lateral ni en el mentón."},
+  upperGingival:{where:"Margen gingival de los incisivos centrales superiores, en la vista frontal.",place:"Marca el punto medio del margen gingival entre ambos incisivos centrales superiores. Si se requiere un zenit gingival individual, este punto medio no lo sustituye.",check:"No marques la papila interincisiva ni el labio."},
+  lowerGingival:{where:"Margen gingival de los incisivos centrales inferiores, en la vista frontal.",place:"Marca el punto medio del margen gingival entre ambos incisivos centrales inferiores.",check:"No marques la papila interincisiva ni el mentón."}
+ };
+ const guide=guides[code]??{where:"Referencia anatómica del análisis.",place:"Selecciona el punto y sigue la referencia descrita en el nombre.",check:"Confirma la vista y la orientación antes de marcar."};
+ return {...guide,check:guide.check+(dentition==="temporal"?" Verifica que la referencia sea de dentición temporal.":dentition==="mixta"?" En dentición mixta, confirma que el diente de referencia ya esté erupcionado y sea identificable.":"")};
+}
+
 function classifyAnglePair(upper: XY | undefined, lower: XY | undefined, direction: "left" | "right", tolerance: number): string {
   if (!upper || !lower) return "Pendiente";
   const delta = anteriorCoordinate(upper, direction) - anteriorCoordinate(lower, direction);
@@ -111,6 +132,7 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
 
   const image = images[activeView];
   const options = pointOptions(activeView, dentition || "permanente");
+  const selectedGuide = relationPointGuide(activeView,dentition || "permanente",selectedPoint);
   const currentPoints = points[activeView] || {};
   const uploadedCount = Object.keys(images).length;
   const allImagesLoaded = ALL_VIEWS.every(view => Boolean(images[view.key]));
@@ -440,6 +462,7 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
                 <select id="relations-point" value={selectedPoint} onChange={event => setSelectedPoint(event.target.value)}>
                   {activeOptions.map(([code, label]) => <option key={code} value={code}>{code} · {label}</option>)}
                 </select>
+                <div className="guide landmark-guide"><strong>{selectedPoint} · Ubicación del punto</strong><p><b>Dónde va:</b> {selectedGuide.where}</p><p><b>Cómo marcarlo:</b> {selectedGuide.place}</p><p><b>Verifica:</b> {selectedGuide.check}</p><p className="clinical-note">Derecha e izquierda se refieren al paciente. En fotografías laterales, confirma que la imagen esté correctamente identificada y orientada antes de colocar el punto.</p></div>
                 <div className="point-actions">
                   <button className="primary" disabled={!image} onClick={() => setPlacing(true)}>Colocar / corregir punto</button>
                   <button className="secondary" disabled={!currentPoints[selectedPoint]} onClick={() => setPoints(previous => {
