@@ -338,7 +338,7 @@ html{font-size:var(--avis-font-size)}
 body{font-family:var(--avis-font-family)}
 body *{font-family:var(--avis-font-family)!important}
 :where(p,li,label,button,input,select,textarea,td,th,small,.guide,.unit-notice,
-.placement-hint,.audio-notice,.clinical-note,.file-meta,.point-chip,.module-count,
+.placement-hint,.audio-notice,.clinical-note,.file-meta,.point-chip,.module-count){
   font-size:calc(var(--avis-font-size)*.875)!important;
 }
 :where(h1,.analysis-heading h1){font-size:calc(var(--avis-font-size)*1.85)!important;line-height:1.14}
