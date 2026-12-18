@@ -77,7 +77,7 @@ function relationPointGuide(view:ViewKey,dentition:Dentition,code:string):{where
   lowerGingival:{where:"Margen gingival de los incisivos centrales inferiores, en la vista frontal.",place:"Marca el punto medio del margen gingival entre ambos incisivos centrales inferiores.",check:"No marques la papila interincisiva ni el mentón."}
  };
  const guide=guides[code]??{where:"Referencia anatómica del análisis.",place:"Selecciona el punto y sigue la referencia descrita en el nombre.",check:"Confirma la vista y la orientación antes de marcar."};
- return {...guide,check:guide.check+(dentition==="temporal"?" Verifica que la referencia sea de dentición temporal.":dentition==="mixta"?" En dentición mixta, confirma que el diente de referencia ya esté erupcionado y sea identificable.":"")};
+ return {...guide,check:guide.check+` Vista activa: ${side}.`+(dentition==="temporal"?" Verifica que la referencia sea de dentición temporal.":dentition==="mixta"?" En dentición mixta, confirma que el diente de referencia ya esté erupcionado y sea identificable.":"")};
 }
 
 function classifyAnglePair(upper: XY | undefined, lower: XY | undefined, direction: "left" | "right", tolerance: number): string {
