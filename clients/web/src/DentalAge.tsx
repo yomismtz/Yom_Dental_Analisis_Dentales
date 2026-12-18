@@ -29,7 +29,7 @@ function greulichStandards(sex: Sex): string[] {
  for (let months=18; months<=60; months+=6) ages.push(Math.floor(months/12)+" años"+(months%12?" "+(months%12)+" meses":""));
  for (let years=6;years<=(sex==="Femenino"?18:19);years++) ages.push(years+" años");
  ages.push(sex==="Femenino"?"13 años 6 meses":"15 años 6 meses");
- const toMonths=(v:string)=>Number(v.match(/^(\\d+)/)?.[1]??0)*12+Number(v.match(/(\\d+) meses/)?.[1]??0);
+ const toMonths=(v:string)=>Number(v.match(/^(\d+)/)?.[1]??0)*12+Number(v.match(/(\d+) meses/)?.[1]??0);
  return [...new Set(ages)].sort((a,b)=>toMonths(a)-toMonths(b));
 }
 export default function DentalAge({onBack}:{onBack:()=>void}){
