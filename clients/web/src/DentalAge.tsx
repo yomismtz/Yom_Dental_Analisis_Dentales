@@ -32,6 +32,19 @@ function greulichStandards(sex: Sex): string[] {
  const toMonths=(v:string)=>Number(v.match(/^(\d+)/)?.[1]??0)*12+Number(v.match(/(\d+) meses/)?.[1]??0);
  return [...new Set(ages)].sort((a,b)=>toMonths(a)-toMonths(b));
 }
+type CervicalMorphology = {c2:string;c3:string;c4:string;c3Shape:string;c4Shape:string};
+function inferCvmStage(m:CervicalMorphology):string{
+ const {c2,c3,c4,c3Shape,c4Shape}=m;
+ if(![c2,c3,c4,c3Shape,c4Shape].every(Boolean))return "";
+ const concavities=[c2,c3,c4].join("");
+ if(concavities==="flatflatflat"&&c3Shape==="trapezoidal"&&c4Shape==="trapezoidal")return "CS1";
+ if(concavities==="concaveflatflat"&&c3Shape==="trapezoidal"&&c4Shape==="trapezoidal")return "CS2";
+ if(concavities==="concaveconcaveflat"&&["trapezoidal","horizontal"].includes(c3Shape)&&["trapezoidal","horizontal"].includes(c4Shape))return "CS3";
+ if(concavities==="concaveconcaveconcave"&&c3Shape==="horizontal"&&c4Shape==="horizontal")return "CS4";
+ if(concavities==="concaveconcaveconcave"&&[c3Shape,c4Shape].includes("square")&&[c3Shape,c4Shape].every(v=>["square","horizontal"].includes(v)))return "CS5";
+ if(concavities==="concaveconcaveconcave"&&[c3Shape,c4Shape].includes("vertical")&&[c3Shape,c4Shape].every(v=>["vertical","square"].includes(v)))return "CS6";
+ return "No concluyente";
+}
 export default function DentalAge({onBack}:{onBack:()=>void}){
  const [study,setStudy]=useState<Study>("select");
  const [sex,setSex]=useState<Sex>("Femenino");
@@ -48,6 +61,7 @@ export default function DentalAge({onBack}:{onBack:()=>void}){
  const [carpalSide,setCarpalSide]=useState("Izquierda");
  const [cervicalImage,setCervicalImage]=useState("");
  const [cervicalStage,setCervicalStage]=useState("");
+ const [cervicalMorphology,setCervicalMorphology]=useState({c2:"",c3:"",c4:"",c3Shape:"",c4Shape:""});
  const [cervicalNotes,setCervicalNotes]=useState("");
  const readersRef=useRef<Set<FileReader>>(new Set());
  const generationRef=useRef(0);
@@ -56,7 +70,7 @@ export default function DentalAge({onBack}:{onBack:()=>void}){
   generationRef.current+=1;readersRef.current.forEach(reader=>reader.abort());readersRef.current.clear();
   setStudy(nextStudy);setSex("Femenino");setStages({});setNotes("");setDentalImage("");setCarpalImage("");
   setGpPlate("");setGpAge("");setGpNotes("");setGpConfirmed(false);setFishman({});setCarpalNotes("");setCarpalSide("Izquierda");
-  setCervicalImage("");setCervicalStage("");setCervicalNotes("");
+  setCervicalImage("");setCervicalStage("");setCervicalMorphology({c2:"",c3:"",c4:"",c3Shape:"",c4Shape:""});setCervicalNotes("");
  }
  const selected=Object.values(stages).filter(v=>v!=="").length;
  const score=useMemo(()=>Object.values(stages).reduce((s,v)=>s+(v===""?0:Number(v)),0),[stages]);
@@ -96,7 +110,7 @@ export default function DentalAge({onBack}:{onBack:()=>void}){
    ...((study==="nolla"||study==="demirjian")?{dental:{method:study,referenceTeeth:TEETH,stages:Object.fromEntries(TEETH.map(t=>[t,stages[t]??null])),totalNollaScore:study==="nolla"?score:null,evaluatedTeeth:selected,imageIncluded:Boolean(dentalImage),observations:notes,interpretation:study==="nolla"?"La suma de estadios no se convierte directamente a años. Requiere tabla normativa validada para sexo y población.":"Se requieren puntuaciones Demirjian específicas por sexo y tabla de conversión validada."}}:{}),
    ...(study==="greulich"?{carpal:{method:"Greulich y Pyle",side:carpalSide,sexReference:sex,closestAtlasStandard:gpPlate||null,manuallyRecordedBoneAge:gpAge||null,comparisonRegistered:gpConfirmed,imageIncluded:Boolean(carpalImage),observations:gpNotes,interpretation:"La edad ósea se registra según la lámina del atlas seleccionada por el profesional. No equivale a edad cronológica ni constituye una lectura automática de la radiografía."}}:{}),
    ...(study==="fishman"?{carpal:{method:"Fishman",side:carpalSide,indicators:FISHMAN.map(([id,description],i)=>({id,description,status:fishman[String(i+1)]||"No evaluado"})),highestObservedIndicator:highestFishman||null,imageIncluded:Boolean(carpalImage),observations:carpalNotes,interpretation:"El SMI más alto registrado describe maduración esquelética; no equivale por sí mismo a edad cronológica."}}:{}),
-   ...(study==="cervical"?{cervical:{method:"CVM · Baccetti",stage:cervicalStage||null,imageIncluded:Boolean(cervicalImage),observations:cervicalNotes}}:{}),createdAt:new Date().toISOString()};
+   ...(study==="cervical"?{cervical:{method:"CVM · Baccetti/Franchi/McNamara",stage:inferCvmStage(cervicalMorphology)||null,vertebralMorphology:cervicalMorphology,professionalStage:cervicalStage||null,imageIncluded:Boolean(cervicalImage),observations:cervicalNotes,interpretation:"El CVM clasifica maduración esquelética cervical en seis estadios; no calcula una edad ósea numérica ni edad cronológica."}}:{}),createdAt:new Date().toISOString()};
   const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="YomDental_Edad_y_Maduracion.json";a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1500);
  }
  return <section className="analysis-page">
@@ -147,7 +161,29 @@ export default function DentalAge({onBack}:{onBack:()=>void}){
    <p className="clinical-note">Los 11 indicadores corresponden a los eventos de ensanchamiento epifisario, aparición del sesamoideo, capping y fusión epífisis-diáfisis. El SMI más alto marcado como presente se muestra como referencia descriptiva; no se traduce automáticamente a edad cronológica ni a porcentaje de crecimiento restante.</p>
    <div className="form-field"><label htmlFor="carpal-notes">Observaciones de maduración carpal</label><textarea id="carpal-notes" rows={3} value={carpalNotes} onChange={e=>setCarpalNotes(e.target.value)}/></div></>}
   </section>}
-  {study==="cervical"&&<section className="panel" style={{marginTop:20}}><div className="panel-heading"><div><h2>Maduración vertebral cervical · CVM</h2><p>Registro del estadio en radiografía lateral.</p></div></div><div className="form-field"><label htmlFor="cervical-image">Radiografía lateral</label><input id="cervical-image" type="file" capture={Capacitor.isNativePlatform() ? "environment" : undefined} accept="image/*" onChange={e=>{loadImage(e.target.files?.[0]??null,setCervicalImage,()=>{setCervicalStage("");setCervicalNotes("");});e.target.value="";}}/></div>{cervicalImage&&<img src={cervicalImage} alt="Radiografía lateral cargada" style={{maxWidth:"100%",maxHeight:320,objectFit:"contain",display:"block",margin:"12px auto"}}/>}<div className="form-field"><label htmlFor="cervical-stage">Estadio CVM</label><select id="cervical-stage" style={selectStyle} value={cervicalStage} onChange={e=>setCervicalStage(e.target.value)}><option value="">Sin evaluar</option><option value="CS1">CS1</option><option value="CS2">CS2</option><option value="CS3">CS3</option><option value="CS4">CS4</option><option value="CS5">CS5</option><option value="CS6">CS6</option></select></div><div className="form-field"><label htmlFor="cervical-notes">Observaciones</label><textarea id="cervical-notes" rows={3} value={cervicalNotes} onChange={e=>setCervicalNotes(e.target.value)}/></div><p className="clinical-note">La valoración CS1–CS6 requiere evaluar la morfología de C2, C3 y C4, incluidas sus concavidades inferiores. El estadio debe asignarlo el profesional; no se convierte automáticamente en edad cronológica.</p></section>}
+  {study==="cervical"&&<section className="panel" style={{marginTop:20}}>
+   <div className="panel-heading"><div><h2>Maduración vertebral cervical · CVM</h2><p>Evaluación morfológica individual de C2, C3 y C4 en radiografía lateral.</p></div></div>
+   <div className="form-field"><label htmlFor="cervical-image">Radiografía lateral</label><input id="cervical-image" type="file" capture={Capacitor.isNativePlatform() ? "environment" : undefined} accept="image/*" onChange={e=>{loadImage(e.target.files?.[0]??null,setCervicalImage,()=>{setCervicalStage("");setCervicalMorphology({c2:"",c3:"",c4:"",c3Shape:"",c4Shape:""});setCervicalNotes("");});e.target.value="";}}/></div>
+   {cervicalImage&&<img src={cervicalImage} alt="Radiografía lateral cargada" style={{maxWidth:"100%",maxHeight:320,objectFit:"contain",display:"block",margin:"12px auto"}}/>}
+   <div className="clinical-note"><strong>Cómo evaluar:</strong> primero registra el borde inferior (plano o cóncavo) de C2, C3 y C4. Después registra la forma de los cuerpos vertebrales C3 y C4. Selecciona únicamente lo que puedas identificar en la radiografía.</div>
+   <h3 style={{marginTop:18}}>1. Borde inferior de cada vértebra</h3>
+   <div style={gridStyle}>
+    {(["c2","c3","c4"] as const).map((key,index)=><div className="form-field" key={key}><label htmlFor={`cvm-${key}`}>{key.toUpperCase()} · borde inferior</label><select id={`cvm-${key}`} style={selectStyle} value={cervicalMorphology[key]} onChange={e=>setCervicalMorphology(v=>({...v,[key]:e.target.value}))}><option value="">Selecciona morfología</option><option value="flat">Plano · sin concavidad visible</option><option value="concave">Cóncavo · concavidad visible</option><option value="unclear">No evaluable / no visible</option></select></div>)}
+   </div>
+   <h3 style={{marginTop:18}}>2. Forma del cuerpo vertebral</h3>
+   <div style={gridStyle}>
+    {(["c3Shape","c4Shape"] as const).map(key=><div className="form-field" key={key}><label htmlFor={`cvm-${key}`}>{key==="c3Shape"?"C3 · forma del cuerpo":"C4 · forma del cuerpo"}</label><select id={`cvm-${key}`} style={selectStyle} value={cervicalMorphology[key]} onChange={e=>setCervicalMorphology(v=>({...v,[key]:e.target.value}))}><option value="">Selecciona forma</option><option value="trapezoidal">Trapezoidal · borde superior inclinado</option><option value="horizontal">Rectangular horizontal · más ancho que alto</option><option value="square">Cuadrado · alto y ancho similares</option><option value="vertical">Rectangular vertical · más alto que ancho</option><option value="unclear">No evaluable / no visible</option></select></div>)}
+   </div>
+   <div className="automatic-conclusions" style={{marginTop:18}}>
+    <h3>Resultado morfológico CVM</h3>
+    <p><strong>Estadio sugerido por los criterios seleccionados:</strong> {inferCvmStage(cervicalMorphology)||"Completa los cinco campos para estimar el estadio."}</p>
+    {inferCvmStage(cervicalMorphology)==="No concluyente"&&<p className="clinical-note">La combinación seleccionada no corresponde claramente a los criterios clásicos CS1–CS6 o hay hallazgos discordantes. Revisa la imagen y no fuerces una clasificación.</p>}
+    {["CS1","CS2","CS3","CS4","CS5","CS6"].includes(inferCvmStage(cervicalMorphology))&&<p>{inferCvmStage(cervicalMorphology)==="CS1"||inferCvmStage(cervicalMorphology)==="CS2"?"Etapa prepuberal.":inferCvmStage(cervicalMorphology)==="CS3"||inferCvmStage(cervicalMorphology)==="CS4"?"Etapa circumpuberal.":"Etapa pospuberal."}</p>}
+   </div>
+   <div className="form-field"><label htmlFor="cervical-stage">Estadio final validado por el profesional (opcional)</label><select id="cervical-stage" style={selectStyle} value={cervicalStage} onChange={e=>setCervicalStage(e.target.value)}><option value="">Usar resultado morfológico / pendiente de validar</option><option value="CS1">CS1</option><option value="CS2">CS2</option><option value="CS3">CS3</option><option value="CS4">CS4</option><option value="CS5">CS5</option><option value="CS6">CS6</option><option value="Indeterminado">Indeterminado</option></select></div>
+   <div className="form-field"><label htmlFor="cervical-notes">Observaciones</label><textarea id="cervical-notes" rows={3} value={cervicalNotes} onChange={e=>setCervicalNotes(e.target.value)} placeholder="Calidad de imagen, visibilidad de C2–C4, hallazgos y limitaciones…"/></div>
+   <p className="clinical-note">El sistema sugiere el estadio a partir de la morfología registrada. El profesional debe comprobarlo en la radiografía. CVM clasifica maduración esquelética y momento relativo del crecimiento mandibular; no entrega una edad ósea numérica ni edad cronológica. Si una vértebra no se visualiza bien, marca “No evaluable” y no fuerces el cálculo.</p>
+  </section>}
   <div style={{display:"flex",justifyContent:"flex-end",marginTop:18}}><button className="primary download-button" onClick={exportReport} disabled={study==="greulich"&&!gpConfirmed}>Exportar informe del estudio (JSON)</button></div>
   {study==="greulich"&&<button type="button" className="secondary download-button" disabled={!gpConfirmed||!carpalImage} onClick={()=>void exportGreulichPdf()}>Generar informe PDF</button>}
   </>}
