@@ -68,7 +68,7 @@ function chronologicalAgeYears(birth:string,exam:string):number|null{
  if(!birth||!exam)return null;const b=new Date(birth+"T12:00:00"),e=new Date(exam+"T12:00:00");if(Number.isNaN(+b)||Number.isNaN(+e)||e<b)return null;
  let years=e.getFullYear()-b.getFullYear();const anniversary=new Date(b);anniversary.setFullYear(b.getFullYear()+years);if(anniversary>e)years--;
  const last=new Date(b);last.setFullYear(b.getFullYear()+years);const next=new Date(last);next.setFullYear(last.getFullYear()+1);
- return years+(e-last)/(next-last);
+ return years+(e.getTime()-last.getTime())/(next.getTime()-last.getTime());
 }
 
 const FISHMAN = [
