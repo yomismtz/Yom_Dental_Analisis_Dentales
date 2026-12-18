@@ -126,10 +126,10 @@ export default function DentalAge({onBack}:{onBack:()=>void}){
   </section>}
   {(study==="greulich"||study==="fishman")&&<section className="panel" style={{marginTop:20}}>
    <div className="panel-heading"><div><h2>{study==="greulich"?"Edad ósea · Greulich y Pyle":"Maduración carpal · Fishman"}</h2><p>Valoración independiente mediante el método seleccionado.</p></div></div>
-   <div className="form-field"><label htmlFor="carpal-image">Cargar radiografía de mano y muñeca</label><input id="carpal-image" type="file" capture={Capacitor.isNativePlatform() ? "environment" : undefined} accept="image/*" onChange={e=>{loadImage(e.target.files?.[0]??null,setCarpalImage,()=>{setGpPlate("");setGpAge("");setGpNotes("");setFishman({});setCarpalNotes("");});e.target.value="";}}/></div>
+   <div className="form-field"><label htmlFor="carpal-image">Cargar radiografía de mano y muñeca</label><input id="carpal-image" type="file" capture={Capacitor.isNativePlatform() ? "environment" : undefined} accept="image/*" onChange={e=>{loadImage(e.target.files?.[0]??null,setCarpalImage,()=>{setGpPlate("");setGpAge("");setGpNotes("");setGpConfirmed(false);setFishman({});setCarpalNotes("");});e.target.value="";}}/></div>
    {carpalImage&&<img src={carpalImage} alt="Radiografía carpal cargada" style={{maxWidth:"100%",maxHeight:360,objectFit:"contain",display:"block",margin:"12px auto"}}/>}
    <div style={gridStyle}>
-    <div className="form-field"><label htmlFor="carpal-side">Lado radiografiado</label><select id="carpal-side" style={selectStyle} value={carpalSide} onChange={e=>setCarpalSide(e.target.value)}><option>Izquierda</option><option>Derecha</option></select></div>
+    <div className="form-field"><label htmlFor="carpal-side">Lado radiografiado</label><select id="carpal-side" style={selectStyle} value={carpalSide} onChange={e=>{setCarpalSide(e.target.value);setGpConfirmed(false);}}><option>Izquierda</option><option>Derecha</option></select></div>
     <div className="form-field"><label htmlFor="gp-sex">Sexo de referencia del atlas</label><select id="gp-sex" style={selectStyle} value={sex} onChange={e=>{setSex(e.target.value as Sex);setGpPlate("");setGpAge("");setGpConfirmed(false);}}><option>Femenino</option><option>Masculino</option></select></div>
    </div>
    {study==="greulich"&&<><div className="panel-heading"><div><h3>Greulich y Pyle</h3><p>Comparación visual de la radiografía con la lámina correspondiente del atlas según sexo.</p></div></div>
