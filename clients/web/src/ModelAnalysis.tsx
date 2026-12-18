@@ -31,6 +31,33 @@ function pointOptions(method:Method,view:ViewKey){
  if(view==="incisors")return INCISORS.flatMap(t=>[[t+"_M",t+" · mesial"],[t+"_D",t+" · distal"]]);
  return [["lat_R","Lateral · distal derecho"],["mol_R","Primer molar · mesial derecho"],["lat_L","Lateral · distal izquierdo"],["mol_L","Primer molar · mesial izquierdo"]];
 }
+
+function modelPointGuide(method:Method,view:ViewKey,code:string):{title:string;where:string;place:string;check:string}{
+ const tooth=code.match(/^(\\d{2})_(M|D)$/);
+ if(tooth){
+  const [,number,surface]=tooth;
+  const surfaceName=surface==="M"?"mesial (hacia la línea media)":"distal (alejado de la línea media)";
+  const isLittle=method==="little";
+  return {title:`${number} · ${surfaceName}`,
+   where:isLittle?"Punto de contacto interproximal del diente indicado en el par del índice de Little.":"Extremo mesial o distal de la corona del diente indicado, para medir su anchura mesiodistal.",
+   place:isLittle?`En la vista oclusal, ubica el contacto entre ${number} y el diente vecino. Marca el punto más cercano al contacto real sobre la superficie ${surfaceName}; no marques el centro de la corona.`:`En vista oclusal, marca el límite proximal de la corona ${surfaceName}. Para el ancho mesiodistal, usa los dos extremos de mayor convexidad proximal de la corona, siguiendo el eje mesiodistal del diente.`,
+   check:"Confirma la numeración FDI y el lado del paciente. En la vista oclusal, el mesial siempre apunta hacia la línea media de la arcada. No uses cúspides, surcos o ápices como extremos de anchura."};
+ }
+ if(code==="lat_R"||code==="lat_L"){
+  const side=code.endsWith("_R")?"derecho":"izquierdo";
+  return {title:`Lateral · distal ${side}`,where:`Superficie distal del incisivo lateral permanente del lado ${side} del paciente (${side==="derecho"?"12/42":"22/32"} según arcada).`,place:"Marca el punto de contacto distal de la corona del incisivo lateral, en el límite entre lateral y canino. Este es el inicio del espacio posterior de esa hemiarcada.",check:"No marques el borde incisal ni el centro del lateral. Verifica que estás en la arcada superior o inferior correcta."};
+ }
+ if(code==="mol_R"||code==="mol_L"){
+  const side=code.endsWith("_R")?"derecho":"izquierdo";
+  return {title:`Primer molar · mesial ${side}`,where:`Superficie mesial del primer molar permanente del lado ${side} del paciente (${side==="derecho"?"16/46":"26/36"} según arcada).`,place:"Marca el punto de contacto mesial de la corona del primer molar, en el límite con el segundo premolar. Este es el final del espacio posterior de la hemiarcada.",check:"No marques el centro de la fosa o la cúspide molar. Confirma que el molar es el primero permanente y no un molar temporal."};
+ }
+ return {title:code,where:"Punto de referencia dental del método seleccionado.",place:"Selecciona el código y sigue la superficie indicada en la descripción.",check:"Confirma la orientación oclusal, la numeración FDI y que la referencia sea visible antes de colocar el marcador."};
+}
+function modelTraceGuide(method:Method,view:ViewKey,traceMode:string){
+ if(method==="carey")return {title:"Perímetro de arcada · Carey",text:"Comienza en la superficie mesial del primer molar permanente de un lado. Sigue la línea de la arcada por las cúspides bucales de premolares y caninos y por los bordes incisales anteriores; continúa de forma simétrica hasta la superficie mesial del primer molar del lado opuesto. Coloca puntos intermedios suficientes para seguir la curva sin cortar esquinas ni cruzar la arcada."};
+ return {title:`Espacio disponible · hemiarcada ${traceMode.toLowerCase()}`,text:"Une el punto distal del incisivo lateral con el punto mesial del primer molar siguiendo la curvatura de la arcada y la línea de contacto/guía clínica elegida para el análisis. Añade puntos intermedios sobre la curva real; no traces una línea recta ni atravieses las coronas."};
+}
+
 function classifyRange(available:[number,number]|null,required:[number,number]|null){
  return classifySpaceRange(available,required);
 }
@@ -55,6 +82,8 @@ export default function ModelAnalysis({onBack,paletteId,pdfTypeface="helvetica"}
  const canvasRef=useRef<HTMLCanvasElement>(null);
  const image=images[view];
  const options=pointOptions(method,view);
+ const selectedPointGuide=modelPointGuide(method,view,selected);
+ const activeTraceGuide=traceMode?modelTraceGuide(method,view,traceMode):null;
  const [observations,setObservations]=useState("");
  const [conclusion,setConclusion]=useState("");
  useEffect(()=>()=>{loadGeneration.current+=1;objectUrls.current.forEach(url=>URL.revokeObjectURL(url));objectUrls.current.clear();const canvas=canvasRef.current;if(canvas){const ctx=canvas.getContext("2d");ctx?.clearRect(0,0,canvas.width,canvas.height);canvas.width=0;canvas.height=0;}},[]);
@@ -186,7 +215,7 @@ export default function ModelAnalysis({onBack,paletteId,pdfTypeface="helvetica"}
  if(method==="intermaxillary")return <IntermaxillaryRelations onBack={()=>{resetModelData();setMethod("little");}} paletteId={paletteId}/>;
  const title=method==="little"?(view==="lower"?"Índice de irregularidad de Little":"Irregularidad anterior · adaptación maxilar"):method==="moyers"?"Dentición mixta · Moyers 75 %":method==="tanaka"?"Dentición mixta · Tanaka-Johnston":view==="upper"?"Perímetro de arcada superior":"Análisis de espacio · Carey";
  return <section className="analysis-page">
-  <div className="analysis-heading"><div><button className="text-button" onClick={onBack}>← Volver al inicio</button><p className="eyebrow">YOM DENTAL · MODELOS DENTALES</p><h1>{title}</h1><p>Carga los modelos oclusales superior e inferior y registra los puntos y recorridos manualmente.</p></div><span className="module-count">{Object.values(images).filter(Boolean).length} / 3 vistas cargadas</span></div>
+  <div className="analysis-heading"><div><button className="text-button" onClick={onBack}>← Volver al inicio</button><p className="eyebrow">YOM DENTAL · MODELOS DENTALES</p><h1>{title}</h1><p>Carga cada vista y sigue la ficha anatómica que aparece para el punto seleccionado. La guía indica diente, superficie, lado y recorrido antes de marcar.</p></div><span className="module-count">{Object.values(images).filter(Boolean).length} / 3 vistas cargadas</span></div>
   <div className="mode-row"><label htmlFor="model-method">Análisis</label><select id="model-method" value={method} onChange={e=>changeMethod(e.target.value as Method)}><option value="little">Little · irregularidad anterior</option><option value="moyers">Moyers · percentil 75 %</option><option value="tanaka">Tanaka-Johnston</option><option value="carey">Carey · perímetro de arcada</option><option value="intermaxillary">Relaciones intermaxilares · sagital, vertical y transversal</option></select></div>
   <div className="guide"><strong>{method==="little"?"Diez puntos anatómicos en cinco pares de contacto":method==="carey"?"Diez anchos mesiodistales y perímetro de arcada": "Incisivos inferiores, espacio disponible y predicción por hemiarcada"}</strong><p>{method==="little"?"El índice original se aplica a la arcada inferior y suma cinco distancias entre pares anatómicos (43–42 a 32–33). La arcada superior se etiqueta como adaptación no equivalente a una norma validada. Se expresa en mm solo después de calibrar esta imagen.":method==="carey"?"Carey compara el perímetro mandibular disponible entre los primeros molares con la suma de los anchos mesiodistales de los diez dientes de 5 a 5. En maxilar se presenta como análisis de perímetro de arcada. Requiere calibración.":"Moyers y Tanaka-Johnston usan la suma real en mm de los cuatro incisivos inferiores. Calibra por separado la imagen de incisivos y cada arcada. Traza el espacio posterior considerando la posición prevista de los incisivos tras alineación; el registro de una arcada apiñada sin ajuste puede alterar el espacio disponible."}</p></div>
   <div className="mode-row"><label>Vista</label><div className="point-actions">
@@ -198,9 +227,9 @@ export default function ModelAnalysis({onBack,paletteId,pdfTypeface="helvetica"}
     {image&&<div className="file-meta"><strong>{image.name}</strong><span>{image.width} × {image.height} px</span></div>}
     {error&&<p className="error-text" role="alert">{error}</p>}
     {image?<><div className="zoom-row"><label>Zoom</label><input type="range" min=".2" max="3" step=".05" value={zoom} onChange={e=>setZoom(Number(e.target.value))}/><span>{Math.round(zoom*100)} %</span><button className="small-button" onClick={()=>setZoom(.7)}>Restablecer</button></div><div className="image-viewport"><canvas ref={canvasRef} onClick={clickCanvas} style={{width:image.width*zoom,height:image.height*zoom,cursor:placing||traceMode||calibrationMode?"crosshair":"default"}}/></div></>:<div className="image-empty"><span>▧</span><strong>Vista no cargada</strong><p>Selecciona la imagen o fotografía del modelo que corresponde a esta vista.</p></div>}
-    {calibrationMode&&<p className="placement-hint">Marca dos puntos separados por {knownDistanceMm} mm.</p>}{traceMode&&<p className="placement-hint">Trazando {traceMode==="perimeter"?"perímetro de arcada":traceMode==="Derecho"?"espacio derecho":"espacio izquierdo"}. Haz clic siguiendo la curva y finaliza el recorrido.</p>}
+    {calibrationMode&&<div className="guide placement-guide"><strong>Calibración · dos referencias</strong><p>Marca dos puntos extremos de una distancia física conocida de {knownDistanceMm} mm, medida con regla o patrón. Ambos deben estar en el mismo plano que el modelo y dentro de esta misma fotografía.</p></div>}{traceMode&&<div className="guide placement-guide"><strong>{activeTraceGuide?.title}</strong><p>{activeTraceGuide?.text}</p><p className="clinical-note">Haz clic en varios puntos siguiendo la curva y pulsa “Finalizar” cuando llegues al extremo indicado.</p></div>}
     <div className="point-controls"><label htmlFor="model-point">Punto anatómico / dental</label><select id="model-point" value={selected} onChange={e=>setSelected(e.target.value)}>{options.map(([k,label])=><option key={k} value={k}>{k} · {label}</option>)}</select>
-     <div className="point-actions"><button className="primary" disabled={!image||!selected||!!traceMode||calibrationMode} onClick={()=>setPlacing(true)}>Colocar / corregir punto</button><button className="secondary" disabled={!activePoints[selected]} onClick={deleteSelected}>Eliminar punto</button><button className="secondary" onClick={resetCurrent}>Limpiar vista</button></div>
+     <div className="guide landmark-guide"><strong>{selectedPointGuide.title} · Dónde va este marcador</strong><p><b>Ubicación:</b> {selectedPointGuide.where}</p><p><b>Colocación:</b> {selectedPointGuide.place}</p><p><b>Verificación:</b> {selectedPointGuide.check}</p><p className="clinical-note">Orientación: mesial siempre hacia la línea media; distal en sentido posterior. Derecha e izquierda corresponden al paciente, no a la posición que ocupa la imagen en pantalla.</p></div><div className="point-actions"><button className="primary" disabled={!image||!selected||!!traceMode||calibrationMode} onClick={()=>setPlacing(true)}>Colocar / corregir punto</button><button className="secondary" disabled={!activePoints[selected]} onClick={deleteSelected}>Eliminar punto</button><button className="secondary" onClick={resetCurrent}>Limpiar vista</button></div>
      <div className="point-controls"><h3>Calibración física de esta imagen</h3><label className="visual-field"><span>Distancia patrón conocida (mm)</span><input className="calibration-input" type="number" min="0.01" step="0.01" value={knownDistanceMm} onChange={e=>{setKnownDistanceMm(e.target.value);setCalibration(prev=>{const next={...prev};delete next[view];return next;});setCalibrationPoints([]);}}/></label><div className="point-actions"><button className="secondary" disabled={!image||!!traceMode} onClick={()=>{if(calibrationMode){setCalibrationMode(false);setCalibrationPoints([]);}else{setCalibrationPoints([]);setCalibration(prev=>{const next={...prev};delete next[view];return next;});setCalibrationMode(true);setPlacing(false);setError("");}}}>{calibrationMode?"Cancelar calibración":"Marcar escala con dos puntos"}</button><span className="point-progress">{calibration[view]?calibration[view]!.pxPerMm.toFixed(3)+" px/mm":"Sin calibrar"}</span></div><p className="clinical-note">Usa una regla o patrón milimetrado coplanar con el modelo. Calibra por separado cada fotografía. Si sustituyes la imagen, debes calibrarla de nuevo.</p></div>
 
      <div className="point-list">{options.map(([k])=><button key={k} className={activePoints[k]?"point-chip point-done":"point-chip"} onClick={()=>setSelected(k)}>{activePoints[k]?"✓ ":""}{k}</button>)}</div>
