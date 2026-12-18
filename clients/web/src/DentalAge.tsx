@@ -42,6 +42,7 @@ export default function DentalAge({onBack}:{onBack:()=>void}){
  const [gpPlate,setGpPlate]=useState("");
  const [gpAge,setGpAge]=useState("");
  const [gpNotes,setGpNotes]=useState("");
+ const [gpConfirmed,setGpConfirmed]=useState(false);
  const [fishman,setFishman]=useState<Record<string,string>>({});
  const [carpalNotes,setCarpalNotes]=useState("");
  const [carpalSide,setCarpalSide]=useState("Izquierda");
