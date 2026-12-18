@@ -913,3 +913,165 @@ tbody tr:nth-child(even){background:color-mix(in srgb,var(--avis-background) 58%
   .module-card,.module-card:before,.brand-mark{transition:none!important}
   .module-card:hover{transform:none}
 }
+
+
+/* AVIS · Sistema visual unificado por paleta de ave */
+:root{
+  --avis-ui-border:color-mix(in srgb,var(--avis-primary) 22%,var(--avis-border));
+  --avis-ui-panel:color-mix(in srgb,var(--avis-surface) 94%,var(--avis-background));
+  --avis-ui-shadow:0 10px 28px rgba(25,39,52,.07);
+  --avis-ui-shadow-raised:0 18px 46px rgba(25,39,52,.13);
+  --avis-ui-focus:0 0 0 3px color-mix(in srgb,var(--avis-primary) 25%,transparent);
+}
+body{
+  background:
+    radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--avis-primary) 10%,transparent),transparent 34rem),
+    radial-gradient(ellipse at 96% 12%,color-mix(in srgb,var(--avis-accent) 8%,transparent),transparent 30rem),
+    linear-gradient(180deg,var(--avis-background),color-mix(in srgb,var(--avis-background) 72%,white));
+  background-attachment:fixed;
+}
+.topbar,.mode-row,.panel,.module-card,.guide,.typography-settings-panel{
+  border-color:var(--avis-ui-border);
+}
+.topbar{
+  background:color-mix(in srgb,var(--avis-surface) 91%,var(--avis-background));
+  box-shadow:var(--avis-ui-shadow);
+  backdrop-filter:blur(14px);
+}
+.hero{
+  border:1px solid var(--avis-ui-border);
+  background:
+    radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--avis-primary) 10%,transparent),transparent 65%),
+    color-mix(in srgb,var(--avis-surface) 86%,var(--avis-background));
+  box-shadow:var(--avis-ui-shadow);
+}
+.module-card{
+  background:linear-gradient(145deg,var(--avis-surface),color-mix(in srgb,var(--avis-background) 58%,var(--avis-surface)));
+  border-color:var(--avis-ui-border);
+  box-shadow:var(--avis-ui-shadow);
+}
+.module-card:hover,.panel:hover{
+  box-shadow:var(--avis-ui-shadow-raised);
+}
+.mode-row,.panel{
+  background:var(--avis-ui-panel);
+  box-shadow:var(--avis-ui-shadow);
+}
+.guide,.unit-notice,.automatic-conclusions{
+  background:color-mix(in srgb,var(--avis-soft) 54%,var(--avis-surface));
+  border-color:var(--avis-ui-border);
+}
+button,.upload-control,.palette-control,.typography-settings-trigger{
+  transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease,filter .18s ease;
+}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{
+  outline:0;
+  box-shadow:var(--avis-ui-focus);
+}
+button[aria-pressed="true"],.point-chip.point-done,.typography-font-option.is-selected{
+  border-color:var(--avis-primary);
+  background:color-mix(in srgb,var(--avis-primary) 13%,var(--avis-surface));
+  color:var(--avis-plum);
+}
+.primary,.upload-control,.typography-reset{
+  background:linear-gradient(135deg,var(--avis-plum),var(--avis-primary));
+  color:#fff;
+}
+.primary:hover:not(:disabled),.upload-control:hover,.typography-reset:hover{
+  filter:brightness(1.06);
+  box-shadow:0 9px 22px color-mix(in srgb,var(--avis-plum) 20%,transparent);
+}
+.secondary,.small-button{
+  background:color-mix(in srgb,var(--avis-soft) 48%,var(--avis-surface));
+  color:var(--avis-plum);
+  border:1px solid var(--avis-ui-border);
+}
+.panel-heading{
+  padding-bottom:12px;
+  border-bottom:1px solid color-mix(in srgb,var(--avis-border) 58%,transparent);
+}
+.panel-heading h2,.module-card h2,.analysis-heading h1{letter-spacing:-.025em}
+.table-wrap{
+  border:1px solid var(--avis-ui-border);
+  border-radius:13px;
+  overflow:auto;
+}
+th{background:color-mix(in srgb,var(--avis-soft) 62%,var(--avis-surface))}
+tbody tr:nth-child(even){background:color-mix(in srgb,var(--avis-background) 58%,var(--avis-surface))}
+.result-value{color:var(--avis-plum)}
+.point-chip{
+  border:1px solid var(--avis-ui-border);
+  background:color-mix(in srgb,var(--avis-background) 65%,var(--avis-surface));
+}
+.point-chip:focus-visible,.point-chip:hover{border-color:var(--avis-primary);box-shadow:var(--avis-ui-focus)}
+.typography-settings-trigger{
+  display:inline-grid;place-items:center;
+  width:46px;height:46px;min-width:46px;min-height:46px;
+  padding:0;border:1px solid var(--avis-ui-border);
+  border-radius:14px;background:color-mix(in srgb,var(--avis-soft) 48%,var(--avis-surface));
+  color:var(--avis-plum);
+}
+.typography-settings-trigger>span{font-size:23px;line-height:1}
+.typography-settings-trigger[aria-expanded="true"]{
+  background:var(--avis-primary);color:#fff;border-color:var(--avis-primary);
+  box-shadow:var(--avis-ui-focus);
+}
+.typography-settings-backdrop{
+  background:color-mix(in srgb,var(--avis-plum) 54%,rgba(15,25,35,.72));
+  backdrop-filter:blur(5px);
+}
+.typography-settings-panel{
+  background:linear-gradient(150deg,var(--avis-surface),color-mix(in srgb,var(--avis-soft) 58%,var(--avis-surface)));
+  border:1px solid var(--avis-ui-border);
+  border-top:4px solid var(--avis-primary);
+  box-shadow:0 28px 90px rgba(12,22,32,.38);
+  color:var(--avis-plum);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.typography-panel-heading{
+  position:sticky;top:-20px;z-index:2;
+  padding:4px 0 13px;
+  background:linear-gradient(180deg,var(--avis-surface) 78%,transparent);
+}
+.typography-panel-heading strong{font-size:17px;letter-spacing:-.02em}
+.typography-panel-heading small,.typography-setting-field small{color:var(--avis-muted)}
+.typography-font-option{
+  border-color:var(--avis-ui-border);
+  background:var(--avis-surface);
+}
+.typography-font-option.is-selected{
+  border:2px solid var(--avis-primary);
+  background:color-mix(in srgb,var(--avis-soft) 48%,var(--avis-surface));
+  box-shadow:inset 4px 0 0 var(--avis-primary);
+}
+.typography-toggle-row label,.typography-preview{
+  border:1px solid var(--avis-ui-border);
+  border-radius:12px;
+  background:color-mix(in srgb,var(--avis-soft) 44%,var(--avis-surface));
+}
+.typography-reset{width:100%;min-height:44px;border-radius:12px}
+.palette-control{border-color:var(--avis-ui-border)}
+.palette-control select{color:var(--avis-plum)}
+@media(max-width:900px){
+  .topbar{align-items:flex-start;flex-wrap:wrap}
+  .topbar-actions{flex-wrap:wrap;gap:10px}
+}
+@media(max-width:700px){
+  .topbar{gap:12px}
+  .topbar-actions{justify-content:space-between}
+  .palette-control{max-width:100%;flex-wrap:wrap}
+  .palette-control select{min-width:120px;max-width:calc(100vw - 190px)}
+  .typography-settings-panel{
+    width:calc(100vw - 24px);max-width:460px;
+    max-height:calc(100dvh - 24px);
+    padding:17px;border-radius:19px;
+  }
+  .typography-panel-heading{top:-17px}
+  .typography-font-list{max-height:210px}
+  .workspace{gap:14px}
+  .panel{min-width:0}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
