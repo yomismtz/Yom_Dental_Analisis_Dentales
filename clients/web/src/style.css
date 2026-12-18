@@ -1075,3 +1075,18 @@ tbody tr:nth-child(even){background:color-mix(in srgb,var(--avis-background) 58%
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+
+/* Revisión sistemática panorámica: tarjetas adaptables en móvil y escritorio */
+.review-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+.review-card{min-width:0;padding:18px;border:1px solid var(--avis-border);border-radius:14px;background:var(--avis-surface);display:flex;flex-direction:column;gap:10px}
+.review-card-heading{display:flex;align-items:center;gap:10px;min-width:0}
+.review-phase-number{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:var(--avis-soft);color:var(--avis-primary);font-size:12px;font-weight:800}
+.review-card-heading h3{min-width:0;margin:0;color:var(--avis-plum);font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.review-prompt{margin:0;color:var(--avis-muted);font-size:12px;line-height:1.5}
+.review-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;margin-top:auto}
+.review-control-label{margin-top:4px;color:var(--avis-plum);font-size:11px;font-weight:800}
+.review-controls select,.review-controls textarea{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;border:1px solid var(--avis-border);border-radius:10px;background:var(--avis-background);color:var(--avis-plum);font:inherit;font-size:14px;line-height:1.45;padding:11px 12px}
+.review-controls select{min-height:44px;white-space:normal}
+.review-controls textarea{min-height:88px;resize:vertical}
+@media(max-width:760px){.review-list{grid-template-columns:minmax(0,1fr);gap:11px}.review-card{padding:15px}.review-card-heading h3{font-size:15px}.review-controls select,.review-controls textarea{font-size:14px}}
