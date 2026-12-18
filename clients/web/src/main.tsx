@@ -483,9 +483,9 @@ function App() {
             {typographyOpen && (
               <>
                 <button type="button" className="typography-settings-backdrop" aria-label="Cerrar configuración" onClick={() => setTypographyOpen(false)} />
-                <section className="typography-settings-panel" id="avis-typography-panel" role="dialog" aria-modal="true" aria-label="Configuración de lectura">
+                <section className="typography-settings-panel" id="avis-typography-panel" role="dialog" aria-modal="true" aria-label="Configuración de interfaz">
                 <div className="typography-panel-heading">
-                  <div><strong>Configuración de lectura</strong><small>Personaliza la interfaz sin modificar mediciones.</small></div>
+                  <div><strong>Configuración de interfaz</strong><small>Personaliza la interfaz sin modificar mediciones.</small></div>
                   <button type="button" className="typography-panel-close" onClick={() => setTypographyOpen(false)} aria-label="Cerrar configuración">×</button>
                 </div>
                 <div className="typography-setting-field">
