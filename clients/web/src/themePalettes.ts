@@ -281,9 +281,18 @@ export function applyAvisPalette(palette: AvisPalette): void {
   const accent = darkenUntilReadable(palette.colors.accent);
   const background = readableSurface(palette.colors.background, plum);
   const soft = readableSurface(palette.colors.soft, plum);
-  const muted = contrastRatio(palette.colors.muted, "#FFFFFF") >= 4.5
-    ? palette.colors.muted
-    : darkenUntilReadable(palette.colors.muted);
+  const darkenForSurfaces = (hex: string, surfaces: string[]): string => {
+    let result = hex;
+    for (let amount = 0; amount <= 0.92; amount += 0.02) {
+      if (surfaces.every((surface) => contrastRatio(result, surface) >= 4.5)) return result;
+      const channels = hexRgb(hex).map((channel) => Math.round(channel * (1 - amount)));
+      result = "#" + channels.map((channel) => channel.toString(16).padStart(2, "0")).join("");
+    }
+    return "#263238";
+  };
+  const readableTextSurfaces = ["#FFFFFF", background, soft];
+  const muted = darkenForSurfaces(palette.colors.muted, readableTextSurfaces);
+  const readableText = darkenForSurfaces(palette.colors.text, readableTextSurfaces);
   const variables: Record<string, string> = {
     "--avis-plum": plum,
     "--avis-primary": primary,
@@ -293,9 +302,7 @@ export function applyAvisPalette(palette: AvisPalette): void {
     "--avis-surface": "#FFFFFF",
     "--avis-soft": soft,
     "--avis-border": palette.colors.border,
-    "--avis-text": contrastRatio(palette.colors.text, "#FFFFFF") >= 4.5
-      ? palette.colors.text
-      : darkenUntilReadable(palette.colors.text),
+    "--avis-text": readableText,
     "--avis-muted": muted,
   };
   Object.entries(variables).forEach(([name, value]) => root.style.setProperty(name, value));
