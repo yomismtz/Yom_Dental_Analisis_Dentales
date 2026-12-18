@@ -34,6 +34,7 @@ function pointOptions(method:Method,view:ViewKey){
 
 function modelPointGuide(method:Method,view:ViewKey,code:string):{title:string;where:string;place:string;check:string}{
  const [number,surface]=code.split("_");
+ const archLabel=view==="upper"?"arcada superior":view==="lower"?"arcada inferior":"vista de incisivos inferiores";
  const isTooth=/^[0-9]{2}$/.test(number??"")&&(surface==="M"||surface==="D");
  if(isTooth){
   const surfaceName=surface==="M"?"mesial (hacia la línea media)":"distal (alejado de la línea media)";
@@ -41,7 +42,7 @@ function modelPointGuide(method:Method,view:ViewKey,code:string):{title:string;w
   return {title:`${number} · ${surfaceName}`,
    where:isLittle?"Punto de contacto interproximal del diente indicado en el par del índice de Little.":"Extremo mesial o distal de la corona del diente indicado, para medir su anchura mesiodistal.",
    place:isLittle?`En la vista oclusal, ubica el contacto entre ${number} y el diente vecino. Marca el punto más cercano al contacto real sobre la superficie ${surfaceName}; no marques el centro de la corona.`:`En vista oclusal, marca el límite proximal de la corona ${surfaceName}. Para el ancho mesiodistal, usa los dos extremos de mayor convexidad proximal de la corona, siguiendo el eje mesiodistal del diente.`,
-   check:"Confirma la numeración FDI y el lado del paciente. En la vista oclusal, el mesial siempre apunta hacia la línea media de la arcada. No uses cúspides, surcos o ápices como extremos de anchura."};
+   check:`Confirma la numeración FDI y que trabajas sobre la ${archLabel}. En la vista oclusal, el mesial siempre apunta hacia la línea media de la arcada. No uses cúspides, surcos o ápices como extremos de anchura.`};
  }
  if(code==="lat_R"||code==="lat_L"){
   const side=code.endsWith("_R")?"derecho":"izquierdo";
@@ -54,8 +55,9 @@ function modelPointGuide(method:Method,view:ViewKey,code:string):{title:string;w
  return {title:code,where:"Punto de referencia dental del método seleccionado.",place:"Selecciona el código y sigue la superficie indicada en la descripción.",check:"Confirma la orientación oclusal, la numeración FDI y que la referencia sea visible antes de colocar el marcador."};
 }
 function modelTraceGuide(method:Method,view:ViewKey,traceMode:string){
- if(method==="carey")return {title:"Perímetro de arcada · Carey",text:"Comienza en la superficie mesial del primer molar permanente de un lado. Sigue la línea de la arcada por las cúspides bucales de premolares y caninos y por los bordes incisales anteriores; continúa de forma simétrica hasta la superficie mesial del primer molar del lado opuesto. Coloca puntos intermedios suficientes para seguir la curva sin cortar esquinas ni cruzar la arcada."};
- return {title:`Espacio disponible · hemiarcada ${traceMode.toLowerCase()}`,text:"Une el punto distal del incisivo lateral con el punto mesial del primer molar siguiendo la curvatura de la arcada y la línea de contacto/guía clínica elegida para el análisis. Añade puntos intermedios sobre la curva real; no traces una línea recta ni atravieses las coronas."};
+ const archLabel=view==="upper"?"arcada superior":"arcada inferior";
+ if(method==="carey")return {title:"Perímetro de arcada · Carey",text:`En la ${archLabel}, comienza en la superficie mesial del primer molar permanente de un lado. Sigue la línea de la arcada por las cúspides bucales de premolares y caninos y por los bordes incisales anteriores; continúa de forma simétrica hasta la superficie mesial del primer molar del lado opuesto. Coloca puntos intermedios suficientes para seguir la curva sin cortar esquinas ni cruzar la arcada.`};
+ return {title:`Espacio disponible · ${archLabel} · hemiarcada ${traceMode.toLowerCase()}`,text:`En la ${archLabel}, une el punto distal del incisivo lateral con el punto mesial del primer molar siguiendo la curvatura de la arcada y la línea de contacto/guía clínica elegida para el análisis. Añade puntos intermedios sobre la curva real; no traces una línea recta ni atravieses las coronas.`};
 }
 
 function classifyRange(available:[number,number]|null,required:[number,number]|null){
