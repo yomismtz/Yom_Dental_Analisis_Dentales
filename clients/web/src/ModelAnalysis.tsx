@@ -154,48 +154,50 @@ export default function ModelAnalysis({onBack,paletteId,pdfTypeface="helvetica"}
   const p=points[view],pairs=LITTLE_CONTACTS.map(c=>[p[c.a],p[c.b]] as [XY|undefined,XY|undefined]);
   const result=littleIrregularityIndex(pairs);
   const scale=calibration[view]?.pxPerMm;
-  return {segments:result?.segments.map(v=>scale?pixelsToMillimeters(v,scale):null)??Array(5).fill(null),total:result&&scale?pixelsToMillimeters(result.total,scale):null};
+  return {
+   segments:result?.segments.map(v=>scale?pixelsToMillimeters(v,scale):v)??Array(5).fill(null),
+   total:result?(scale?pixelsToMillimeters(result.total,scale):result.total):null,
+   unit:scale?"mm":"px",
+  };
  },[points,view,calibration]);
  const carey=useMemo(()=>{
   if(view!=="upper"&&view!=="lower")return null;
   const p=points[view],teeth=CAREY_TEETH[view],widths=teeth.map(t=>p[t+"_M"]&&p[t+"_D"]?distance(p[t+"_M"],p[t+"_D"]):null);
   const availablePx=pathLength(traces[view].perimeter??[]);
   if(widths.some(v=>v===null)||availablePx===null)return null;
-  const scale=calibration[view]?.pxPerMm;if(!scale)return null;
-  const available=pixelsToMillimeters(availablePx,scale);
-  const widthsMm=widths.map(v=>pixelsToMillimeters(v??NaN,scale));
-  if(available===null||widthsMm.some(v=>v===null))return null;
-  const result=careySpaceAnalysis(widthsMm as number[],available);
+  const scale=calibration[view]?.pxPerMm;
+  const available=scale?pixelsToMillimeters(availablePx,scale):availablePx;
+  const measuredWidths=widths.map(v=>scale?pixelsToMillimeters(v??NaN,scale):(v??null));
+  if(available===null||measuredWidths.some(v=>v===null))return null;
+  const result=careySpaceAnalysis(measuredWidths as number[],available);
   if(!result)return null;
-  return {available:result.availableMm,required:result.requiredMm,diff:result.discrepancyMm,percent:result.requiredMm?Math.abs(result.discrepancyMm)/result.requiredMm*100:0};
+  return {available:result.availableMm,required:result.requiredMm,diff:result.discrepancyMm,unit:scale?"mm":"px",percent:result.requiredMm?Math.abs(result.discrepancyMm)/result.requiredMm*100:0};
  },[points,traces,view,calibration]);
  const mixed=useMemo(()=>{
   const incisorScale=calibration.incisors?.pxPerMm;
-  if(!incisorScale)return null;
   const ip=points.incisors;
   const widthsPx=INCISORS.map(t=>ip[t+"_M"]&&ip[t+"_D"]?distance(ip[t+"_M"],ip[t+"_D"]):null);
-  if(widthsPx.some(v=>v===null))return null;
-  const widthsMm=(widthsPx as number[]).map(v=>pixelsToMillimeters(v,incisorScale));
-  if(widthsMm.some(v=>v===null))return null;
-  const incisorSumMm=(widthsMm as number[]).reduce((sum,v)=>sum+v,0);
+  const completeIncisors=widthsPx.every(v=>v!==null);
+  const incisorSumPx=completeIncisors?(widthsPx as number[]).reduce((sum,v)=>sum+v,0):null;
+  const incisorSum=incisorSumPx===null?null:incisorScale?pixelsToMillimeters(incisorSumPx,incisorScale):incisorSumPx;
   const rows=[];
   for(const a of ["upper","lower"] as const){
    const scale=calibration[a]?.pxPerMm;
    for(const side of ["Derecho","Izquierdo"]){
     const start=points[a][side==="Derecho"?"lat_R":"lat_L"],end=points[a][side==="Derecho"?"mol_R":"mol_L"];
     const path=traces[a][side]??[];
-    const px=start&&end&&path.length>=2?pathLength([start,...path,end]):null;
-    const availableMm=px!==null&&scale?pixelsToMillimeters(px,scale):null;
-    let requiredMm:number|null=null;
+    const availablePx=start&&end&&path.length>=2?pathLength([start,...path,end]):null;
+    const availableValue=availablePx!==null?(scale?pixelsToMillimeters(availablePx,scale):availablePx):null;
+    let requiredValue:number|null=null;
     const arch=a==="upper"?"superior":"inferior";
-    if(method==="moyers"&&sex!=="Seleccionar")requiredMm=moyers75Prediction(incisorSumMm,sex,arch);
-    else if(method==="tanaka")requiredMm=tanakaJohnstonPrediction(incisorSumMm,arch);
-    const available:[number,number]|null=availableMm===null?null:[availableMm,availableMm];
-    const required:[number,number]|null=requiredMm===null?null:[requiredMm,requiredMm];
-    rows.push({arch:a==="upper"?"Superior":"Inferior",side,available,required,result:classifyRange(available,required)});
+    if(incisorSum!==null&&incisorScale&&method==="moyers"&&sex!=="Seleccionar")requiredValue=moyers75Prediction(incisorSum,sex,arch);
+    else if(incisorSum!==null&&incisorScale&&method==="tanaka")requiredValue=tanakaJohnstonPrediction(incisorSum,arch);
+    const available:[number,number]|null=availableValue===null?null:[availableValue,availableValue];
+    const required:[number,number]|null=requiredValue===null?null:[requiredValue,requiredValue];
+    rows.push({arch:a==="upper"?"Superior":"Inferior",side,available,required,result:classifyRange(available,required),unit:scale?"mm":"px"});
    }
   }
-  return {incisorSumMm,rows};
+  return {incisorSum,incisorUnit:incisorScale?"mm":"px",incisorScaleAvailable:Boolean(incisorScale),rows};
  },[points,traces,method,sex,calibration]);
  const activePoints=points[view];
  const canExport=Object.values(images).some(Boolean);
