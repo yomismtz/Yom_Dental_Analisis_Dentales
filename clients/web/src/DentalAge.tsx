@@ -9,24 +9,24 @@ type Sex = "Femenino" | "Masculino";
 const TEETH = ["37","36","35","34","33","32","31"];
 const NOLLA = ["0 · Ausencia de cripta","1 · Presencia de cripta","2 · Calcificación inicial","3 · Un tercio de corona","4 · Dos tercios de corona","5 · Corona casi completa","6 · Corona completa","7 · Un tercio de raíz","8 · Dos tercios de raíz","9 · Raíz casi completa, ápice abierto","10 · Ápice cerrado"];
 const DEMIRJIAN = ["A · Calcificación inicial en cúspides","B · Unión de puntos calcificados","C · Formación de esmalte y dentina","D · Corona completa hasta unión amelocementaria","E · Longitud radicular menor que corona","F · Longitud radicular igual o mayor que corona","G · Paredes del conducto paralelas, ápice abierto","H · Ápice cerrado"];
-const DEMIRJIAN_SCORES:Record<Sex,number[][]>={
+const DEMIRJIAN_SCORES:Record<Sex,(number|null)[][]>={
  "Masculino":[
   [0,2.1,3.5,5.9,10.1,12.5,13.2,13.6,15.4],
-  [0,0,0,0,8.0,9.6,12.3,17.0,19.3],
+  [0,null,null,0,8.0,9.6,12.3,17.0,19.3],
   [0,1.7,3.1,5.4,9.7,12.0,12.8,13.2,14.4],
-  [0,0,0,3.4,7.0,11.0,12.3,12.7,13.5],
-  [0,0,0,0,3.5,7.9,10.0,11.0,11.9],
-  [0,0,0,0,3.2,5.2,7.8,11.7,13.7],
-  [0,0,0,0,0,1.9,4.1,8.2,11.8]
+  [0,null,0,3.4,7.0,11.0,12.3,12.7,13.5],
+  [0,null,null,null,3.5,7.9,10.0,11.0,11.9],
+  [0,null,null,null,3.2,5.2,7.8,11.7,13.7],
+  [0,null,null,null,0,1.9,4.1,8.2,11.8]
  ],
  "Femenino":[
   [0,2.7,3.9,6.9,11.1,13.5,14.2,14.5,15.6],
-  [0,0,0,0,4.5,6.2,9.0,14.0,16.2],
+  [0,null,null,0,4.5,6.2,9.0,14.0,16.2],
   [0,1.8,3.4,6.5,10.6,12.7,13.5,13.8,14.6],
-  [0,0,0,3.7,7.5,11.8,13.1,13.4,14.1],
-  [0,0,0,0,3.8,7.3,10.3,11.6,12.4],
-  [0,0,0,0,3.2,5.6,8.0,12.2,14.2],
-  [0,0,0,0,0,2.4,5.1,9.3,12.9]
+  [0,null,0,3.7,7.5,11.8,13.1,13.4,14.1],
+  [0,null,null,null,3.8,7.3,10.3,11.6,12.4],
+  [0,null,null,null,3.2,5.6,8.0,12.2,14.2],
+  [0,null,null,null,0,2.4,5.1,9.3,12.9]
  ]
 };
 // Conversión anual extraída de la tabla original de Demirjian et al. (1973).
@@ -35,14 +35,14 @@ const DEMIRJIAN_AGE_ANCHORS:Record<Sex,[number,number][]>={
  "Masculino":[[3,12.4],[4,18.2],[5,25.4],[6,33.6],[7,46.7],[8,71.6],[9,83.6],[10,89.0],[11,92.0],[12,94.0],[13,95.6],[14,96.6],[15,97.6],[16,98.4]],
  "Femenino":[[3,13.7],[4,21.0],[5,28.9],[6,38.0],[7,51.0],[8,78.8],[9,87.2],[10,91.8],[11,94.5],[12,96.3],[13,97.3],[14,98.3],[15,99.2],[16,100.0]]
 };
-const ERUPTION_HURME_LOWER:Record<Sex,{tooth:string;mean:number;sd:number}[]>={
+const ERUPTION_ZIMAPAN_LOWER:Record<Sex,{tooth:string;mean:number;sd:number;n:number}[]>={
  "Masculino":[
-  {tooth:"31",mean:6.54,sd:.78},{tooth:"32",mean:7.70,sd:.88},{tooth:"33",mean:10.79,sd:1.27},
-  {tooth:"34",mean:10.82,sd:1.47},{tooth:"35",mean:11.47,sd:1.68},{tooth:"36",mean:6.21,sd:.80},{tooth:"37",mean:12.12,sd:1.36}
+  {tooth:"31",mean:7.46,sd:.99,n:12},{tooth:"32",mean:7.89,sd:.93,n:22},{tooth:"33",mean:10.82,sd:1.38,n:16},
+  {tooth:"34",mean:10.59,sd:1.88,n:21},{tooth:"35",mean:10.92,sd:2.00,n:13},{tooth:"36",mean:7.42,sd:.72,n:7},{tooth:"37",mean:10.95,sd:2.03,n:11}
  ],
  "Femenino":[
-  {tooth:"31",mean:6.26,sd:.78},{tooth:"32",mean:7.34,sd:.88},{tooth:"33",mean:9.86,sd:1.27},
-  {tooth:"34",mean:10.18,sd:1.47},{tooth:"35",mean:10.89,sd:1.68},{tooth:"36",mean:5.94,sd:.80},{tooth:"37",mean:11.66,sd:1.36}
+  {tooth:"31",mean:6.85,sd:.77,n:11},{tooth:"32",mean:7.85,sd:.98,n:19},{tooth:"33",mean:10.19,sd:1.32,n:15},
+  {tooth:"34",mean:10.38,sd:1.52,n:21},{tooth:"35",mean:10.90,sd:1.71,n:11},{tooth:"36",mean:7.57,sd:1.13,n:18},{tooth:"37",mean:11.80,sd:.91,n:7}
  ]
 };
 function interpolateDentalAge(score:number,sex:Sex):number|null{
@@ -132,9 +132,9 @@ export default function DentalAge({onBack}:{onBack:()=>void}){
  const estimatedDentalAge=demirjianMaturityScore===null?null:interpolateDentalAge(demirjianMaturityScore,sex);
  const dentalAgeDifference=estimatedDentalAge!==null&&chronologicalAge!==null?estimatedDentalAge-chronologicalAge:null;
  const eruptionResults=TEETH.map((tooth,index)=>{
-  const norm=ERUPTION_HURME_LOWER[sex][index],status=eruption[tooth]??"";
-  let interpretation="Sin registrar";if(status==="erupted")interpretation=chronologicalAge!==null&&chronologicalAge<norm.mean-norm.sd?"Emergencia temprana respecto a Hurme": "Emergencia presente; revisar intervalo de referencia";
-  if(status==="not-erupted")interpretation=chronologicalAge!==null&&chronologicalAge>norm.mean+norm.sd?"Emergencia tardía respecto a Hurme":"No erupcionado; dentro del margen orientativo o aún por observar";
+  const norm=ERUPTION_ZIMAPAN_LOWER[sex][index],status=eruption[tooth]??"";
+  let interpretation="Sin registrar";if(status==="erupted")interpretation=chronologicalAge!==null&&chronologicalAge<norm.mean-norm.sd?"Emergencia temprana respecto a Zimapán": "Emergencia presente; revisar intervalo de referencia";
+  if(status==="not-erupted")interpretation=chronologicalAge!==null&&chronologicalAge>norm.mean+norm.sd?"Emergencia tardía respecto a Zimapán":"No erupcionado; dentro del margen orientativo o aún por observar";
   return {tooth,status,meanAge:norm.mean,sd:norm.sd,lower:norm.mean-norm.sd,upper:norm.mean+norm.sd,interpretation};
  });
 
@@ -202,7 +202,7 @@ export default function DentalAge({onBack}:{onBack:()=>void}){
    {dentalImage&&<img src={dentalImage} alt="Radiografía dental cargada" style={{maxWidth:"100%",maxHeight:280,objectFit:"contain",display:"block",margin:"12px auto"}}/>}
    <h3>Registro por pieza</h3>
    <div style={gridStyle}>{TEETH.map((t,index)=><div className="form-field" key={t}><label htmlFor={"stage-"+t}>Diente {t}</label><select id={"stage-"+t} style={selectStyle} value={stages[t]??""} onChange={e=>setStages(p=>({...p,[t]:e.target.value}))}><option value="">Sin evaluar</option>{(study==="demirjian"?labels.map((label,i)=>({label,value:String(i+1)})):labels.map((label,i)=>({label,value:String(i)}))).map(option=><option key={option.label} value={option.value}>{option.label}</option>)}</select>{study==="demirjian"&&<small className="clinical-note">Puntuación: {stages[t]!==undefined&&stages[t]!==""?(DEMIRJIAN_SCORES[sex][index][Number(stages[t])]??"No disponible"):"—"}</small>}</div>)}</div>
-   {study==="nolla"?<div className="automatic-conclusions"><h3>Suma de estadios Nolla</h3><p className="result-value">{score.toFixed(1)}</p><p className="clinical-note">La suma no es una edad en años; requiere tabla normativa por sexo y población.</p></div>:<><div className="automatic-conclusions"><h3>Edad dental · Demirjian (7 dientes)</h3><p><strong>Puntuación de madurez:</strong> {demirjianMaturityScore===null?"Completa los siete dientes":demirjianMaturityScore.toFixed(1)+" / 100"}</p><p><strong>Edad dental estimada:</strong> {estimatedDentalAge===null?"—":estimatedDentalAge.toFixed(2)+" años"}</p><p><strong>Edad cronológica:</strong> {chronologicalAge===null?"Registra ambas fechas":chronologicalAge.toFixed(2)+" años"}</p><p><strong>Comparación:</strong> {dentalAgeDifference===null?"Pendiente":Math.abs(dentalAgeDifference)<0.5?"Cercana a la edad cronológica":dentalAgeDifference>0?"Maduración dental adelantada":"Maduración dental retrasada"}{dentalAgeDifference!==null?" ("+(dentalAgeDifference>0?"+":"")+dentalAgeDifference.toFixed(2)+" años)":""}</p><p className="clinical-note">Puntuación por diente y conversión por sexo basadas en Demirjian et al. (1973). Para la conversión mensual se interpola entre referencias anuales publicadas; no equivale a una norma mexicana validada.</p></div><h3>Comparación de emergencia clínica · mandíbula</h3><p className="clinical-note">Marca si cada diente ya presenta emergencia en boca. Referencia histórica de Hurme (1949), media ±1 desviación estándar, diferenciada por sexo. Es orientativa y no sustituye una norma mexicana.</p><div style={gridStyle}>{TEETH.map((tooth,index)=>{const norm=ERUPTION_HURME_LOWER[sex][index],row=eruptionResults[index];return <div className="form-field" key={tooth}><label htmlFor={"eruption-"+tooth}>Diente {tooth} · emergencia clínica</label><select id={"eruption-"+tooth} style={selectStyle} value={eruption[tooth]??""} onChange={e=>setEruption(v=>({...v,[tooth]:e.target.value}))}><option value="">Sin registrar</option><option value="erupted">Erupcionado / emergido</option><option value="not-erupted">No erupcionado</option></select><small className="clinical-note">Media {norm.mean.toFixed(2)} ± {norm.sd.toFixed(2)} años</small><small className="clinical-note">{row.interpretation}</small></div>})}</div></>}
+   {study==="nolla"?<div className="automatic-conclusions"><h3>Suma de estadios Nolla</h3><p className="result-value">{score.toFixed(1)}</p><p className="clinical-note">La suma no es una edad en años; requiere tabla normativa por sexo y población.</p></div>:<><div className="automatic-conclusions"><h3>Edad dental · Demirjian (7 dientes)</h3><p><strong>Puntuación de madurez:</strong> {demirjianMaturityScore===null?"Completa los siete dientes":demirjianMaturityScore.toFixed(1)+" / 100"}</p><p><strong>Edad dental estimada:</strong> {estimatedDentalAge===null?"—":estimatedDentalAge.toFixed(2)+" años"}</p><p><strong>Edad cronológica:</strong> {chronologicalAge===null?"Registra ambas fechas":chronologicalAge.toFixed(2)+" años"}</p><p><strong>Comparación:</strong> {dentalAgeDifference===null?"Pendiente":Math.abs(dentalAgeDifference)<0.5?"Cercana a la edad cronológica":dentalAgeDifference>0?"Maduración dental adelantada":"Maduración dental retrasada"}{dentalAgeDifference!==null?" ("+(dentalAgeDifference>0?"+":"")+dentalAgeDifference.toFixed(2)+" años)":""}</p><p className="clinical-note">Puntuación por diente y conversión por sexo basadas en Demirjian et al. (1973), cohorte franco-canadiense. La edad decimal se interpola entre anclajes anuales de la tabla original. No equivale a una norma mexicana validada.</p></div><h3>Comparación de emergencia clínica · mandíbula</h3><p className="clinical-note">Marca si cada diente ya presenta emergencia en boca. Referencia mexicana de Zimapán, Hidalgo (datos de 2007; publicación 2023), media ±1 desviación estándar por sexo. Es local y orientativa; no representa a todo México.</p><div style={gridStyle}>{TEETH.map((tooth,index)=>{const norm=ERUPTION_HURME_LOWER[sex][index],row=eruptionResults[index];return <div className="form-field" key={tooth}><label htmlFor={"eruption-"+tooth}>Diente {tooth} · emergencia clínica</label><select id={"eruption-"+tooth} style={selectStyle} value={eruption[tooth]??""} onChange={e=>setEruption(v=>({...v,[tooth]:e.target.value}))}><option value="">Sin registrar</option><option value="erupted">Erupcionado / emergido</option><option value="not-erupted">No erupcionado</option></select><small className="clinical-note">Zimapán: media {norm.mean.toFixed(2)} ± {norm.sd.toFixed(2)} años (n={norm.n})</small><small className="clinical-note">{row.interpretation}</small></div>})}</div></>}
    <div className="form-field"><label htmlFor="age-notes">Observaciones dentales</label><textarea id="age-notes" rows={3} value={notes} onChange={e=>setNotes(e.target.value)}/></div>
   </section>}
   {(study==="greulich"||study==="fishman")&&<section className="panel" style={{marginTop:20}}>
