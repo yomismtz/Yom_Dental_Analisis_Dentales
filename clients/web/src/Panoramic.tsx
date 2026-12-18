@@ -216,7 +216,7 @@ export default function Panoramic({ onBack, pdfTypeface = "helvetica" }: { onBac
                 <div style={{display:"flex",justifyContent:"center",gap:5,flexWrap:"wrap"}}>
                   {[...row.left,...row.right].map((tooth) => {
                     const selected=presentTeeth.includes(tooth);
-                    return <button key={tooth} type="button" aria-pressed={selected} aria-label={`Diente ${tooth} ${selected?"presente":"no seleccionado"}`} onClick={()=>setPresentTeeth(prev=>selected?prev.filter(x=>x!==tooth):[...prev,tooth])} style={{width:36,height:42,borderRadius:7,border:selected?"2px solid var(--avis-primary,#6D45A6)":"1px solid #aeb7c2",background:selected?"var(--avis-accent,#22B8B0)":"transparent",color:selected?"#fff":"var(--avis-text,#354052)",fontWeight:700,cursor:"pointer",opacity:selected?1:.62,transition:"background .15s,border-color .15s"}}>{tooth}</button>;
+                    return <button key={tooth} type="button" aria-pressed={selected} aria-label={`Diente ${tooth} ${selected?"presente":"no seleccionado"}`} onClick={()=>setPresentTeeth(prev=>selected?prev.filter(x=>x!==tooth):[...prev,tooth])} className="odontogram-tooth" style={{background:selected?"var(--avis-accent,#22B8B0)":"transparent",border:selected?"2px solid var(--avis-primary,#6D45A6)":"1px solid #aeb7c2",color:selected?"#fff":"var(--avis-text,#354052)",opacity:selected?1:.72}}>{tooth}</button>;
                   })}
                 </div>
               </div>
