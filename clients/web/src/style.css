@@ -1449,3 +1449,105 @@ footer{padding-top:16px;border-top:1px solid color-mix(in srgb,var(--avis-primar
   .panel-heading{padding-bottom:10px}
   .guide:after{opacity:.55}
 }
+
+
+/* AVIS visual pass 4 · settings, navigation and fine interaction details */
+.topbar{
+  position:relative;
+  isolation:isolate;
+}
+.topbar:after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  left:18px;right:18px;bottom:-1px;height:1px;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--avis-primary) 32%,transparent),color-mix(in srgb,var(--avis-accent) 24%,transparent),transparent);
+}
+.palette-control{
+  padding:5px 8px;
+  border:1px solid color-mix(in srgb,var(--avis-border) 78%,transparent);
+  border-radius:13px;
+  background:color-mix(in srgb,var(--avis-surface) 76%,var(--avis-soft));
+}
+.palette-bird-icon{
+  border-radius:11px;
+  box-shadow:0 3px 10px rgba(38,60,80,.08);
+}
+.palette-control select{border-color:transparent;background:transparent}
+.palette-control select:focus-visible{outline:2px solid var(--avis-primary);outline-offset:2px}
+.typography-settings-trigger{
+  min-height:42px;
+  border:1px solid color-mix(in srgb,var(--avis-primary) 24%,var(--avis-border));
+  background:linear-gradient(145deg,var(--avis-surface),color-mix(in srgb,var(--avis-soft) 66%,var(--avis-surface)));
+}
+.typography-settings-panel{
+  border:1px solid color-mix(in srgb,var(--avis-border) 72%,white);
+  background:linear-gradient(155deg,var(--avis-surface),color-mix(in srgb,var(--avis-soft) 28%,var(--avis-surface)));
+}
+.typography-panel-heading{
+  position:sticky;
+  top:0;
+  z-index:2;
+  padding:13px 0 12px;
+  background:linear-gradient(180deg,var(--avis-surface) 82%,color-mix(in srgb,var(--avis-surface) 0%,transparent));
+  border-bottom:1px solid var(--avis-border);
+}
+.typography-font-option{
+  min-height:62px;
+  border-radius:12px;
+  background:color-mix(in srgb,var(--avis-surface) 92%,var(--avis-soft));
+}
+.typography-font-option.is-selected{
+  border-color:var(--avis-primary);
+  background:color-mix(in srgb,var(--avis-soft) 72%,var(--avis-surface));
+}
+.typography-preview{
+  border-style:solid;
+  border-color:color-mix(in srgb,var(--avis-primary) 24%,var(--avis-border));
+  border-radius:14px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+}
+.typography-pdf-setting{margin-top:16px}
+.typography-toggle-row label{
+  border:1px solid var(--avis-border);
+  border-radius:11px;
+}
+.typography-toggle-row label:has(input:checked){
+  border-color:var(--avis-primary);
+  background:color-mix(in srgb,var(--avis-soft) 78%,var(--avis-surface));
+  color:var(--avis-primary);
+}
+.audio-notice{
+  border:1px solid color-mix(in srgb,var(--avis-accent) 20%,var(--avis-border));
+  border-left:4px solid var(--avis-accent);
+}
+.file-meta{
+  align-items:center;
+  padding:9px 11px;
+  border:1px solid var(--avis-border);
+  border-radius:10px;
+  background:color-mix(in srgb,var(--avis-soft) 42%,var(--avis-surface));
+}
+.file-meta span{font-variant-numeric:tabular-nums}
+.error-text{
+  padding:10px 12px;
+  border:1px solid rgba(167,46,69,.2);
+  border-radius:10px;
+  background:rgba(167,46,69,.055);
+}
+.point-progress{font-weight:700}
+.point-chip{min-height:32px}
+.result-value{font-variant-numeric:tabular-nums}
+.empty-row{padding-block:30px}
+.yomdental-footer span{margin-top:4px}
+@media(max-width:700px){
+  .palette-control{width:100%;justify-content:flex-start}
+  .palette-control select{flex:1;min-width:0}
+  .palette-swatches{margin-left:auto}
+  .typography-settings-panel{max-height:min(82dvh,760px);overflow:auto;overscroll-behavior:contain}
+  .typography-panel-heading{position:sticky}
+  .file-meta{align-items:flex-start;flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){
+  .typography-settings-trigger:hover{transform:none}
+}
