@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { getAvisPalette } from "./themePalettes";
+import { buildPhotoReportPdf } from "./pdfReport";
 
 type DentalMethod = "nolla" | "demirjian";
 type Study = "select" | "nolla" | "demirjian" | "cervical" | "greulich" | "fishman";
@@ -23,6 +24,14 @@ const FISHMAN = [
 ] as const;
 const selectStyle: React.CSSProperties = { width: "100%", minWidth: 0 };
 const gridStyle: React.CSSProperties = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 270px), 1fr))", gap: 16 };
+function greulichStandards(sex: Sex): string[] {
+ const ages = ["0 años 3 meses","0 años 6 meses","0 años 9 meses","1 año"];
+ for (let months=18; months<=60; months+=6) ages.push(Math.floor(months/12)+" años"+(months%12?" "+(months%12)+" meses":""));
+ for (let years=6;years<=(sex==="Femenino"?18:19);years++) ages.push(years+" años");
+ ages.push(sex==="Femenino"?"13 años 6 meses":"15 años 6 meses");
+ const toMonths=(v:string)=>Number(v.match(/^(\\d+)/)?.[1]??0)*12+Number(v.match(/(\\d+) meses/)?.[1]??0);
+ return [...new Set(ages)].sort((a,b)=>toMonths(a)-toMonths(b));
+}
 export default function DentalAge({onBack}:{onBack:()=>void}){
  const [study,setStudy]=useState<Study>("select");
  const [sex,setSex]=useState<Sex>("Femenino");
@@ -45,7 +54,7 @@ export default function DentalAge({onBack}:{onBack:()=>void}){
  function resetStudy(nextStudy:Study="select"){
   generationRef.current+=1;readersRef.current.forEach(reader=>reader.abort());readersRef.current.clear();
   setStudy(nextStudy);setSex("Femenino");setStages({});setNotes("");setDentalImage("");setCarpalImage("");
-  setGpPlate("");setGpAge("");setGpNotes("");setFishman({});setCarpalNotes("");setCarpalSide("Izquierda");
+  setGpPlate("");setGpAge("");setGpNotes("");setGpConfirmed(false);setFishman({});setCarpalNotes("");setCarpalSide("Izquierda");
   setCervicalImage("");setCervicalStage("");setCervicalNotes("");
  }
  const selected=Object.values(stages).filter(v=>v!=="").length;
@@ -58,7 +67,7 @@ export default function DentalAge({onBack}:{onBack:()=>void}){
   const activePalette=getAvisPalette(paletteId);
   const data={application:"Yom Dental · Análisis Dentales",palette:{id:activePalette.id,name:activePalette.name,colors:activePalette.colors,birdIcon:activePalette.birdImage},analysis:study==="nolla"?"Edad dental · Nolla":study==="demirjian"?"Edad dental · Demirjian":study==="greulich"?"Edad ósea · Greulich y Pyle":study==="fishman"?"Maduración carpal · Fishman":"Maduración vertebral cervical",sex,study,
    ...((study==="nolla"||study==="demirjian")?{dental:{method:study,referenceTeeth:TEETH,stages:Object.fromEntries(TEETH.map(t=>[t,stages[t]??null])),totalNollaScore:study==="nolla"?score:null,evaluatedTeeth:selected,imageIncluded:Boolean(dentalImage),observations:notes,interpretation:study==="nolla"?"La suma de estadios no se convierte directamente a años. Requiere tabla normativa validada para sexo y población.":"Se requieren puntuaciones Demirjian específicas por sexo y tabla de conversión validada."}}:{}),
-   ...(study==="greulich"?{carpal:{method:"Greulich y Pyle",side:carpalSide,closestAtlasStandard:gpPlate||null,manuallyRecordedBoneAge:gpAge||null,imageIncluded:Boolean(carpalImage),observations:gpNotes}}:{}),
+   ...(study==="greulich"?{carpal:{method:"Greulich y Pyle",side:carpalSide,sexReference:sex,closestAtlasStandard:gpPlate||null,manuallyRecordedBoneAge:gpAge||null,comparisonRegistered:gpConfirmed,imageIncluded:Boolean(carpalImage),observations:gpNotes,interpretation:"La edad ósea se registra según la lámina del atlas seleccionada por el profesional. No equivale a edad cronológica ni constituye una lectura automática de la radiografía."}}:{}),
    ...(study==="fishman"?{carpal:{method:"Fishman",side:carpalSide,indicators:FISHMAN.map(([id,description],i)=>({id,description,status:fishman[String(i+1)]||"No evaluado"})),highestObservedIndicator:highestFishman||null,imageIncluded:Boolean(carpalImage),observations:carpalNotes,interpretation:"El SMI más alto registrado describe maduración esquelética; no equivale por sí mismo a edad cronológica."}}:{}),
    ...(study==="cervical"?{cervical:{method:"CVM · Baccetti",stage:cervicalStage||null,imageIncluded:Boolean(cervicalImage),observations:cervicalNotes}}:{}),createdAt:new Date().toISOString()};
   const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="YomDental_Edad_y_Maduracion.json";a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1500);
@@ -95,22 +104,24 @@ export default function DentalAge({onBack}:{onBack:()=>void}){
    {carpalImage&&<img src={carpalImage} alt="Radiografía carpal cargada" style={{maxWidth:"100%",maxHeight:360,objectFit:"contain",display:"block",margin:"12px auto"}}/>}
    <div style={gridStyle}>
     <div className="form-field"><label htmlFor="carpal-side">Lado radiografiado</label><select id="carpal-side" style={selectStyle} value={carpalSide} onChange={e=>setCarpalSide(e.target.value)}><option>Izquierda</option><option>Derecha</option></select></div>
-    <div className="form-field"><label>Sexo de referencia</label><input value={sex} readOnly style={selectStyle}/></div>
+    <div className="form-field"><label htmlFor="gp-sex">Sexo de referencia del atlas</label><select id="gp-sex" style={selectStyle} value={sex} onChange={e=>{setSex(e.target.value as Sex);setGpPlate("");setGpAge("");setGpConfirmed(false);}}><option>Femenino</option><option>Masculino</option></select></div>
    </div>
    {study==="greulich"&&<><div className="panel-heading"><div><h3>Greulich y Pyle</h3><p>Comparación visual de la radiografía con la lámina correspondiente del atlas según sexo.</p></div></div>
    <div style={gridStyle}>
-    <div className="form-field"><label htmlFor="gp-plate">Lámina/estándar del atlas más semejante</label><input id="gp-plate" value={gpPlate} onChange={e=>setGpPlate(e.target.value)} placeholder="Registrar lámina consultada"/></div>
-    <div className="form-field"><label htmlFor="gp-age">Edad ósea indicada por el atlas</label><input id="gp-age" value={gpAge} onChange={e=>setGpAge(e.target.value)} placeholder="Transcribir resultado del atlas"/></div>
+    <div className="form-field"><label htmlFor="gp-plate">Estándar de edad del atlas más semejante</label><select id="gp-plate" style={selectStyle} value={gpPlate} onChange={e=>{setGpPlate(e.target.value);setGpAge(e.target.value);setGpConfirmed(false);}}><option value="">Selecciona la lámina comparada</option>{greulichStandards(sex).map(age=><option key={age} value={age}>{age}</option>)}</select></div>
+    <div className="form-field"><label htmlFor="gp-age">Edad ósea asignada por el profesional</label><select id="gp-age" style={selectStyle} value={gpAge} onChange={e=>{setGpAge(e.target.value);setGpConfirmed(false);}}><option value="">Selecciona la edad ósea</option>{greulichStandards(sex).map(age=><option key={age} value={age}>{age}</option>)}</select></div>
    </div>
-   <div className="form-field"><label htmlFor="gp-notes">Observaciones de comparación</label><textarea id="gp-notes" rows={2} value={gpNotes} onChange={e=>setGpNotes(e.target.value)} placeholder="Describir concordancia y diferencias por regiones óseas"/></div>
-   <p className="clinical-note">Yom Dental registra la comparación realizada por el profesional; no incluye ni reproduce las láminas protegidas del atlas ni selecciona automáticamente una edad.</p></>}
+   <div className="form-field"><label htmlFor="gp-notes">Observaciones de comparación</label><textarea id="gp-notes" rows={3} value={gpNotes} onChange={e=>{setGpNotes(e.target.value);setGpConfirmed(false);}} placeholder="Describe concordancia y diferencias en falanges, metacarpianos, carpo y radio/cúbito distal…"/></div>
+   <p className="clinical-note">Selecciona el estándar que más se asemeja a la radiografía tras comparar la imagen con el atlas original correspondiente al sexo. Los intervalos sirven para navegar por edades; no sustituyen la lámina oficial. El atlas contiene estándares femeninos hasta 18 años y masculinos hasta 19 años. No calcula automáticamente la edad a partir de la imagen.</p>
+   <div className="point-actions"><button type="button" className="primary" disabled={!carpalImage||!gpPlate||!gpAge} onClick={()=>setGpConfirmed(true)}>Registrar análisis Greulich y Pyle</button><span className="point-progress">{gpConfirmed?"Comparación registrada":"Selecciona imagen y estándar para registrar"}</span></div>
+   {gpConfirmed&&<div className="automatic-conclusions"><h3>Resultado de la comparación</h3><p><strong>Sexo de referencia:</strong> {sex}</p><p><strong>Lado:</strong> {carpalSide}</p><p><strong>Estándar más semejante:</strong> {gpPlate}</p><p><strong>Edad ósea registrada:</strong> {gpAge}</p><p className="clinical-note">Resultado registrado por el profesional. No representa una estimación automatizada ni convierte edad ósea en edad cronológica.</p></div>}</>}
    {study==="fishman"&&<><div className="panel-heading"><div><h3>Fishman · 11 indicadores de maduración (SMI)</h3><p>Marca cada indicador como presente, ausente o no evaluable en la radiografía.</p></div><span className="module-count">SMI {highestFishman||"—"}/11</span></div>
    <div style={gridStyle}>{FISHMAN.map(([id,description],i)=><div className="form-field" key={id}><label htmlFor={"fishman-"+i}>{id} · {description}</label><select id={"fishman-"+i} style={selectStyle} value={fishman[String(i+1)]??""} onChange={e=>setFishman(p=>({...p,[String(i+1)]:e.target.value}))}><option value="">No evaluado</option><option value="Presente">Presente</option><option value="Ausente">Ausente</option><option value="No evaluable">No evaluable</option></select></div>)}</div>
    <p className="clinical-note">Los 11 indicadores corresponden a los eventos de ensanchamiento epifisario, aparición del sesamoideo, capping y fusión epífisis-diáfisis. El SMI más alto marcado como presente se muestra como referencia descriptiva; no se traduce automáticamente a edad cronológica ni a porcentaje de crecimiento restante.</p>
    <div className="form-field"><label htmlFor="carpal-notes">Observaciones de maduración carpal</label><textarea id="carpal-notes" rows={3} value={carpalNotes} onChange={e=>setCarpalNotes(e.target.value)}/></div></>}
   </section>}
   {study==="cervical"&&<section className="panel" style={{marginTop:20}}><div className="panel-heading"><div><h2>Maduración vertebral cervical · CVM</h2><p>Registro del estadio en radiografía lateral.</p></div></div><div className="form-field"><label htmlFor="cervical-image">Radiografía lateral</label><input id="cervical-image" type="file" capture={Capacitor.isNativePlatform() ? "environment" : undefined} accept="image/*" onChange={e=>{loadImage(e.target.files?.[0]??null,setCervicalImage,()=>{setCervicalStage("");setCervicalNotes("");});e.target.value="";}}/></div>{cervicalImage&&<img src={cervicalImage} alt="Radiografía lateral cargada" style={{maxWidth:"100%",maxHeight:320,objectFit:"contain",display:"block",margin:"12px auto"}}/>}<div className="form-field"><label htmlFor="cervical-stage">Estadio CVM</label><select id="cervical-stage" style={selectStyle} value={cervicalStage} onChange={e=>setCervicalStage(e.target.value)}><option value="">Sin evaluar</option><option value="CS1">CS1</option><option value="CS2">CS2</option><option value="CS3">CS3</option><option value="CS4">CS4</option><option value="CS5">CS5</option><option value="CS6">CS6</option></select></div><div className="form-field"><label htmlFor="cervical-notes">Observaciones</label><textarea id="cervical-notes" rows={3} value={cervicalNotes} onChange={e=>setCervicalNotes(e.target.value)}/></div><p className="clinical-note">La valoración CS1–CS6 requiere evaluar la morfología de C2, C3 y C4, incluidas sus concavidades inferiores. El estadio debe asignarlo el profesional; no se convierte automáticamente en edad cronológica.</p></section>}
-  <div style={{display:"flex",justifyContent:"flex-end",marginTop:18}}><button className="primary download-button" onClick={exportReport}>Exportar informe del estudio (JSON)</button></div>
+  <div style={{display:"flex",justifyContent:"flex-end",marginTop:18}}><button className="primary download-button" onClick={exportReport} disabled={study==="greulich"&&!gpConfirmed}>Exportar informe del estudio (JSON)</button></div>
   </>}
  </section>;
 }
