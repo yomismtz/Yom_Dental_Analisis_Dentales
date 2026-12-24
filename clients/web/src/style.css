@@ -1567,16 +1567,18 @@ footer{padding-top:16px;border-top:1px solid color-mix(in srgb,var(--avis-primar
 }
 .typography-settings-panel{
   position:fixed;
-  top:max(12px,env(safe-area-inset-top));
-  right:12px;
-  bottom:max(12px,env(safe-area-inset-bottom));
-  left:12px;
-  width:min(440px,calc(100vw - 24px));
-  max-width:calc(100vw - 24px);
-  max-height:calc(100vh - 24px);
-  max-height:calc(100dvh - 24px);
+  top:max(14px,env(safe-area-inset-top));
+  right:16px;
+  bottom:max(14px,env(safe-area-inset-bottom));
+  left:16px;
+  width:min(620px,calc(100vw - 32px));
+  max-width:calc(100vw - 32px);
+  min-height:min(72dvh,680px);
+  max-height:calc(100vh - 28px);
+  max-height:calc(100dvh - 28px);
   height:auto;
   margin:auto;
+  padding:22px;
   transform:none;
   overflow-x:hidden;
   overflow-y:auto;
@@ -1606,16 +1608,17 @@ footer{padding-top:16px;border-top:1px solid color-mix(in srgb,var(--avis-primar
 }
 @media(max-width:700px){
   .typography-settings-panel{
-    top:max(10px,env(safe-area-inset-top));
+    top:max(12px,env(safe-area-inset-top));
     right:10px;
-    bottom:max(10px,env(safe-area-inset-bottom));
+    bottom:max(12px,env(safe-area-inset-bottom));
     left:10px;
     width:calc(100vw - 20px);
-    max-width:460px;
-    max-height:calc(100vh - 20px);
-    max-height:calc(100dvh - 20px);
-    padding:15px;
-    border-radius:18px;
+    max-width:560px;
+    min-height:min(78dvh,760px);
+    max-height:calc(100vh - 24px);
+    max-height:calc(100dvh - 24px);
+    padding:19px;
+    border-radius:20px;
   }
   .typography-panel-heading{top:-15px}
 }
