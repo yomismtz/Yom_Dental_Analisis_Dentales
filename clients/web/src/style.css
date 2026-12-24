@@ -1694,3 +1694,35 @@ footer{padding-top:16px;border-top:1px solid color-mix(in srgb,var(--avis-primar
   font-weight:700!important;
 }
 .color-vision-setting small{line-height:1.5}
+
+
+/* AVIS · Centrado real del panel de configuración en móviles y escritorio */
+.typography-settings-panel{
+  top:50%!important;
+  right:auto!important;
+  bottom:auto!important;
+  left:50%!important;
+  width:min(620px,calc(100vw - 28px))!important;
+  max-width:calc(100vw - 28px)!important;
+  min-height:0!important;
+  max-height: min(88vh, 88dvh)!important;
+  height:auto!important;
+  margin:0!important;
+  padding:20px!important;
+  transform:translate(-50%,-50%)!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+}
+.typography-panel-heading{
+  top:0!important;
+}
+@media(max-width:700px){
+  .typography-settings-panel{
+    width:calc(100vw - 28px)!important;
+    max-width:560px!important;
+    max-height: min(86vh, 86dvh)!important;
+    padding:17px!important;
+    border-radius:20px!important;
+  }
+}
