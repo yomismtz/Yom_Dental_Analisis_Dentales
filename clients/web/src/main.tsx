@@ -107,6 +107,10 @@ function App() {
   const canComplete = missingPhotoPoints.length === 0 && pendingVisualFields.length === 0;
 
   useEffect(() => {
+    document.documentElement.dataset.avisColorMode = colorVisionMode;
+  }, [colorVisionMode]);
+
+  useEffect(() => {
     applyAvisPalette(activePalette);
   }, [activePalette]);
   useEffect(() => {
