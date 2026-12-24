@@ -501,9 +501,8 @@ function App() {
                         className={`typography-font-option${fontChoice === font.id ? " is-selected" : ""}`}
                         onClick={() => setFontChoice(font.id)}
                       >
-                        <span className="typography-font-name">{font.label}</span>
-                        <span className="typography-font-sample" style={{fontFamily: font.stack, fontWeight: fontBold ? 700 : 400, fontStyle: fontItalic ? "italic" : "normal"}}>
-                          Análisis Dental · Aa Bb 0123
+                        <span className="typography-font-name" style={{fontFamily: font.stack, fontWeight: fontBold ? 700 : 400, fontStyle: fontItalic ? "italic" : "normal"}}>
+                          {font.label}
                         </span>
                       </button>
                     ))}
@@ -528,10 +527,6 @@ function App() {
                   </select>
                   <small>Adapta los colores de la interfaz; no modifica las fotografías ni los resultados del análisis.</small>
                 </label>
-                <div className="typography-preview" style={{fontFamily: FONT_FAMILIES.find((font) => font.id === fontChoice)?.stack, fontSize: `${fontSize}px`, fontWeight: fontBold ? 700 : 400, fontStyle: fontItalic ? "italic" : "normal"}}>
-                  AVIS · Análisis dentales
-                  <small>Vista previa de lectura</small>
-                </div>
                 <div className="typography-pdf-setting">
                   <label className="typography-setting-field">
                     <span>Tipografía de informes PDF</span>
