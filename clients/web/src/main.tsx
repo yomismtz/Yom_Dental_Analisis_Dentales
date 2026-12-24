@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
-import { createRoot } from "react-dom/client";
+import { createRoot, createPortal } from "react-dom";
 import "./style.css";
 import { buildPhotoReportPdf, loadAvisLogoDataUrl, loadAvisBirdIconDataUrl, loadAvisBirdWatermarkDataUrl, loadYomDentalLogoDataUrl, loadYomDentalWatermarkDataUrl } from "./pdfReport";
 import { renderPhotoReportImage } from "./reportImage";
@@ -481,7 +481,7 @@ function App() {
             >
               <span aria-hidden="true">⚙</span>
             </button>
-            {typographyOpen && (
+            {typographyOpen && createPortal((
               <>
                 <button type="button" className="typography-settings-backdrop" aria-label="Cerrar configuración" onClick={() => setTypographyOpen(false)} />
                 <section className="typography-settings-panel" id="avis-typography-panel" role="dialog" aria-modal="true" aria-label="Configuración de interfaz">
@@ -539,7 +539,7 @@ function App() {
                 <button type="button" className="typography-reset" onClick={() => {setFontChoice("inter");setFontSize(16);setFontBold(false);setFontItalic(false);setPdfTypeface("helvetica");}}>Restablecer ajustes</button>
                 </section>
               </>
-            )}
+            ), document.body)}
           </div>
           <label className="palette-control" htmlFor="palette-select">
             <span>PALETA</span>
