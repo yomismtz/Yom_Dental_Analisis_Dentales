@@ -73,6 +73,7 @@ function App() {
   const [fontBold, setFontBold] = useState(false);
   const [fontItalic, setFontItalic] = useState(false);
   const [typographyOpen, setTypographyOpen] = useState(false);
+  const [colorVisionMode, setColorVisionMode] = useState<"standard" | "red-green" | "blue-yellow" | "high-contrast">("standard");
   const [pdfTypeface, setPdfTypeface] = useState("helvetica");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
@@ -517,6 +518,16 @@ function App() {
                   <label><input type="checkbox" checked={fontBold} onChange={(event) => setFontBold(event.target.checked)}/> <strong>Negrita</strong></label>
                   <label><input type="checkbox" checked={fontItalic} onChange={(event) => setFontItalic(event.target.checked)}/> <em>Cursiva</em></label>
                 </div>
+                <label className="typography-setting-field color-vision-setting">
+                  <span>Accesibilidad de color</span>
+                  <select aria-label="Modo de accesibilidad de color" value={colorVisionMode} onChange={(event) => setColorVisionMode(event.target.value as typeof colorVisionMode)}>
+                    <option value="standard">Estándar</option>
+                    <option value="red-green">Daltonismo rojo-verde</option>
+                    <option value="blue-yellow">Daltonismo azul-amarillo</option>
+                    <option value="high-contrast">Alto contraste</option>
+                  </select>
+                  <small>Adapta los colores de la interfaz; no modifica las fotografías ni los resultados del análisis.</small>
+                </label>
                 <div className="typography-preview" style={{fontFamily: FONT_FAMILIES.find((font) => font.id === fontChoice)?.stack, fontSize: `${fontSize}px`, fontWeight: fontBold ? 700 : 400, fontStyle: fontItalic ? "italic" : "normal"}}>
                   AVIS · Análisis dentales
                   <small>Vista previa de lectura</small>
