@@ -1801,3 +1801,82 @@ button,select,input,textarea{font-family:var(--avis-font-family,inherit)}
   .typography-settings-panel{padding:13px!important}
   .typography-toggle-row{grid-template-columns:1fr}
 }
+
+
+/* AVIS · Accesibilidad: foco visible, contraste reforzado y preferencias cromáticas */
+:root{color-scheme:light}
+html{scroll-behavior:smooth}
+body{line-height:1.5}
+button,select,input,textarea{font-size:max(14px,1em)}
+button,select,input,textarea,a,[tabindex]:not([tabindex="-1"]){touch-action:manipulation}
+button{min-height:40px}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,
+a:focus-visible,[tabindex]:not([tabindex="-1"]):focus-visible{
+  outline:3px solid var(--avis-accent)!important;outline-offset:3px!important;
+}
+:root[data-avis-color-mode="red-green"],
+:root[data-avis-color-mode="blue-yellow"],
+:root[data-avis-color-mode="high-contrast"]{
+  --avis-muted:#263746!important;
+}
+:root[data-avis-color-mode="red-green"] .module-card,
+:root[data-avis-color-mode="blue-yellow"] .module-card,
+:root[data-avis-color-mode="high-contrast"] .module-card{
+  border:2px solid var(--avis-border)!important;
+}
+:root[data-avis-color-mode="red-green"] .module-card-active,
+:root[data-avis-color-mode="blue-yellow"] .module-card-active{
+  border-left:6px solid var(--avis-primary)!important;
+}
+:root[data-avis-color-mode="red-green"] .error-text,
+:root[data-avis-color-mode="blue-yellow"] .error-text,
+:root[data-avis-color-mode="high-contrast"] .error-text{
+  color:#7A1025!important;background:#FFF0F2!important;border:2px solid #7A1025!important;
+}
+:root[data-avis-color-mode="red-green"] .completion-hint,
+:root[data-avis-color-mode="blue-yellow"] .completion-hint,
+:root[data-avis-color-mode="high-contrast"] .completion-hint{color:#713600!important;font-weight:700}
+:root[data-avis-color-mode="red-green"] .point-done,
+:root[data-avis-color-mode="blue-yellow"] .point-done,
+:root[data-avis-color-mode="high-contrast"] .point-done{
+  color:var(--avis-plum)!important;border:2px solid var(--avis-primary)!important;font-weight:800;
+}
+:root[data-avis-color-mode="red-green"] .local,
+:root[data-avis-color-mode="blue-yellow"] .local,
+:root[data-avis-color-mode="high-contrast"] .local{color:var(--avis-plum)!important}
+:root[data-avis-color-mode="high-contrast"] *,
+:root[data-avis-color-mode="high-contrast"] *::before,
+:root[data-avis-color-mode="high-contrast"] *::after{box-shadow:none!important;text-shadow:none!important}
+:root[data-avis-color-mode="high-contrast"] button,
+:root[data-avis-color-mode="high-contrast"] select,
+:root[data-avis-color-mode="high-contrast"] input,
+:root[data-avis-color-mode="high-contrast"] textarea{
+  border:2px solid #111!important;color:#000!important;background:#fff!important;
+}
+:root[data-avis-color-mode="high-contrast"] button.primary{
+  background:#003B73!important;color:#fff!important;border:2px solid #000!important;
+}
+:root[data-avis-color-mode="high-contrast"] .guide,
+:root[data-avis-color-mode="high-contrast"] .automatic-conclusions{
+  background:#FFF4C2!important;color:#000!important;border:2px solid #111!important;
+}
+:root[data-avis-color-mode="high-contrast"] .guide *,
+:root[data-avis-color-mode="high-contrast"] .automatic-conclusions *{color:#000!important}
+.typography-settings-panel{color:var(--avis-text)}
+.typography-font-option:focus-visible{outline-offset:2px!important}
+.typography-font-option[aria-selected="true"]{outline:2px solid var(--avis-primary);outline-offset:-2px}
+.color-vision-setting small{max-width:65ch}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+@media(forced-colors:active){
+  button,select,input,textarea,.panel,.module-card,.guide,.automatic-conclusions{
+    forced-color-adjust:auto;border:1px solid ButtonText!important;
+  }
+  :focus-visible{outline:3px solid Highlight!important}
+}
+@media(min-width:0px){
+  .typography-settings-backdrop{cursor:default}
+  .typography-settings-panel{overscroll-behavior:contain}
+}
