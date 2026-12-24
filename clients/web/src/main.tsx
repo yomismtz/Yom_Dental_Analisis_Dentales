@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
-import { createRoot, createPortal } from "react-dom";
+import { createPortal } from "react-dom";
+import { createRoot } from "react-dom/client";
 import "./style.css";
 import { buildPhotoReportPdf, loadAvisLogoDataUrl, loadAvisBirdIconDataUrl, loadAvisBirdWatermarkDataUrl, loadYomDentalLogoDataUrl, loadYomDentalWatermarkDataUrl } from "./pdfReport";
 import { renderPhotoReportImage } from "./reportImage";
