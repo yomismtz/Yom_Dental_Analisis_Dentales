@@ -74,7 +74,7 @@ function App() {
   const [fontBold, setFontBold] = useState(false);
   const [fontItalic, setFontItalic] = useState(false);
   const [typographyOpen, setTypographyOpen] = useState(false);
-  const [colorVisionMode, setColorVisionMode] = useState<"standard" | "red-green" | "blue-yellow" | "high-contrast">("standard");
+  const [colorVisionMode, setColorVisionMode] = useState<"standard" | "red-green" | "blue-yellow" | "high-contrast">(() => { try { const saved = window.localStorage.getItem("avis-color-vision-mode"); return saved === "red-green" || saved === "blue-yellow" || saved === "high-contrast" ? saved : "standard"; } catch { return "standard"; } });
   const [pdfTypeface, setPdfTypeface] = useState("helvetica");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
@@ -108,6 +108,7 @@ function App() {
 
   useEffect(() => {
     document.documentElement.dataset.avisColorMode = colorVisionMode;
+    try { window.localStorage.setItem("avis-color-vision-mode", colorVisionMode); } catch { /* La preferencia sigue activa durante esta sesión. */ }
   }, [colorVisionMode]);
 
   useEffect(() => {
@@ -544,7 +545,7 @@ function App() {
                     <option value="blue-yellow">Daltonismo azul-amarillo</option>
                     <option value="high-contrast">Alto contraste</option>
                   </select>
-                  <small>Adapta los colores de la interfaz; no modifica las fotografías ni los resultados del análisis.</small>
+                  <small>Usa combinaciones alternativas y alto contraste. Es una ayuda visual orientativa; no sustituye pruebas de accesibilidad ni modifica fotografías o resultados.</small>
                 </label>
                 <div className="typography-pdf-setting">
                   <label className="typography-setting-field">
