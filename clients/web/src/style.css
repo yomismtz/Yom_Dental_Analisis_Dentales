@@ -1726,3 +1726,78 @@ footer{padding-top:16px;border-top:1px solid color-mix(in srgb,var(--avis-primar
     border-radius:20px!important;
   }
 }
+
+
+/* AVIS · Ajuste integral de interfaz: jerarquía, controles y adaptación móvil */
+.shell{width:min(100%,1360px);padding-inline:clamp(14px,2.5vw,34px)}
+.topbar{align-items:center;gap:14px}
+.topbar-actions{min-width:0;gap:10px}
+.brand-button{flex:0 0 auto;min-width:0}
+.brand-copy{min-width:0}
+.palette-control{min-width:0;max-width:100%}
+.palette-control select{min-width:0;max-width:clamp(120px,14vw,190px)}
+.typography-settings-wrap{position:relative;z-index:2;flex:0 0 auto}
+.typography-settings-trigger{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:21px}
+.typography-settings-backdrop{display:block;width:100%;height:100%;padding:0;margin:0;border:0;border-radius:0;background:rgba(13,25,34,.48);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.typography-settings-panel{z-index:1201;display:flex;flex-direction:column;gap:16px;box-shadow:0 24px 80px rgba(10,25,35,.28);overscroll-behavior:contain;scrollbar-gutter:stable}
+.typography-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0;top:-20px}
+.typography-panel-heading>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.typography-panel-heading strong{font-size:18px;line-height:1.3;color:var(--avis-plum)}
+.typography-panel-heading small{font-size:12px;line-height:1.45;color:var(--avis-muted)}
+.typography-font-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:220px;overflow:auto;padding:2px;overscroll-behavior:contain}
+.typography-font-option{min-width:0;padding:10px 12px;text-align:center}
+.typography-font-name{display:block;overflow-wrap:anywhere}
+.typography-setting-field{display:flex;flex-direction:column;gap:8px;min-width:0}
+.typography-setting-field>span{font-size:13px;font-weight:750;color:var(--avis-plum)}
+.typography-setting-field input[type=range]{width:100%;accent-color:var(--avis-primary)}
+.typography-setting-field small,.typography-pdf-setting>small{color:var(--avis-muted);font-size:11px;line-height:1.5}
+.typography-toggle-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.typography-toggle-row label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px}
+.typography-toggle-row input{accent-color:var(--avis-primary);width:17px;height:17px}
+.typography-pdf-setting{display:flex;flex-direction:column;gap:8px}
+.typography-pdf-setting select,.color-vision-setting select{width:100%;max-width:100%;min-height:44px}
+.typography-reset{width:100%;min-height:44px;border:1px solid var(--avis-border);font-weight:700}
+.grid{grid-auto-rows:1fr}
+.module-card{min-width:0}
+.module-card h2,.module-card p{overflow-wrap:anywhere}
+.module-card button{max-width:100%;white-space:normal;text-align:center}
+.panel,.guide,.automatic-conclusions,.table-wrap{min-width:0}
+button,select,input,textarea{font-family:var(--avis-font-family,inherit)}
+@media(max-width:900px){
+  .topbar{align-items:flex-start}
+  .topbar-actions{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;justify-content:stretch}
+  .palette-control{grid-column:1/-1;width:100%;display:flex}
+  .palette-control select{flex:1;max-width:none}
+  .local{justify-self:start}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .shell{padding:10px 12px 28px}
+  .topbar{gap:10px;padding:10px}
+  .brand-copy strong{font-size:16px;letter-spacing:.08em}
+  .topbar-actions{grid-template-columns:44px minmax(0,1fr);gap:9px}
+  .typography-settings-trigger{width:44px;height:44px}
+  .palette-control{gap:7px;padding:6px}
+  .palette-control>span{font-size:9px}
+  .palette-bird-icon{width:34px;height:34px}
+  .palette-control select{font-size:12px}
+  .palette-swatches{display:none}
+  .local{font-size:10px}
+  .hero{padding-inline:4px}
+  .grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  .module-card{padding:20px}
+  .module-card h2{margin-top:12px}
+  .module-card button{align-self:stretch;width:100%}
+  .typography-settings-panel{width:calc(100vw - 24px)!important;max-width:560px!important;max-height:calc(100dvh - 24px)!important;padding:16px!important;gap:13px}
+  .typography-panel-heading{top:-16px}
+  .typography-font-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:190px}
+  .typography-font-option{min-height:48px;padding:8px}
+  .typography-panel-heading strong{font-size:16px}
+}
+@media(max-width:360px){
+  .brand-mark{width:38px;height:38px}
+  .brand-copy strong{font-size:14px}
+  .brand-copy small{font-size:7px}
+  .typography-settings-panel{padding:13px!important}
+  .typography-toggle-row{grid-template-columns:1fr}
+}
