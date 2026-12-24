@@ -621,10 +621,11 @@ body *:not(.typography-preview):not(.typography-preview *){
   background:color-mix(in srgb,var(--avis-soft) 58%,var(--avis-surface));
 }
 .typography-font-name{
-  color:var(--avis-muted);
-  font-family:var(--avis-font-family);
-  font-size:11px!important;
-  font-weight:700;
+  display:block;
+  color:var(--avis-text);
+  font-size:16px!important;
+  line-height:1.35;
+  font-weight:600;
 }
 .typography-font-sample{
   display:block;
