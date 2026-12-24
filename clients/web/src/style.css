@@ -1618,3 +1618,75 @@ footer{padding-top:16px;border-top:1px solid color-mix(in srgb,var(--avis-primar
   }
   .typography-panel-heading{top:-15px}
 }
+
+
+/* AVIS · Modos de accesibilidad cromática (paletas distinguibles, sin filtros sobre imágenes) */
+:root[data-avis-color-mode="red-green"]{
+  --avis-plum:#17324D!important;
+  --avis-primary:#0072B2!important;
+  --avis-accent:#E69F00!important;
+  --avis-mint:#56B4E9!important;
+  --avis-background:#F4F8FB!important;
+  --avis-surface:#FFFFFF!important;
+  --avis-soft:#E4F1F8!important;
+  --avis-border:#66869B!important;
+  --avis-text:#142B3B!important;
+  --avis-muted:#40596B!important;
+  --avis-ui-border:#66869B!important;
+}
+:root[data-avis-color-mode="blue-yellow"]{
+  --avis-plum:#3F285D!important;
+  --avis-primary:#6A3D9A!important;
+  --avis-accent:#D55E00!important;
+  --avis-mint:#CC79A7!important;
+  --avis-background:#FBF7FC!important;
+  --avis-surface:#FFFFFF!important;
+  --avis-soft:#F0E5F3!important;
+  --avis-border:#806A8D!important;
+  --avis-text:#30213B!important;
+  --avis-muted:#584A61!important;
+  --avis-ui-border:#806A8D!important;
+}
+:root[data-avis-color-mode="high-contrast"]{
+  --avis-plum:#111111!important;
+  --avis-primary:#003B73!important;
+  --avis-accent:#8A2D00!important;
+  --avis-mint:#F4D35E!important;
+  --avis-background:#FFFFFF!important;
+  --avis-surface:#FFFFFF!important;
+  --avis-soft:#FFF4C2!important;
+  --avis-border:#333333!important;
+  --avis-text:#000000!important;
+  --avis-muted:#292929!important;
+  --avis-ui-border:#333333!important;
+}
+:root[data-avis-color-mode="red-green"] button.primary,
+:root[data-avis-color-mode="blue-yellow"] button.primary,
+:root[data-avis-color-mode="high-contrast"] button.primary{
+  background:var(--avis-primary)!important;
+  color:#FFFFFF!important;
+  border:2px solid var(--avis-plum)!important;
+  box-shadow:none!important;
+}
+:root[data-avis-color-mode="red-green"] .secondary,
+:root[data-avis-color-mode="blue-yellow"] .secondary,
+:root[data-avis-color-mode="high-contrast"] .secondary{
+  border:2px solid var(--avis-primary)!important;
+  color:var(--avis-plum)!important;
+}
+:root[data-avis-color-mode="high-contrast"] :focus-visible{
+  outline:3px solid #000000!important;
+  outline-offset:3px;
+}
+:root[data-avis-color-mode="high-contrast"] .typography-settings-panel,
+:root[data-avis-color-mode="high-contrast"] .panel,
+:root[data-avis-color-mode="high-contrast"] .module-card{
+  border:2px solid #222222!important;
+  box-shadow:none!important;
+}
+.color-vision-setting select{
+  min-height:44px;
+  border:2px solid var(--avis-primary)!important;
+  font-weight:700!important;
+}
+.color-vision-setting small{line-height:1.5}
