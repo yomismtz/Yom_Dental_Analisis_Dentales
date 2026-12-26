@@ -1953,3 +1953,27 @@ a:focus-visible,[tabindex]:not([tabindex="-1"]):focus-visible{
   .palette-bird-icon { width: 32px; height: 32px; }
   .palette-control select { font-size: 12px; }
 }
+
+
+/* Acerca de AVIS · identidad, origen y alcance académico */
+.avis-about{
+  width:100%;max-width:1120px;margin:0 auto 26px;padding:clamp(20px,3vw,32px);
+  display:grid;grid-template-columns:minmax(110px,180px) minmax(0,1fr);gap:clamp(18px,3vw,34px);
+  align-items:center;border:1px solid var(--avis-border);border-radius:22px;
+  background:linear-gradient(135deg,var(--avis-surface) 0%,var(--avis-soft) 100%);
+  box-shadow:0 10px 30px rgba(38,60,80,.055)
+}
+.avis-about-bird{display:flex;align-items:center;justify-content:center;min-height:140px}
+.avis-about-bird img{display:block;width:min(100%,160px);max-height:170px;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(38,60,80,.10))}
+.avis-about-copy{min-width:0}
+.avis-about-eyebrow{margin:0 0 7px;color:var(--avis-primary);font-size:10px;font-weight:800;letter-spacing:.15em}
+.avis-about-copy h2{margin:0 0 12px;color:var(--avis-plum);font-size:clamp(23px,3vw,30px);letter-spacing:-.025em}
+.avis-about-copy h3{margin:18px 0 5px;color:var(--avis-plum);font-size:15px}
+.avis-about-copy p:not(.avis-about-eyebrow){margin:0;color:var(--avis-muted);font-size:13px;line-height:1.7}
+@media(max-width:700px){
+  .avis-about{grid-template-columns:1fr;gap:8px;margin-bottom:20px;padding:20px}
+  .avis-about-bird{min-height:0}
+  .avis-about-bird img{width:100px;max-height:110px}
+  .avis-about-copy h2{text-align:center}
+  .avis-about-eyebrow{text-align:center}
+}
