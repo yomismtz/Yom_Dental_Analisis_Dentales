@@ -69,7 +69,6 @@ function App() {
   const [status, setStatus] = useState("En proceso");
   const [reportFormat, setReportFormat] = useState<"pdf" | "png" | "jpeg">("pdf");
   const [paletteAudioNotice, setPaletteAudioNotice] = useState("");
-  const [birdInfoOpen, setBirdInfoOpen] = useState(false);
   const [paletteId, setPaletteId] = useState("colibri");
   const [fontSize, setFontSize] = useState(16);
   const [fontChoice, setFontChoice] = useState("inter");
@@ -90,7 +89,6 @@ function App() {
   function changePalette(nextId: string) {
     const nextPalette = getAvisPalette(nextId);
     setPaletteId(nextPalette.id);
-    setBirdInfoOpen(true);
     setPaletteAudioNotice("");
     void import("./birdAudio")
       .then(({ playBirdCall }) => playBirdCall(nextPalette.id))
@@ -566,10 +564,7 @@ function App() {
           </div>
           <label className="palette-control" htmlFor="palette-select">
             <span>PALETA</span>
-            <button type="button" className="palette-bird-info-trigger" onClick={() => setBirdInfoOpen(true)} aria-label={`Conoce al ave ${activePalette.name}`} title={`Conoce al ave ${activePalette.name}`}>
-              <img className="palette-bird-icon" src={activePalette.birdImage} alt="" />
-              <span aria-hidden="true">ⓘ</span>
-            </button>
+            <img className="palette-bird-icon" src={activePalette.birdImage} alt={`Ave de la paleta ${activePalette.name}`} />
             <select
               id="palette-select"
               value={paletteId}
@@ -586,19 +581,6 @@ function App() {
               ))}
             </span>
           </label>
-          {birdInfoOpen && (
-            <div className="bird-info-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setBirdInfoOpen(false); }}>
-              <section className="bird-info-dialog" role="dialog" aria-modal="true" aria-labelledby="bird-info-title">
-                <button type="button" className="bird-info-close" onClick={() => setBirdInfoOpen(false)} aria-label="Cerrar información">×</button>
-                <div className="bird-info-header">
-                  <img src={activePalette.birdImage} alt={activePalette.name} />
-                  <div><p className="bird-info-kicker">AVE DE LA PALETA</p><h2 id="bird-info-title">{activePalette.name}</h2><span>{BIRD_PROFILES[activePalette.id as keyof typeof BIRD_PROFILES].scientificName}</span></div>
-                </div>
-                <div className="bird-info-section"><p>{BIRD_PROFILES[activePalette.id as keyof typeof BIRD_PROFILES].description}</p></div>
-                <button type="button" className="primary bird-info-done" onClick={() => setBirdInfoOpen(false)}>Volver a AVIS</button>
-              </section>
-            </div>
-          )}
           <span className="local"><i /> DATOS LOCALES</span>
         </div>
       </header>
@@ -619,6 +601,11 @@ function App() {
               <p className="avis-about-eyebrow">IDENTIDAD Y PROPÓSITO</p>
               <h2 id="avis-about-title">Acerca de AVIS</h2>
               <p>AVIS convierte el análisis odontológico en una experiencia visual, sencilla y didáctica, inspirada en la diversidad de las aves.</p>
+              <div className="avis-bird-extra" aria-live="polite" aria-atomic="true">
+                <h3>{activePalette.name}</h3>
+                <p className="avis-bird-scientific">{BIRD_PROFILES[activePalette.id as keyof typeof BIRD_PROFILES].scientificName}</p>
+                <p>{BIRD_PROFILES[activePalette.id as keyof typeof BIRD_PROFILES].description}</p>
+              </div>
             </div>
           </section>
           <section className="grid">
