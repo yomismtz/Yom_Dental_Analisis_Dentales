@@ -2005,3 +2005,11 @@ a:focus-visible,[tabindex]:not([tabindex="-1"]):focus-visible{
  .bird-info-dialog{max-height:90dvh;border-radius:20px 20px 14px 14px;padding:20px}
  .bird-info-header img{width:82px;height:82px;flex-basis:82px}
 }
+
+
+/* Ficha dinámica del ave dentro de Acerca de AVIS */
+.avis-bird-extra{margin-top:16px;padding:14px 16px;border-left:3px solid var(--avis-primary);border-radius:0 12px 12px 0;background:var(--avis-soft)}
+.avis-bird-extra h3{margin:0 0 3px;color:var(--avis-plum);font-size:16px}
+.avis-bird-extra .avis-bird-scientific{margin:0 0 7px!important;font-size:11px!important;font-style:italic;color:var(--avis-muted)}
+.avis-bird-extra p:last-child{line-height:1.65}
+.palette-bird-icon{display:block;width:34px;height:34px;object-fit:contain}
