@@ -1977,3 +1977,31 @@ a:focus-visible,[tabindex]:not([tabindex="-1"]):focus-visible{
   .avis-about-copy h2{text-align:center}
   .avis-about-eyebrow{text-align:center}
 }
+
+
+/* Selector e información de las aves de cada paleta */
+.palette-bird-info-trigger{display:inline-flex;align-items:center;gap:2px;padding:0;background:transparent;border:0;border-radius:10px;color:var(--avis-primary);cursor:pointer}
+.palette-bird-info-trigger:hover .palette-bird-icon,.palette-bird-info-trigger:focus-visible .palette-bird-icon{border-color:var(--avis-primary);transform:translateY(-1px)}
+.palette-bird-info-trigger>span{font-size:13px;font-weight:800}
+.palette-bird-icon{transition:transform .18s ease,border-color .18s ease}
+.bird-info-backdrop{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(18,31,42,.58);backdrop-filter:blur(4px)}
+.bird-info-dialog{position:relative;width:min(100%,560px);max-height:min(88dvh,760px);overflow:auto;padding:clamp(20px,4vw,30px);border:1px solid var(--avis-border);border-radius:22px;background:var(--avis-surface);box-shadow:0 24px 80px rgba(0,0,0,.24);color:var(--avis-plum)}
+.bird-info-close{position:absolute;top:12px;right:12px;width:38px;height:38px;padding:0;border-radius:50%;background:var(--avis-soft);color:var(--avis-plum);font-size:25px;line-height:1}
+.bird-info-header{display:flex;align-items:center;gap:18px;padding:4px 42px 18px 0;border-bottom:1px solid var(--avis-border)}
+.bird-info-header img{width:108px;height:108px;flex:0 0 108px;object-fit:contain}
+.bird-info-kicker{margin:0 0 5px;color:var(--avis-primary);font-size:10px;font-weight:800;letter-spacing:.14em}
+.bird-info-header h2{margin:0 0 4px;font-size:clamp(23px,4vw,30px);color:var(--avis-plum)}
+.bird-info-header span{color:var(--avis-muted);font-size:12px;font-style:italic}
+.bird-info-section{margin-top:18px}
+.bird-info-section h3{margin:0 0 6px;font-size:15px;color:var(--avis-plum)}
+.bird-info-section p,.bird-info-palette{margin:0;color:var(--avis-muted);font-size:13px;line-height:1.7}
+.bird-ortho-connection{padding:14px 15px;border-left:4px solid var(--avis-primary);border-radius:10px;background:var(--avis-soft)}
+.bird-ortho-connection p{color:var(--avis-text)}
+.bird-info-palette{margin-top:15px}
+.bird-info-note{margin:13px 0 0;color:var(--avis-muted);font-size:10px;line-height:1.5}
+.bird-info-done{width:100%;margin-top:18px}
+@media(max-width:520px){
+ .bird-info-backdrop{padding:10px;align-items:flex-end}
+ .bird-info-dialog{max-height:90dvh;border-radius:20px 20px 14px 14px;padding:20px}
+ .bird-info-header img{width:82px;height:82px;flex-basis:82px}
+}
