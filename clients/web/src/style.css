@@ -2246,3 +2246,18 @@ a:focus-visible,[tabindex]:not([tabindex="-1"]):focus-visible{
 @media(prefers-reduced-motion:reduce){
   .panel,.upload-control,.primary,.review-card,.odontogram-tooth{transition:none!important}
 }
+
+
+/* Información del ave: aparece únicamente al activar su icono. */
+.palette-control{position:relative}
+.palette-bird-trigger{display:inline-grid;place-items:center;padding:0;border:0;background:transparent;border-radius:14px;cursor:pointer;line-height:0}
+.palette-bird-trigger:hover{transform:translateY(-1px)}
+.palette-bird-trigger:focus-visible{outline:3px solid var(--avis-primary);outline-offset:3px}
+.palette-bird-popover{position:absolute;z-index:30;top:calc(100% + 12px);left:50%;transform:translateX(-50%);display:grid;grid-template-columns:104px minmax(180px,280px);gap:15px;width:min(390px,calc(100vw - 28px));padding:18px 42px 18px 16px;border:1px solid var(--avis-border);border-radius:18px;background:var(--avis-surface);color:var(--avis-plum);box-shadow:0 20px 55px rgba(24,42,56,.22);text-align:left;white-space:normal}
+.palette-bird-popover:before{content:"";position:absolute;top:-7px;left:calc(50% - 7px);width:12px;height:12px;border-left:1px solid var(--avis-border);border-top:1px solid var(--avis-border);background:var(--avis-surface);transform:rotate(45deg)}
+.palette-bird-popover>img{width:104px;height:104px;object-fit:contain;border-radius:13px;background:var(--avis-background);padding:5px}
+.palette-bird-popover h3{margin:2px 0 4px;font-size:16px;color:var(--avis-plum)}
+.palette-bird-popover p{margin:5px 0 0;font-size:12px;line-height:1.55;color:var(--avis-muted)}
+.palette-bird-popover .palette-bird-scientific{font-style:italic;color:var(--avis-primary)}
+.palette-bird-close{position:absolute;top:7px;right:9px;width:30px;height:30px;padding:0;border:0;border-radius:9px;background:var(--avis-soft);color:var(--avis-plum);font-size:22px;cursor:pointer}
+@media(max-width:700px){.palette-bird-popover{left:auto;right:0;transform:none;grid-template-columns:76px minmax(0,1fr);gap:11px;padding:15px 38px 15px 12px}.palette-bird-popover:before{left:auto;right:58px}.palette-bird-popover>img{width:76px;height:76px}}
