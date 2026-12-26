@@ -592,6 +592,20 @@ function App() {
             <h1 className="hero-slogan">Observa <span>·</span> Analiza <span>·</span> Integra</h1>
             <p className="hero-description">Herramientas de análisis odontológico en un solo entorno. Los estudios se procesan localmente en este navegador.</p>
           </section>
+          <section className="avis-about" aria-labelledby="avis-about-title">
+            <div className="avis-about-bird">
+              <img src={activePalette.birdImage} alt="Ave de la paleta visual seleccionada" />
+            </div>
+            <div className="avis-about-copy">
+              <p className="avis-about-eyebrow">IDENTIDAD Y PROPÓSITO</p>
+              <h2 id="avis-about-title">Acerca de AVIS</h2>
+              <p>AVIS surge de la inquietud de crear herramientas digitales que faciliten la comprensión, el análisis y el aprendizaje de distintos aspectos de la odontología. Busca acercar procedimientos de observación y medición a un entorno práctico, claro y accesible para estudiantes.</p>
+              <h3>¿Por qué las aves?</h3>
+              <p>Las aves inspiran la identidad visual de la plataforma por su diversidad, adaptabilidad, plumajes y patrones naturales. En muchas especies se aprecia una organización corporal con rasgos de simetría; esto evoca una habilidad fundamental del análisis odontológico: observar, comparar, reconocer proporciones e identificar diferencias. La referencia es conceptual y visual: la simetría de las aves no equivale a la simetría dentofacial ni reemplaza su evaluación anatómica.</p>
+              <h3>Una herramienta de apoyo</h3>
+              <p>AVIS fue concebida para practicar, explorar y reforzar conocimientos. Sus herramientas ofrecen mediciones y resultados orientativos con fines académicos y didácticos; no realizan un diagnóstico autónomo, no sustituyen la exploración clínica ni el juicio profesional y no deben utilizarse por sí solas para tomar decisiones de tratamiento.</p>
+            </div>
+          </section>
           <section className="grid">
             <article className="module-card module-card-active">
               <span>02</span><h2>Radiografía lateral</h2>
