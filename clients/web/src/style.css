@@ -2013,3 +2013,59 @@ a:focus-visible,[tabindex]:not([tabindex="-1"]):focus-visible{
 .avis-bird-extra .avis-bird-scientific{margin:0 0 7px!important;font-size:11px!important;font-style:italic;color:var(--avis-muted)}
 .avis-bird-extra p:last-child{line-height:1.65}
 .palette-bird-icon{display:block;width:34px;height:34px;object-fit:contain}
+
+
+/* AVIS · Rediseño visual de la portada y navegación de módulos */
+.modules-section{width:100%;max-width:1120px;margin:4px auto 0}
+.modules-section-heading{display:flex;align-items:end;justify-content:space-between;gap:18px;margin:0 0 17px;padding:0 2px}
+.modules-section-heading>div{min-width:0}
+.modules-section-heading .avis-about-eyebrow{margin-bottom:5px}
+.modules-section-heading h2{margin:0;color:var(--avis-plum);font-size:clamp(22px,3vw,29px);letter-spacing:-.035em}
+.modules-section-heading>div>p:last-child{margin:6px 0 0;color:var(--avis-muted);font-size:13px;line-height:1.55}
+.modules-count{flex:0 0 auto;padding:8px 12px;border:1px solid var(--avis-border);border-radius:999px;background:var(--avis-surface);color:var(--avis-primary);font-size:11px;font-weight:800;letter-spacing:.04em}
+.grid{max-width:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.module-card{
+  min-height:255px;padding:22px 22px 20px;border:1px solid color-mix(in srgb,var(--avis-border) 76%,white);
+  border-radius:22px;background:linear-gradient(155deg,var(--avis-surface) 0%,var(--avis-surface) 68%,var(--avis-soft) 145%);
+  box-shadow:0 8px 28px rgba(30,55,70,.055);overflow:hidden
+}
+.module-card:after{left:22px;right:22px;height:3px;opacity:.82}
+.module-card:before{right:-45px;top:34px;width:160px;height:160px;opacity:.8}
+.module-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.module-symbol{display:grid;place-items:center;width:54px;height:54px;border:1px solid color-mix(in srgb,var(--avis-primary) 18%,var(--avis-border));border-radius:17px;background:linear-gradient(145deg,var(--avis-soft),var(--avis-surface));color:var(--avis-primary);font-size:29px;font-weight:500;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 5px 14px rgba(30,55,70,.045)}
+.module-number{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:26px;padding:0 8px;border:1px solid var(--avis-border);border-radius:999px;background:var(--avis-background);color:var(--avis-muted);font-size:10px;font-weight:800;letter-spacing:.12em}
+.module-card h2{margin:18px 0 8px;font-size:19px;line-height:1.25}
+.module-card p{min-height:68px;margin:0 0 17px;color:var(--avis-muted);font-size:12px;line-height:1.65}
+.module-card button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:10px 14px;border-radius:13px;font-size:12px;font-weight:750;box-shadow:0 5px 14px rgba(30,55,70,.10)}
+.module-card button span{font-size:18px;line-height:1;transition:transform .18s ease}
+.module-card button:hover span{transform:translateX(3px)}
+.module-card:not(.module-card-active){background:linear-gradient(155deg,var(--avis-surface),color-mix(in srgb,var(--avis-background) 70%,var(--avis-surface)))}
+.module-card:not(.module-card-active) .module-symbol{color:var(--avis-muted);background:var(--avis-background)}
+.avis-about{position:relative;overflow:hidden;box-shadow:0 12px 34px rgba(30,55,70,.065)}
+.avis-about:after{content:"";position:absolute;right:-58px;bottom:-90px;width:220px;height:220px;border:1px solid color-mix(in srgb,var(--avis-primary) 13%,transparent);border-radius:50%;box-shadow:0 0 0 22px color-mix(in srgb,var(--avis-primary) 3%,transparent),0 0 0 46px color-mix(in srgb,var(--avis-primary) 2%,transparent);pointer-events:none}
+.avis-about-bird img{filter:drop-shadow(0 12px 18px rgba(30,55,70,.15))}
+.avis-bird-extra{position:relative;z-index:1;border:1px solid color-mix(in srgb,var(--avis-primary) 14%,var(--avis-border));border-left:4px solid var(--avis-primary);box-shadow:0 5px 16px rgba(30,55,70,.035)}
+.hero{padding-top:38px;padding-bottom:30px}
+.hero-logo{max-height:205px}
+.hero-description{color:var(--avis-muted)}
+.topbar{position:sticky;top:10px;z-index:30}
+.brand-button:focus-visible,.typography-settings-trigger:focus-visible{outline-offset:4px}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.module-card{min-height:245px}}
+@media(max-width:700px){
+ .modules-section{margin-top:2px}
+ .modules-section-heading{align-items:flex-start;flex-direction:column;gap:9px;margin-bottom:13px}
+ .modules-count{align-self:flex-start}
+ .grid{grid-template-columns:1fr;gap:12px}
+ .module-card{min-height:0;padding:19px;border-radius:18px}
+ .module-card-top{gap:10px}
+ .module-symbol{width:48px;height:48px;border-radius:15px;font-size:26px}
+ .module-card h2{margin:15px 0 7px}
+ .module-card p{min-height:0;margin-bottom:14px}
+ .module-card button{min-height:46px}
+ .avis-about{gap:12px}
+}
+@media(hover:hover){
+ .module-card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--avis-primary) 42%,var(--avis-border));box-shadow:0 17px 40px rgba(30,55,70,.12)}
+ .module-card:hover .module-symbol{transform:translateY(-2px);box-shadow:0 8px 18px rgba(30,55,70,.09)}
+}
+@media(prefers-reduced-motion:reduce){.module-card,.module-symbol,.module-card button span{transition:none!important}}
