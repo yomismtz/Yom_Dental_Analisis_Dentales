@@ -1,4 +1,4 @@
-# Clientes AVIS
+# Clientes de Yom Dental
 
 - `web/`: interfaz React + TypeScript + Vite con base PWA.
 - `android/`: destino Capacitor Android; aún requiere integración nativa.
