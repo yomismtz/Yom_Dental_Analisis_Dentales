@@ -608,32 +608,47 @@ function App() {
               </div>
             </div>
           </section>
-          <section className="grid">
-            <article className="module-card module-card-active">
-              <span>02</span><h2>Radiografía lateral</h2>
-              <p>Trazado de Steiner, puntos anatómicos, mediciones angulares y calibración para SL y SE.</p>
-              <button className="primary" onClick={() => setScreen("cephalometry")}>Abrir análisis lateral</button>
-            </article>
-            <article className="module-card module-card-active">
-              <span>03</span><h2>Análisis fotográfico</h2>
-              <p>Nueve modalidades con carga de fotografía, colocación de puntos, mediciones y criterios visuales.</p>
-              <button className="primary" onClick={() => openPhotoAnalysis()}>Abrir análisis fotográfico</button>
-            </article>
-            <article className="module-card">
-              <span>04</span><h2>Panorámica</h2>
-              <p>Formulario sistemático y trazado de Levandoski. En integración para web.</p>
-              <button className="primary" onClick={() => setScreen("panoramic")}>Abrir análisis panorámico</button>
-            </article>
-            <article className="module-card module-card-active">
-              <span>05</span><h2>Modelos dentales</h2>
-              <p>Little, Moyers, Tanaka-Johnston, Carey y relaciones intermaxilares. Carga de las 11 vistas y reportes.</p>
-              <button className="primary" onClick={() => setScreen("models")}>Abrir análisis de modelos</button>
-            </article>
-            <article className="module-card module-card-active">
-              <span>06</span><h2>Edad dental</h2>
-              <p>Registro de maduración dental mediante Nolla y Demirjian.</p>
-              <button className="primary" onClick={() => setScreen("age")}>Abrir análisis de edad</button>
-            </article>
+          <section className="modules-section" aria-labelledby="modules-title">
+            <div className="modules-section-heading">
+              <div>
+                <p className="avis-about-eyebrow">ESPACIO DE TRABAJO</p>
+                <h2 id="modules-title">Selecciona un análisis</h2>
+                <p>Herramientas organizadas para trabajar con claridad, paso a paso.</p>
+              </div>
+              <span className="modules-count">05 herramientas</span>
+            </div>
+            <div className="grid">
+              <article className="module-card module-card-active">
+                <div className="module-card-top"><span className="module-symbol" aria-hidden="true">⌖</span><span className="module-number">01</span></div>
+                <h2>Radiografía lateral</h2>
+                <p>Trazado de Steiner, puntos anatómicos, mediciones angulares y calibración para SL y SE.</p>
+                <button className="primary" onClick={() => setScreen("cephalometry")}>Abrir análisis lateral <span aria-hidden="true">→</span></button>
+              </article>
+              <article className="module-card module-card-active">
+                <div className="module-card-top"><span className="module-symbol" aria-hidden="true">◎</span><span className="module-number">02</span></div>
+                <h2>Análisis fotográfico</h2>
+                <p>Nueve modalidades con carga de fotografía, colocación de puntos, mediciones y criterios visuales.</p>
+                <button className="primary" onClick={() => openPhotoAnalysis()}>Abrir análisis fotográfico <span aria-hidden="true">→</span></button>
+              </article>
+              <article className="module-card">
+                <div className="module-card-top"><span className="module-symbol" aria-hidden="true">▤</span><span className="module-number">03</span></div>
+                <h2>Panorámica</h2>
+                <p>Formulario sistemático y trazado de Levandoski para la valoración radiográfica.</p>
+                <button className="primary" onClick={() => setScreen("panoramic")}>Abrir análisis panorámico <span aria-hidden="true">→</span></button>
+              </article>
+              <article className="module-card module-card-active">
+                <div className="module-card-top"><span className="module-symbol" aria-hidden="true">◇</span><span className="module-number">04</span></div>
+                <h2>Modelos dentales</h2>
+                <p>Little, Moyers, Tanaka-Johnston, Carey y relaciones intermaxilares. Carga de las 11 vistas y reportes.</p>
+                <button className="primary" onClick={() => setScreen("models")}>Abrir análisis de modelos <span aria-hidden="true">→</span></button>
+              </article>
+              <article className="module-card module-card-active">
+                <div className="module-card-top"><span className="module-symbol" aria-hidden="true">◷</span><span className="module-number">05</span></div>
+                <h2>Edad dental</h2>
+                <p>Registro de maduración dental mediante los métodos de Nolla y Demirjian.</p>
+                <button className="primary" onClick={() => setScreen("age")}>Abrir análisis de edad <span aria-hidden="true">→</span></button>
+              </article>
+            </div>
           </section>
           <footer className="home-footer">Versión web de prueba. Utiliza fotografías ficticias o desidentificadas.</footer>
         </>
