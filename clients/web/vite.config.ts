@@ -9,16 +9,16 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['avis-icon.svg', 'avis-logo.svg', 'avis-slogan.svg', 'avis-colibri.svg'],
+      includeAssets: ['Logotipo Yom Dental con Colibrí.png'],
       manifest: {
-        name: 'AVIS · Análisis Odontológico Integral',
-        short_name: 'AVIS',
-        description: 'Observa • Analiza • Integra',
+        name: 'Yom Dental: Análisis Dentales',
+        short_name: 'Yom Dental',
+        description: 'Herramientas de análisis odontológico y dental.',
         theme_color: '#48263F',
         background_color: '#FFFFFF',
         display: 'standalone',
         start_url: './',
-        icons: [{ src: 'avis-icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }]
+        icons: [{ src: 'Logotipo Yom Dental con Colibrí.png', sizes: 'any', type: 'image/png', purpose: 'any' }]
       },
       workbox: {
         // Keep installation light: palette artwork and bird audio are
