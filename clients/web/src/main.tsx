@@ -594,10 +594,7 @@ function App() {
                   <img src={activePalette.birdImage} alt={activePalette.name} />
                   <div><p className="bird-info-kicker">AVE DE LA PALETA</p><h2 id="bird-info-title">{activePalette.name}</h2><span>{BIRD_PROFILES[activePalette.id as keyof typeof BIRD_PROFILES].scientificName}</span></div>
                 </div>
-                <div className="bird-info-section"><h3>🐦 Dato curioso</h3><p>{BIRD_PROFILES[activePalette.id as keyof typeof BIRD_PROFILES].curiousFact}</p></div>
-                <div className="bird-info-section bird-ortho-connection"><h3>🦷 Conexión con la ortodoncia</h3><p>{BIRD_PROFILES[activePalette.id as keyof typeof BIRD_PROFILES].orthodonticConnection}</p></div>
-                <p className="bird-info-palette"><strong>Inspiración de color:</strong> {BIRD_PROFILES[activePalette.id as keyof typeof BIRD_PROFILES].paletteInspiration}</p>
-                <p className="bird-info-note">La comparación es una analogía didáctica; no establece equivalencias anatómicas entre aves y seres humanos.</p>
+                <div className="bird-info-section"><p>{BIRD_PROFILES[activePalette.id as keyof typeof BIRD_PROFILES].description}</p></div>
                 <button type="button" className="primary bird-info-done" onClick={() => setBirdInfoOpen(false)}>Volver a AVIS</button>
               </section>
             </div>
