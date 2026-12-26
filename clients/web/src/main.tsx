@@ -445,7 +445,7 @@ function App() {
 
   function downloadResults() {
     const payload = {
-      application: "Yom Dental · Análisis Dentales",
+      application: "Yom Dental: Análisis Dentales",
       palette: activePalette.name,
       paletteColors: activePalette.colors,
       analysis: mode,
@@ -589,7 +589,7 @@ function App() {
       {screen === "home" ? (
         <>
           <section className="hero">
-            <img className="hero-logo" src="/Logotipo Yom Dental con Colibrí.png" alt="Yom Dental · Análisis Dentales" />
+            <img className="hero-logo" src="/Logotipo Yom Dental con Colibrí.png" alt="Yom Dental: Análisis Dentales" />
             <h1 className="hero-slogan">Observa <span>·</span> Analiza <span>·</span> Integra</h1>
             <p className="hero-description">Herramientas de análisis odontológico en un solo entorno. Los estudios se procesan localmente en este navegador.</p>
           </section>
@@ -599,8 +599,8 @@ function App() {
             </div>
             <div className="avis-about-copy">
               <p className="avis-about-eyebrow">IDENTIDAD Y PROPÓSITO</p>
-              <h2 id="avis-about-title">Acerca de AVIS</h2>
-              <p>AVIS convierte el análisis odontológico en una experiencia visual, sencilla y didáctica, inspirada en la diversidad de las aves.</p>
+              <h2 id="avis-about-title">Acerca de Yom Dental</h2>
+              <p>Yom Dental: Análisis Dentales convierte el análisis odontológico en una experiencia visual, sencilla y didáctica, inspirada en la diversidad de las aves.</p>
               <div className="avis-bird-extra" aria-live="polite" aria-atomic="true">
                 <h3>{activePalette.name}</h3>
                 <p className="avis-bird-scientific">{BIRD_PROFILES[activePalette.id as keyof typeof BIRD_PROFILES].scientificName}</p>
@@ -665,7 +665,7 @@ function App() {
           <div className="analysis-heading">
             <div>
               <button className="text-button" onClick={returnHome}>← Volver al inicio</button>
-              <p className="eyebrow">YOM DENTAL · ANÁLISIS DENTALES</p>
+              <p className="eyebrow">YOM DENTAL: ANÁLISIS DENTALES</p>
               <h1>Análisis fotográfico</h1>
               <p>Selecciona el tipo de análisis, carga la fotografía indicada y coloca los puntos anatómicos para obtener las mediciones.</p>
             </div>
