@@ -6,6 +6,7 @@ import "./style.css";
 import { buildPhotoReportPdf, loadAvisLogoDataUrl, loadAvisBirdIconDataUrl, loadAvisBirdWatermarkDataUrl, loadYomDentalLogoDataUrl, loadYomDentalWatermarkDataUrl } from "./pdfReport";
 import { renderPhotoReportImage } from "./reportImage";
 import { AVIS_PALETTES, applyAvisPalette, getAvisPalette } from "./themePalettes";
+import { BIRD_PROFILES } from "./birdProfiles";
 import Cephalometry from "./Cephalometry";
 import Panoramic from "./Panoramic";
 import ModelAnalysis from "./ModelAnalysis";
@@ -68,6 +69,7 @@ function App() {
   const [status, setStatus] = useState("En proceso");
   const [reportFormat, setReportFormat] = useState<"pdf" | "png" | "jpeg">("pdf");
   const [paletteAudioNotice, setPaletteAudioNotice] = useState("");
+  const [birdInfoOpen, setBirdInfoOpen] = useState(false);
   const [paletteId, setPaletteId] = useState("colibri");
   const [fontSize, setFontSize] = useState(16);
   const [fontChoice, setFontChoice] = useState("inter");
@@ -88,6 +90,7 @@ function App() {
   function changePalette(nextId: string) {
     const nextPalette = getAvisPalette(nextId);
     setPaletteId(nextPalette.id);
+    setBirdInfoOpen(true);
     setPaletteAudioNotice("");
     void import("./birdAudio")
       .then(({ playBirdCall }) => playBirdCall(nextPalette.id))
@@ -563,7 +566,10 @@ function App() {
           </div>
           <label className="palette-control" htmlFor="palette-select">
             <span>PALETA</span>
-            <img className="palette-bird-icon" src={activePalette.birdImage} alt={`Ave de la paleta ${activePalette.name}`} />
+            <button type="button" className="palette-bird-info-trigger" onClick={() => setBirdInfoOpen(true)} aria-label={`Conoce al ave ${activePalette.name}`} title={`Conoce al ave ${activePalette.name}`}>
+              <img className="palette-bird-icon" src={activePalette.birdImage} alt="" />
+              <span aria-hidden="true">ⓘ</span>
+            </button>
             <select
               id="palette-select"
               value={paletteId}
@@ -580,6 +586,22 @@ function App() {
               ))}
             </span>
           </label>
+          {birdInfoOpen && (
+            <div className="bird-info-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setBirdInfoOpen(false); }}>
+              <section className="bird-info-dialog" role="dialog" aria-modal="true" aria-labelledby="bird-info-title">
+                <button type="button" className="bird-info-close" onClick={() => setBirdInfoOpen(false)} aria-label="Cerrar información">×</button>
+                <div className="bird-info-header">
+                  <img src={activePalette.birdImage} alt={activePalette.name} />
+                  <div><p className="bird-info-kicker">AVE DE LA PALETA</p><h2 id="bird-info-title">{activePalette.name}</h2><span>{BIRD_PROFILES[activePalette.id as keyof typeof BIRD_PROFILES].scientificName}</span></div>
+                </div>
+                <div className="bird-info-section"><h3>🐦 Dato curioso</h3><p>{BIRD_PROFILES[activePalette.id as keyof typeof BIRD_PROFILES].curiousFact}</p></div>
+                <div className="bird-info-section bird-ortho-connection"><h3>🦷 Conexión con la ortodoncia</h3><p>{BIRD_PROFILES[activePalette.id as keyof typeof BIRD_PROFILES].orthodonticConnection}</p></div>
+                <p className="bird-info-palette"><strong>Inspiración de color:</strong> {BIRD_PROFILES[activePalette.id as keyof typeof BIRD_PROFILES].paletteInspiration}</p>
+                <p className="bird-info-note">La comparación es una analogía didáctica; no establece equivalencias anatómicas entre aves y seres humanos.</p>
+                <button type="button" className="primary bird-info-done" onClick={() => setBirdInfoOpen(false)}>Volver a AVIS</button>
+              </section>
+            </div>
+          )}
           <span className="local"><i /> DATOS LOCALES</span>
         </div>
       </header>
@@ -599,11 +621,8 @@ function App() {
             <div className="avis-about-copy">
               <p className="avis-about-eyebrow">IDENTIDAD Y PROPÓSITO</p>
               <h2 id="avis-about-title">Acerca de AVIS</h2>
-              <p>AVIS surge de la inquietud de crear herramientas digitales que faciliten la comprensión, el análisis y el aprendizaje de distintos aspectos de la odontología. Busca acercar procedimientos de observación y medición a un entorno práctico, claro y accesible para estudiantes.</p>
-              <h3>¿Por qué las aves?</h3>
-              <p>Las aves inspiran la identidad visual de la plataforma por su diversidad, adaptabilidad, plumajes y patrones naturales. En muchas especies se aprecia una organización corporal con rasgos de simetría; esto evoca una habilidad fundamental del análisis odontológico: observar, comparar, reconocer proporciones e identificar diferencias. La referencia es conceptual y visual: la simetría de las aves no equivale a la simetría dentofacial ni reemplaza su evaluación anatómica.</p>
-              <h3>Una herramienta de apoyo</h3>
-              <p>AVIS fue concebida para practicar, explorar y reforzar conocimientos. Sus herramientas ofrecen mediciones y resultados orientativos con fines académicos y didácticos; no realizan un diagnóstico autónomo, no sustituyen la exploración clínica ni el juicio profesional y no deben utilizarse por sí solas para tomar decisiones de tratamiento.</p>
+              <p>AVIS es un entorno didáctico para explorar mediciones y conceptos de análisis odontológico. Las aves representan su identidad: diversidad, adaptación, estructura y equilibrio visual. Cada especie inspira una paleta y una breve conexión educativa con la observación clínica y la ortodoncia.</p>
+              <p>Sus resultados son de apoyo académico; no sustituyen la valoración ni el criterio profesional.</p>
             </div>
           </section>
           <section className="grid">
