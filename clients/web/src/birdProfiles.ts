@@ -5,8 +5,8 @@ export type BirdProfile = {
   description: string;
 };
 
-// Las conexiones odontológicas son analogías didácticas para observar forma,
-// función, proporción y adaptación; no implican equivalencias anatómicas entre aves y humanos.
+// Cada descripción combina un rasgo del ave con una reflexión educativa complementaria.
+// Las comparaciones son didácticas y no implican equivalencias anatómicas entre aves y humanos.
 export const BIRD_PROFILES: Record<PaletteId, BirdProfile> = {
   agapornis: {
     scientificName: "Agapornis spp. · inseparables",
