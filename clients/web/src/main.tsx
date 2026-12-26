@@ -618,8 +618,7 @@ function App() {
             <div className="avis-about-copy">
               <p className="avis-about-eyebrow">IDENTIDAD Y PROPÓSITO</p>
               <h2 id="avis-about-title">Acerca de AVIS</h2>
-              <p>AVIS es un entorno didáctico para explorar mediciones y conceptos de análisis odontológico. Las aves representan su identidad: diversidad, adaptación, estructura y equilibrio visual. Cada especie inspira una paleta y una breve conexión educativa con la observación clínica y la ortodoncia.</p>
-              <p>Sus resultados son de apoyo académico; no sustituyen la valoración ni el criterio profesional.</p>
+              <p>AVIS convierte el análisis odontológico en una experiencia visual, sencilla y didáctica, inspirada en la diversidad de las aves.</p>
             </div>
           </section>
           <section className="grid">
