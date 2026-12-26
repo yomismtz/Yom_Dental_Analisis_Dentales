@@ -1,10 +1,10 @@
-# YOM DENTAL · Análisis Dentales
+# Yom Dental: Análisis Dentales
 
 Aplicación educativa y de apoyo para organizar estudios odontológicos, registrar observaciones y realizar análisis sobre imágenes. Los resultados requieren revisión y validación del profesional responsable; la aplicación no sustituye el diagnóstico clínico.
 
 ## Vista previa web
 
-La versión de prueba está disponible en [Yom Dental · Análisis Dentales](https://avis-web-preview-jja1d7ijv-yomismtz.vercel.app). Es una vista previa, no una versión clínica de producción. No introduzcas datos identificables de pacientes ni información clínica real.
+La versión de prueba está disponible en [Yom Dental: Análisis Dentales](https://avis-web-preview-git-feature-avis-multiplatform-local-yomismtz.vercel.app). Es una vista previa, no una versión clínica de producción. No introduzcas datos identificables de pacientes ni información clínica real.
 
 ## Funciones disponibles en el cliente web
 
