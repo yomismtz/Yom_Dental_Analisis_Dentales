@@ -29,7 +29,7 @@ const REVIEW: ReviewField[] = [
 
 type AnswerMap = Record<string, string>;
 
-export default function Panoramic({ onBack, pdfTypeface = "helvetica" }: { onBack: () => void; pdfTypeface?: string }) {
+export default function Panoramic({ onBack, paletteId = "colibri", pdfTypeface = "helvetica" }: { onBack: () => void; paletteId?: string; pdfTypeface?: string }) {
   const [analysisType, setAnalysisType] = useState<"select" | "systematic" | "levandoski">("select");
   const [fileName, setFileName] = useState("");
   const [photoDataUrl, setPhotoDataUrl] = useState("");
@@ -137,7 +137,6 @@ export default function Panoramic({ onBack, pdfTypeface = "helvetica" }: { onBac
   async function exportReport() {
     if (!photoDataUrl || !imageSize) { setError("Carga la radiografía panorámica antes de generar el informe."); return; }
     try {
-      const paletteId = "colibri";
       const activePalette = getAvisPalette(paletteId);
       const palette = activePalette.colors;
       const results = REVIEW.map((item) => ({ label: item.title, value: answers[item.id] ?? "Pendiente", reference: details[item.id] || item.prompt }));
@@ -167,7 +166,7 @@ export default function Panoramic({ onBack, pdfTypeface = "helvetica" }: { onBac
         generatedAt: new Date(),
         palette,
         paletteName: activePalette.name,
-        logoDataUrl: await loadAvisLogoDataUrl(),clinicLogoDataUrl:await loadYomDentalLogoDataUrl(activePalette.colors, activePalette.clinicLogoImage),clinicWatermarkDataUrl:await loadYomDentalWatermarkDataUrl(activePalette.colors, activePalette.clinicLogoImage),
+        logoDataUrl: await loadAvisLogoDataUrl(activePalette.colors.background),clinicLogoDataUrl:await loadYomDentalLogoDataUrl(activePalette.colors, activePalette.clinicLogoImage),clinicWatermarkDataUrl:await loadYomDentalWatermarkDataUrl(activePalette.colors, activePalette.clinicLogoImage),
         birdIconDataUrl: await loadAvisBirdIconDataUrl(activePalette.birdImage, activePalette.colors.background),
         birdWatermarkDataUrl: await loadAvisBirdWatermarkDataUrl(activePalette.birdImage, activePalette.colors.background),
         reportLabel: "Reporte panorámico",
