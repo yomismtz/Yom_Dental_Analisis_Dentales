@@ -3,6 +3,7 @@ import { Capacitor } from "@capacitor/core";
 import { buildPhotoReportPdf, loadAvisLogoDataUrl, loadAvisBirdIconDataUrl, loadAvisBirdWatermarkDataUrl, loadYomDentalLogoDataUrl, loadYomDentalWatermarkDataUrl } from "./pdfReport";
 import { renderPhotoReportImage } from "./reportImage";
 import { getAvisPalette } from "./themePalettes";
+import { downloadFile } from "./downloadFile";
 import Levandoski from "./Levandoski";
 
 type ReviewField = { id: string; title: string; prompt: string; options: string[] };
@@ -130,8 +131,7 @@ export default function Panoramic({ onBack, pdfTypeface = "helvetica" }: { onBac
       observations, professionalConclusion: conclusion, generatedAt: new Date().toISOString(),
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob); const anchor = document.createElement("a");
-    anchor.href = url; anchor.download = "YomDental_Panoramica_resultados.json"; document.body.appendChild(anchor); anchor.click(); anchor.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+    downloadFile(blob, "YomDental_Panoramica_resultados.json");
   }
 
   async function exportReport() {
@@ -184,9 +184,7 @@ export default function Panoramic({ onBack, pdfTypeface = "helvetica" }: { onBac
         blob = await renderPhotoReportImage(input, format);
         extension = format === "jpeg" ? "jpg" : "png";
       }
-      const url = URL.createObjectURL(blob); const anchor = document.createElement("a");
-      anchor.href = url; anchor.download = `YomDental_Panoramica_reporte.${extension}`; anchor.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 2000); setError("");
+      downloadFile(blob, `YomDental_Panoramica_reporte.${extension}`); setError("");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No fue posible generar el informe.");
     }
