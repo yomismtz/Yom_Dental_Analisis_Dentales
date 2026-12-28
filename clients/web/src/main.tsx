@@ -701,7 +701,7 @@ function App() {
       )}
       {visitedModules.has("integration") && (
         <div hidden={screen !== "integration"}>
-          <IntegratedReport onBack={returnHome} />
+          <IntegratedReport onBack={returnHome} palette={activePalette.colors} appLogo={activePalette.clinicLogoImage} />
         </div>
       )}
       {visitedModules.has("age") && (
