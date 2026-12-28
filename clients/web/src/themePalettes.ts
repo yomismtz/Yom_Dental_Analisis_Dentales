@@ -54,7 +54,7 @@ export type AvisPalette = {
   colors: PaletteColors;
 };
 
-export const AVIS_PALETTES: AvisPalette[
+export const AVIS_PALETTES: AvisPalette[] = [
   {
         id: "agapornis",
         name: "Agapornis",
