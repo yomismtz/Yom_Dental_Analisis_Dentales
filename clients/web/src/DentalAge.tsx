@@ -194,7 +194,7 @@ export default function DentalAge({onBack}:{onBack:()=>void}){
  }
  return <section className="analysis-page">
   {String(study)==="select"?<>
-   <div className="analysis-heading"><div><button className="text-button" onClick={()=>{resetStudy();onBack();}}>← Volver al inicio</button><p className="eyebrow">YOM DENTAL · DESARROLLO Y MADURACIÓN</p><h1>Edad y maduración</h1><p>Selecciona un solo estudio para comenzar. No es necesario realizar los demás.</p></div></div>
+   <div className="analysis-heading"><div><button className="text-button" onClick={onBack}>← Volver al inicio</button><p className="eyebrow">YOM DENTAL · DESARROLLO Y MADURACIÓN</p><h1>Edad y maduración</h1><p>Selecciona un solo estudio para comenzar. No es necesario realizar los demás.</p></div></div>
    <div className="workspace">
     <button type="button" className="panel" style={{textAlign:"left",cursor:"pointer",minHeight:170}} onClick={()=>resetStudy("nolla")}><h2>Edad dental · Nolla</h2><p>Estadios 0–10 en los siete dientes mandibulares izquierdos.</p><strong>Iniciar Nolla →</strong></button>
     <button type="button" className="panel" style={{textAlign:"left",cursor:"pointer",minHeight:170}} onClick={()=>resetStudy("demirjian")}><h2>Edad dental · Demirjian</h2><p>Estadios A–H en los siete dientes mandibulares izquierdos.</p><strong>Iniciar Demirjian →</strong></button>
