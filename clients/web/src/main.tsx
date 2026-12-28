@@ -476,6 +476,23 @@ function App() {
     URL.revokeObjectURL(url);
   }
 
+  function navigateModule(next: typeof screen) {
+    if (next === screen) return;
+    const labels: Record<typeof screen, string> = {
+      home: "Inicio",
+      photo: "Análisis fotográfico",
+      cephalometry: "Cefalometría",
+      panoramic: "Panorámica",
+      models: "Modelos dentales",
+      age: "Edad dental",
+    };
+    const leavingAnalysis = screen !== "home";
+    if (leavingAnalysis && !window.confirm(`¿Salir de ${labels[screen]} y abrir ${labels[next]}? El trabajo no exportado de este módulo se perderá.`)) return;
+    if (screen === "photo") clearImage();
+    void import("./birdAudio").then(({ stopBirdCall }) => stopBirdCall());
+    setScreen(next);
+  }
+
   function returnHome() {
     void import("./birdAudio").then(({ stopBirdCall }) => stopBirdCall());
     clearImage();
@@ -598,6 +615,29 @@ function App() {
           <span className="local"><i /> DATOS LOCALES</span>
         </div>
       </header>
+      {screen !== "home" && (
+        <nav className="module-navigation" aria-label="Navegación entre módulos">
+          <span className="module-navigation-label">Módulos</span>
+          {([
+            ["photo", "Fotográfico", "01"],
+            ["cephalometry", "Cefalometría", "02"],
+            ["panoramic", "Panorámica", "03"],
+            ["models", "Modelos", "04"],
+            ["age", "Edad dental", "05"],
+          ] as const).map(([id, label, number]) => (
+            <button
+              key={id}
+              type="button"
+              className={screen === id ? "module-nav-link is-active" : "module-nav-link"}
+              onClick={() => navigateModule(id)}
+              aria-current={screen === id ? "page" : undefined}
+            >
+              <span>{number}</span>{label}
+            </button>
+          ))}
+          <button type="button" className="module-nav-home" onClick={() => navigateModule("home")}>⌂ Inicio</button>
+        </nav>
+      )}
       {paletteAudioNotice && <p className="audio-notice" role="status">{paletteAudioNotice}</p>}
 
       {screen === "home" ? (
