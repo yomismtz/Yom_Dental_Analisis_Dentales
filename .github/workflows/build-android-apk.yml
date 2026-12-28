@@ -18,6 +18,10 @@ on:
       - "clients/web/**"
       - ".github/workflows/build-android-apk.yml"
 
+concurrency:
+  group: yom-dental-android-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
