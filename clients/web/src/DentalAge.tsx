@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { getAvisPalette } from "./themePalettes";
-import { buildPhotoReportPdf } from "./pdfReport";
+import { buildPhotoReportPdf, loadAvisLogoDataUrl, loadAvisBirdIconDataUrl, loadAvisBirdWatermarkDataUrl, loadYomDentalLogoDataUrl, loadYomDentalWatermarkDataUrl } from "./pdfReport";
+import { renderPhotoReportImage } from "./reportImage";
 import { downloadFile } from "./downloadFile";
 
 type DentalMethod = "nolla" | "demirjian";
@@ -108,8 +109,9 @@ function inferCvmStage(m:CervicalMorphology):string{
  if(concavities==="concaveconcaveconcave"&&[c3Shape,c4Shape].includes("vertical")&&[c3Shape,c4Shape].every(v=>["vertical","square"].includes(v)))return "CS6";
  return "No concluyente";
 }
-export default function DentalAge({onBack}:{onBack:()=>void}){
+export default function DentalAge({onBack,paletteId="colibri"}:{onBack:()=>void;paletteId?:string}){
  const [study,setStudy]=useState<Study>("select");
+ const [reportFormat,setReportFormat]=useState<"pdf"|"png"|"jpeg">("pdf");
  const [sex,setSex]=useState<Sex>("Femenino");
  const [stages,setStages]=useState<Record<string,string>>({});
  const [birthDate,setBirthDate]=useState("");
@@ -183,15 +185,21 @@ export default function DentalAge({onBack}:{onBack:()=>void}){
   const blob=new Blob([new Uint8Array(bytes)],{type:"application/pdf"});
   downloadFile(blob,"YomDental_Greulich_Pyle.pdf");
  }
- function exportReport(){
-  const paletteId = "colibri";
+ async function exportReport(){
   const activePalette=getAvisPalette(paletteId);
   const data={application:"Yom Dental · Análisis Dentales",palette:{id:activePalette.id,name:activePalette.name,colors:activePalette.colors,birdIcon:activePalette.birdImage},analysis:study==="nolla"?"Edad dental · Nolla":study==="demirjian"?"Edad dental · Demirjian":study==="greulich"?"Edad ósea · Greulich y Pyle":study==="fishman"?"Maduración carpal · Fishman":"Maduración vertebral cervical",sex,study,
    ...((study==="nolla"||study==="demirjian")?{dental:{method:study,referenceTeeth:TEETH,stages:Object.fromEntries(TEETH.map(t=>[t,stages[t]??null])),totalNollaScore:study==="nolla"?score:null,...(study==="nolla"?{chronologicalAgeYears:chronologicalAge,dob:birthDate||null,examDate:examDate||null,estimatedDentalAgeYears:nollaEstimatedAge,developmentVsChronologicalAgeYears:nollaEstimatedAge!==null&&chronologicalAge!==null?nollaEstimatedAge-chronologicalAge:null,normativeReference:"Nolla 1960 · suma de siete dientes mandibulares izquierdos · tabla por sexo"}:{}),evaluatedTeeth:selected,imageIncluded:Boolean(dentalImage),observations:notes,...(study==="demirjian"?{chronologicalAgeYears:chronologicalAge,dob:birthDate||null,examDate:examDate||null,maturityScore:demirjianMaturityScore,estimatedDentalAgeYears:estimatedDentalAge,dentalMaturityVsChronologicalAgeYears:dentalAgeDifference,interpretation:dentalAgeDifference===null?"Completar los siete estadios y las fechas para estimar edad dental.":Math.abs(dentalAgeDifference)<0.5?"Maduración dental cercana a la edad cronológica (diferencia menor de 6 meses).":dentalAgeDifference>0?"Maduración dental adelantada respecto a la edad cronológica.":"Maduración dental retrasada respecto a la edad cronológica.",eruptionReference:"Hurme 1949 · mandíbula · media ±1 DE; referencia internacional histórica",eruptionByTooth:eruptionResults}:{}),interpretation:study==="nolla"?"Edad estimada por tabla Nolla 1960 de siete dientes mandibulares, separada por sexo; interpolación entre edades enteras y sin validación específica mexicana.":"Puntuaciones y conversión originales de Demirjian 1973 para población franco-canadiense; la conversión debe interpretarse según población."}}:{}),
    ...(study==="greulich"?{carpal:{method:"Greulich y Pyle",side:carpalSide,sexReference:sex,closestAtlasStandard:gpPlate||null,manuallyRecordedBoneAge:gpAge||null,comparisonRegistered:gpConfirmed,imageIncluded:Boolean(carpalImage),observations:gpNotes,interpretation:"La edad ósea se registra según la lámina del atlas seleccionada por el profesional. No equivale a edad cronológica ni constituye una lectura automática de la radiografía."}}:{}),
    ...(study==="fishman"?{carpal:{method:"Fishman",side:carpalSide,indicators:FISHMAN.map(([id,description],i)=>({id,description,status:fishman[String(i+1)]||"No evaluado"})),highestObservedIndicator:highestFishman||null,imageIncluded:Boolean(carpalImage),observations:carpalNotes,interpretation:"El SMI más alto registrado describe maduración esquelética; no equivale por sí mismo a edad cronológica."}}:{}),
    ...(study==="cervical"?{cervical:{method:"CVM · Baccetti/Franchi/McNamara",stage:inferCvmStage(cervicalMorphology)||null,vertebralMorphology:cervicalMorphology,professionalStage:cervicalStage||null,imageIncluded:Boolean(cervicalImage),observations:cervicalNotes,interpretation:"El CVM clasifica maduración esquelética cervical en seis estadios; no calcula una edad ósea numérica ni edad cronológica."}}:{}),createdAt:new Date().toISOString()};
-  downloadFile(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),"YomDental_Edad_y_Maduracion.json");
+  const activeStudyImage=study==="nolla"||study==="demirjian"?dentalImage:study==="cervical"?cervicalImage:carpalImage;
+  let reportPhoto=activeStudyImage;
+  if(!reportPhoto){const placeholder=document.createElement("canvas");placeholder.width=1200;placeholder.height=700;const ctx=placeholder.getContext("2d");if(!ctx)throw new Error("No fue posible preparar el informe.");ctx.fillStyle=activePalette.colors.background;ctx.fillRect(0,0,placeholder.width,placeholder.height);ctx.fillStyle=activePalette.colors.plum;ctx.font="bold 42px Arial";ctx.fillText("YOM DENTAL · EDAD Y MADURACIÓN",70,120);ctx.font="28px Arial";ctx.fillText("No se adjuntó una imagen radiográfica a este registro.",70,210);reportPhoto=placeholder.toDataURL("image/jpeg",.92);}
+  const image=new Image();image.src=reportPhoto;await new Promise<void>((resolve,reject)=>{image.onload=()=>resolve();image.onerror=()=>reject(new Error("No fue posible preparar la imagen del informe."));});
+  const rows=Object.entries(data).filter(([key])=>key!=="application"&&key!=="palette"&&key!=="createdAt").map(([key,value])=>({label:key,value:typeof value==="string"||typeof value==="number"||typeof value==="boolean"?String(value):JSON.stringify(value),reference:"Registro del estudio seleccionado"}));
+  const reportInput={title:data.analysis,mode:"dental-age",fileName:"Registro de edad y maduración",status:"Registro académico",photoDataUrl:reportPhoto,photoWidth:image.naturalWidth,photoHeight:image.naturalHeight,horizontalGuides:false,points:{},results:rows,conclusions:["Informe descriptivo del estudio seleccionado. Los resultados deben ser revisados por el profesional responsable.","Las referencias normativas y sus límites de aplicabilidad se conservan en el registro del método."],visualAssessment:{},observations:study==="nolla"||study==="demirjian"?notes:study==="greulich"?gpNotes:study==="fishman"?carpalNotes:cervicalNotes,professionalConclusion:"Este informe documenta los datos introducidos. No constituye diagnóstico autónomo ni sustituye la valoración profesional.",generatedAt:new Date(),palette:activePalette.colors,paletteName:activePalette.name,logoDataUrl:await loadAvisLogoDataUrl(activePalette.colors.background),clinicLogoDataUrl:await loadYomDentalLogoDataUrl(activePalette.colors,activePalette.clinicLogoImage),clinicWatermarkDataUrl:await loadYomDentalWatermarkDataUrl(activePalette.colors,activePalette.clinicLogoImage),birdIconDataUrl:await loadAvisBirdIconDataUrl(activePalette.birdImage,activePalette.colors.background),birdWatermarkDataUrl:await loadAvisBirdWatermarkDataUrl(activePalette.birdImage,activePalette.colors.background),reportLabel:"Edad y maduración",pdfTypeface:"helvetica"};
+  const blob=reportFormat==="pdf"?new Blob([new Uint8Array(buildPhotoReportPdf(reportInput)).buffer as ArrayBuffer],{type:"application/pdf"}):await renderPhotoReportImage(reportInput,reportFormat);
+  downloadFile(blob,`YomDental_Edad_Maduracion.${reportFormat==="jpeg"?"jpg":reportFormat}`);
  }
  return <section className="analysis-page">
   {String(study)==="select"?<>
@@ -265,8 +273,7 @@ export default function DentalAge({onBack}:{onBack:()=>void}){
    <div className="form-field"><label htmlFor="cervical-notes">Observaciones</label><textarea id="cervical-notes" rows={3} value={cervicalNotes} onChange={e=>setCervicalNotes(e.target.value)} placeholder="Calidad de imagen, visibilidad de C2–C4, hallazgos y limitaciones…"/></div>
    <p className="clinical-note">El sistema sugiere el estadio a partir de la morfología registrada. El profesional debe comprobarlo en la radiografía. CVM clasifica maduración esquelética y momento relativo del crecimiento mandibular; no entrega una edad ósea numérica ni edad cronológica. Si una vértebra no se visualiza bien, marca “No evaluable” y no fuerces el cálculo.</p>
   </section>}
-  <div style={{display:"flex",justifyContent:"flex-end",marginTop:18}}><button className="primary download-button" onClick={exportReport} disabled={study==="greulich"&&!gpConfirmed}>Exportar informe del estudio (JSON)</button></div>
-  {study==="greulich"&&<button type="button" className="secondary download-button" disabled={!gpConfirmed||!carpalImage} onClick={()=>void exportGreulichPdf()}>Generar informe PDF</button>}
+  <div className="form-field"><label htmlFor="age-report-format">Formato del informe</label><select id="age-report-format" value={reportFormat} onChange={e=>setReportFormat(e.target.value as "pdf"|"png"|"jpeg")}><option value="pdf">PDF</option><option value="png">PNG</option><option value="jpeg">JPG</option></select></div><div style={{display:"flex",justifyContent:"flex-end",marginTop:18}}><button className="primary download-button" onClick={()=>void exportReport()} disabled={study==="greulich"&&!gpConfirmed}>Exportar informe del estudio ({reportFormat.toUpperCase()})</button></div>
   </>}
  </section>;
 }
