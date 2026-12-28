@@ -9,72 +9,23 @@ import { opus6k07 } from "./audioParts/opus6k07";
 import { opus6k08 } from "./audioParts/opus6k08";
 import { opus6k09 } from "./audioParts/opus6k09";
 
-/**
- * Bird calls are bundled into the application itself. The Ogg/Opus sprite is
- * split only to keep Git source files manageable; it is reassembled in memory
- * and decoded locally. No network request is made when a palette is selected.
- */
 const BIRD_AUDIO_BASE64 = [
   opus6k01, opus6k02, opus6k03, opus6k04, opus6k05,
   opus6k06, opus6k07, opus6k08, opus6k09,
 ].join("");
 
 const CLIPS: Partial<Record<PaletteId, { start: number; duration: number }>> = {
-  buho_real:      { start: 0.000,   duration: 8.005 },
-  colibri:        { start: 8.255,   duration: 3.709 },
-  guacamayo_azul: { start: 12.214,  duration: 14.545 },
-  guacamaya_roja: { start: 27.009,  duration: 3.049 },
-  quetzal:        { start: 30.308,  duration: 4.573 },
-  faisan:         { start: 35.131,  duration: 9.109 },
-  ninfa:          { start: 44.490,  duration: 1.729 },
-  pavo_real:      { start: 46.469,  duration: 4.069 },
-  tucan:          { start: 50.788,  duration: 13.328 },
-  agapornis:      { start: 64.366,  duration: 2.296 },
+  buho_real: { start: 0, duration: 8.005 },
+  colibri: { start: 8.255, duration: 3.709 },
+  guacamayo_azul: { start: 12.214, duration: 14.545 },
+  guacamaya_roja: { start: 27.009, duration: 3.049 },
+  quetzal: { start: 30.308, duration: 4.573 },
+  faisan: { start: 35.131, duration: 9.109 },
+  ninfa: { start: 44.490, duration: 1.729 },
+  pavo_real: { start: 46.469, duration: 4.069 },
+  tucan: { start: 50.788, duration: 13.328 },
+  agapornis: { start: 64.366, duration: 2.296 },
 };
-
-// Per-clip gain compensation measured from the decoded sprite (RMS/peak).
-// Quiet recordings receive more gain; already loud clips are slightly attenuated.
-const CLIP_GAIN_DB: Partial<Record<PaletteId, number>> = {
-  buho_real: -0.5,
-  colibri: 10.5,
-  guacamayo_azul: -1.1,
-  guacamaya_roja: 2.3,
-  quetzal: -1.1,
-  faisan: 3.4,
-  ninfa: 5.1,
-  pavo_real: -0.3,
-  tucan: 5.3,
-  // This source recording is exceptionally quiet; stronger gain is needed
-  // to bring its perceived loudness close to the other bird calls.
-  agapornis: 30,
-};
-type AudioContextWithWebkit = typeof window & {
-  webkitAudioContext?: typeof AudioContext;
-};
-
-let audioContext: AudioContext | null = null;
-let decodedAudio: Promise<AudioBuffer> | null = null;
-let activeSource: AudioBufferSourceNode | null = null;
-let activeFileAudio: HTMLAudioElement | null = null;
-let playbackRequest = 0;
-
-// A single output stage keeps MP3 and bundled Opus calls at a consistent,
-// moderately louder playback level while controlling sudden peaks.
-const MASTER_GAIN = 2; // +6 dB
-
-function connectNormalizedOutput(context: AudioContext, input: AudioNode): void {
-  const gain = context.createGain();
-  const limiter = context.createDynamicsCompressor();
-  gain.gain.value = MASTER_GAIN;
-  limiter.threshold.value = -6;
-  limiter.knee.value = 3;
-  limiter.ratio.value = 12;
-  limiter.attack.value = 0.003;
-  limiter.release.value = 0.25;
-  input.connect(gain);
-  gain.connect(limiter);
-  limiter.connect(context.destination);
-}
 
 const FILE_AUDIO: Partial<Record<PaletteId, string>> = {
   cuervo: "cuervo.mp3",
@@ -92,124 +43,106 @@ const FILE_AUDIO: Partial<Record<PaletteId, string>> = {
   pato_anade: "Pato anade.mp3",
   pelicano: "pelicano.m4a",
   pajaro_carpintero: "Pajaro carpintero.m4a",
+  faisan: "faisan.mp3",
+  ninfa: "ninfa.mp3",
+  pavo_real: "pavo real.mp3",
+  quetzal: "quetzal.mp3",
+  tucan: "tucan.mp3",
+  agapornis: "agaporni.mp3",
+  buho_real: "buho real.mp3",
+  colibri: "colibri.mp3",
+  guacamayo_azul: "guacamayo azul.mp3",
+  guacamaya_roja: "guacamaya roja.mp3",
 };
+
+type AudioContextWithWebkit = typeof window & { webkitAudioContext?: typeof AudioContext };
+let audioContext: AudioContext | null = null;
+let spriteBufferPromise: Promise<AudioBuffer> | null = null;
+const fileBuffers = new Map<string, Promise<AudioBuffer>>();
+let activeSource: AudioBufferSourceNode | null = null;
+let playbackRequest = 0;
 
 function getContext(): AudioContext {
   if (audioContext) return audioContext;
   const browserWindow = window as AudioContextWithWebkit;
   const Context = window.AudioContext ?? browserWindow.webkitAudioContext;
-  if (!Context) {
-    throw new Error("Este navegador no permite reproducir el sonido de las aves.");
-  }
+  if (!Context) throw new Error("Este navegador no permite reproducir el sonido de las aves.");
   audioContext = new Context();
   return audioContext;
 }
 
-function decodeBirdSprite(context: AudioContext): Promise<AudioBuffer> {
-  if (decodedAudio) return decodedAudio;
-  const binary = atob(BIRD_AUDIO_BASE64);
+function decodeBase64(context: AudioContext, encoded: string): Promise<AudioBuffer> {
+  const binary = atob(encoded);
   const bytes = new Uint8Array(binary.length);
-  for (let index = 0; index < binary.length; index += 1) {
-    bytes[index] = binary.charCodeAt(index);
-  }
-  const exactBuffer = bytes.buffer.slice(
-    bytes.byteOffset,
-    bytes.byteOffset + bytes.byteLength,
-  );
-  decodedAudio = context.decodeAudioData(exactBuffer).catch((error) => {
-    decodedAudio = null;
-    throw error;
-  });
-  return decodedAudio;
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return context.decodeAudioData(bytes.buffer.slice(0));
 }
 
-/** Stops the current bird call, including any call still waiting to decode. */
-export function stopBirdCall(): void {
-  playbackRequest += 1;
-  if (activeFileAudio) {
-    activeFileAudio.pause();
-    activeFileAudio.currentTime = 0;
-    activeFileAudio = null;
-  }
-  if (activeSource) {
-    try {
-      activeSource.stop();
-    } catch {
-      // A source that already ended cannot be stopped again.
-    }
-    activeSource.disconnect();
-    activeSource = null;
-  }
-}
-
-/**
- * Plays only the clip assigned to the selected palette.
- * Call this directly from the palette selection user interaction.
- */
-export async function playBirdCall(paletteId: PaletteId): Promise<void> {
-  const request = ++playbackRequest;
-  const file = FILE_AUDIO[paletteId];
-
-  if (activeFileAudio) {
-    activeFileAudio.pause();
-    activeFileAudio.currentTime = 0;
-    activeFileAudio = null;
-  }
-  if (activeSource) {
-    try {
-      activeSource.stop();
-    } catch {
-      // The previous call may already have finished.
-    }
-    activeSource.disconnect();
-    activeSource = null;
-  }
-
-  if (file) {
-    const audio = new Audio(new URL(`./audioParts/${file}`, import.meta.url).href);
-    audio.preload = "auto";
-    activeFileAudio = audio;
-    try {
-      const context = getContext();
-      await context.resume();
-      const elementSource = context.createMediaElementSource(audio);
-      connectNormalizedOutput(context, elementSource);
-      await audio.play();
-    } catch (error) {
-      if (activeFileAudio === audio) activeFileAudio = null;
+function getSpriteBuffer(context: AudioContext): Promise<AudioBuffer> {
+  if (!spriteBufferPromise) {
+    spriteBufferPromise = decodeBase64(context, BIRD_AUDIO_BASE64).catch((error) => {
+      spriteBufferPromise = null;
       throw error;
-    }
-    if (request !== playbackRequest && activeFileAudio === audio) {
-      audio.pause();
-      activeFileAudio = null;
-    }
-    return;
+    });
   }
+  return spriteBufferPromise;
+}
 
-  const clip = CLIPS[paletteId];
-  if (!clip) return;
+function getFileBuffer(context: AudioContext, file: string): Promise<AudioBuffer> {
+  const cached = fileBuffers.get(file);
+  if (cached) return cached;
+  const pending = fetch(new URL(`./audioParts/${file}`, import.meta.url))
+    .then((response) => {
+      if (!response.ok) throw new Error(`No se pudo cargar el audio: ${file}`);
+      return response.arrayBuffer();
+    })
+    .then((data) => context.decodeAudioData(data))
+    .catch((error) => {
+      fileBuffers.delete(file);
+      throw error;
+    });
+  fileBuffers.set(file, pending);
+  return pending;
+}
 
-  const context = getContext();
+/** Estimate active-signal RMS and peak, ignoring near-silence between calls. */
+function normalizedGain(buffer: AudioBuffer, start = 0, duration = buffer.duration): number {
+  const from = Math.max(0, Math.floor(start * buffer.sampleRate));
+  const to = Math.min(buffer.length, Math.ceil((start + duration) * buffer.sampleRate));
+  let sumSquares = 0;
+  let activeSamples = 0;
+  let peak = 0;
+  for (let channel = 0; channel < buffer.numberOfChannels; channel += 1) {
+    const samples = buffer.getChannelData(channel);
+    for (let i = from; i < to; i += 1) {
+      const value = Math.abs(samples[i]);
+      if (value > peak) peak = value;
+      if (value >= 0.012) {
+        sumSquares += value * value;
+        activeSamples += 1;
+      }
+    }
+  }
+  if (!activeSamples || !peak) return 1;
+  const rms = Math.sqrt(sumSquares / activeSamples);
+  const targetRms = 0.1585; // approximately -16 dBFS
+  const rmsGain = targetRms / rms;
+  const peakCeilingGain = 0.89 / peak;
+  // Avoid excessive amplification of recordings whose source is mostly noise.
+  return Math.max(0.25, Math.min(rmsGain, peakCeilingGain, 10));
+}
 
-  // Resume is invoked immediately while the palette change still has
-  // transient user activation; decoding can then finish asynchronously.
-  const resumePromise = context.resume();
-  const bufferPromise = decodeBirdSprite(context);
-  const [, buffer] = await Promise.all([resumePromise, bufferPromise]);
-
-  if (request !== playbackRequest) return;
-
+function playBuffer(context: AudioContext, buffer: AudioBuffer, start: number, duration: number, gainValue: number): void {
   const source = context.createBufferSource();
   const gain = context.createGain();
-  source.buffer = buffer;
-  gain.gain.value = 10 ** ((CLIP_GAIN_DB[paletteId] ?? 0) / 20) * MASTER_GAIN;
-  // The same output stage is used for MP3 and bundled Opus clips.
   const limiter = context.createDynamicsCompressor();
-  limiter.threshold.value = -6;
-  limiter.knee.value = 3;
-  limiter.ratio.value = 12;
-  limiter.attack.value = 0.003;
-  limiter.release.value = 0.25;
+  source.buffer = buffer;
+  gain.gain.value = gainValue;
+  limiter.threshold.value = -2;
+  limiter.knee.value = 2;
+  limiter.ratio.value = 16;
+  limiter.attack.value = 0.002;
+  limiter.release.value = 0.18;
   source.connect(gain);
   gain.connect(limiter);
   limiter.connect(context.destination);
@@ -220,5 +153,41 @@ export async function playBirdCall(paletteId: PaletteId): Promise<void> {
     limiter.disconnect();
   };
   activeSource = source;
-  source.start(0, clip.start, clip.duration);
+  source.start(0, start, duration);
+}
+
+export function stopBirdCall(): void {
+  playbackRequest += 1;
+  if (activeSource) {
+    try { activeSource.stop(); } catch { /* Already stopped. */ }
+    activeSource.disconnect();
+    activeSource = null;
+  }
+}
+
+/** Call directly from the palette selector interaction to retain browser audio permission. */
+export async function playBirdCall(paletteId: PaletteId): Promise<void> {
+  const request = ++playbackRequest;
+  if (activeSource) {
+    try { activeSource.stop(); } catch { /* Already stopped. */ }
+    activeSource.disconnect();
+    activeSource = null;
+  }
+
+  const context = getContext();
+  // Resume synchronously inside the user's selection gesture, before any await.
+  const resume = context.resume();
+  const file = FILE_AUDIO[paletteId];
+  const clip = CLIPS[paletteId];
+  if (!file && !clip) return;
+
+  const bufferPromise = file
+    ? getFileBuffer(context, file).then((buffer) => ({ buffer, start: 0, duration: buffer.duration }))
+    : getSpriteBuffer(context).then((buffer) => ({ buffer, start: clip!.start, duration: clip!.duration }));
+
+  await resume;
+  const item = await bufferPromise;
+  if (request !== playbackRequest) return;
+  const gain = normalizedGain(item.buffer, item.start, item.duration);
+  playBuffer(context, item.buffer, item.start, item.duration, gain);
 }
