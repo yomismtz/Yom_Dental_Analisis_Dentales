@@ -55,7 +55,13 @@ type AudioContextWithWebkit = typeof window & {
 let audioContext: AudioContext | null = null;
 let decodedAudio: Promise<AudioBuffer> | null = null;
 let activeSource: AudioBufferSourceNode | null = null;
+let activeFileAudio: HTMLAudioElement | null = null;
 let playbackRequest = 0;
+
+const FILE_AUDIO: Partial<Record<PaletteId, string>> = {
+  cuervo: "cuervo.mp3",
+  gallo: "gallo.mp3",
+};
 
 function getContext(): AudioContext {
   if (audioContext) return audioContext;
@@ -89,6 +95,11 @@ function decodeBirdSprite(context: AudioContext): Promise<AudioBuffer> {
 /** Stops the current bird call, including any call still waiting to decode. */
 export function stopBirdCall(): void {
   playbackRequest += 1;
+  if (activeFileAudio) {
+    activeFileAudio.pause();
+    activeFileAudio.currentTime = 0;
+    activeFileAudio = null;
+  }
   if (activeSource) {
     try {
       activeSource.stop();
@@ -105,10 +116,44 @@ export function stopBirdCall(): void {
  * Call this directly from the palette selection user interaction.
  */
 export async function playBirdCall(paletteId: PaletteId): Promise<void> {
+  const request = ++playbackRequest;
+  const file = FILE_AUDIO[paletteId];
+
+  if (activeFileAudio) {
+    activeFileAudio.pause();
+    activeFileAudio.currentTime = 0;
+    activeFileAudio = null;
+  }
+  if (activeSource) {
+    try {
+      activeSource.stop();
+    } catch {
+      // The previous call may already have finished.
+    }
+    activeSource.disconnect();
+    activeSource = null;
+  }
+
+  if (file) {
+    const audio = new Audio(`${import.meta.env.BASE_URL}palette-sounds/${file}`);
+    audio.preload = "auto";
+    activeFileAudio = audio;
+    try {
+      await audio.play();
+    } catch (error) {
+      if (activeFileAudio === audio) activeFileAudio = null;
+      throw error;
+    }
+    if (request !== playbackRequest && activeFileAudio === audio) {
+      audio.pause();
+      activeFileAudio = null;
+    }
+    return;
+  }
+
   const clip = CLIPS[paletteId];
   if (!clip) return;
 
-  const request = ++playbackRequest;
   const context = getContext();
 
   if (activeSource) {
