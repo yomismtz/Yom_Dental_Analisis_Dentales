@@ -7,12 +7,12 @@ from PySide6.QtWidgets import (QDialog, QGraphicsView, QGraphicsScene, QLabel, Q
     QHeaderView, QDialogButtonBox, QTextEdit, QFormLayout, QMessageBox)
 
 CONTACTS = [
-    ("P1", "Referencia en el sector del canino derecho"),
-    ("P2", "Referencia entre lateral y central derechos"),
-    ("P3", "Referencia interincisiva derecha"),
-    ("P4", "Referencia interincisiva izquierda"),
-    ("P5", "Referencia entre central y lateral izquierdos"),
-    ("P6", "Referencia en el sector del canino izquierdo"),
+    ("P1", "Sector distal del canino derecho (13 superior / 43 inferior)"),
+    ("P2", "Contacto entre incisivo lateral y central derechos (12–11 / 42–41)"),
+    ("P3", "Contacto interincisivo derecho (11–21 / 41–31)"),
+    ("P4", "Contacto interincisivo izquierdo (21–22 / 31–32)"),
+    ("P5", "Contacto entre incisivo central y lateral izquierdos (22–23 / 32–33)"),
+    ("P6", "Sector distal del canino izquierdo (23 superior / 33 inferior)"),
 ]
 SEGMENTS = [
     ("P1–P2", "P1", "P2"), ("P2–P3", "P2", "P3"),
@@ -135,7 +135,7 @@ class LittleDialog(QDialog):
         self.conclusion = QTextEdit(self.existing.get("conclusion", ""))
         self.conclusion.setMaximumHeight(70)
         left_layout = QVBoxLayout()
-        left_layout.addWidget(QLabel("Modelo · puntos de contacto de los seis dientes anteriores"))
+        left_layout.addWidget(QLabel("Modelo · seis referencias anatómicas P1–P6"))
         left_layout.addWidget(self.canvas, 1)
         left_layout.addWidget(self.hint)
         left = __import__("PySide6.QtWidgets", fromlist=["QWidget"]).QWidget()
@@ -171,7 +171,7 @@ class LittleDialog(QDialog):
         buttons.rejected.connect(self.reject)
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel(
-            "Little suma cinco desplazamientos entre seis referencias de contacto de los seis dientes anteriores. "
+            "El registro utiliza seis referencias anatómicas ordenadas (P1–P6) y suma los cinco segmentos consecutivos. "
             "Las distancias se expresan en píxeles relativos; no equivalen a milímetros."
         ))
         layout.addWidget(splitter, 1)
