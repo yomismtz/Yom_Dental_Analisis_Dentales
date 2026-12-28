@@ -678,12 +678,12 @@ function App() {
         </>)}
       {visitedModules.has("cephalometry") && (
         <div hidden={screen !== "cephalometry"}>
-          <Cephalometry onBack={returnHome} pdfTypeface={pdfTypeface} />
+          <Cephalometry onBack={returnHome} paletteId={paletteId} pdfTypeface={pdfTypeface} />
         </div>
       )}
       {visitedModules.has("panoramic") && (
         <div hidden={screen !== "panoramic"}>
-          <Panoramic onBack={returnHome} pdfTypeface={pdfTypeface} />
+          <Panoramic onBack={returnHome} paletteId={paletteId} pdfTypeface={pdfTypeface} />
         </div>
       )}
       {visitedModules.has("models") && (
