@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Capacitor } from "@capacitor/core";
 import { buildPhotoReportPdf, loadAvisLogoDataUrl, loadAvisBirdIconDataUrl, loadAvisBirdWatermarkDataUrl, loadYomDentalLogoDataUrl, loadYomDentalWatermarkDataUrl } from "./pdfReport";
 import { renderPhotoReportImage } from "./reportImage";
 import { getAvisPalette } from "./themePalettes";
 import { downloadFile } from "./downloadFile";
 import Levandoski from "./Levandoski";
+import ImageIntake from "./ImageIntake";
 
 type ReviewField = { id: string; title: string; prompt: string; options: string[] };
 const REVIEW: ReviewField[] = [
@@ -42,7 +42,6 @@ export default function Panoramic({ onBack, paletteId = "colibri", pdfTypeface =
   const [status, setStatus] = useState("En proceso");
   const [format, setFormat] = useState<"pdf" | "jpeg" | "png">("pdf");
   const [error, setError] = useState("");
-  const fileRef = useRef<HTMLInputElement>(null);
   const readerRef = useRef<FileReader | null>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
   const loadTokenRef = useRef(0);
@@ -60,7 +59,6 @@ export default function Panoramic({ onBack, paletteId = "colibri", pdfTypeface =
     readerRef.current?.abort();
     readerRef.current = null;
     if (imageRef.current) { imageRef.current.onload = null; imageRef.current.onerror = null; imageRef.current.src = ""; imageRef.current = null; }
-    if (fileRef.current) fileRef.current.value = "";
     setFileName(""); setPhotoDataUrl(""); setImageSize(null);
     setAnswers({}); setDetails({}); setPresentTeeth([]);
     setObservations(""); setConclusion(""); setStatus("En proceso");
@@ -195,7 +193,7 @@ export default function Panoramic({ onBack, paletteId = "colibri", pdfTypeface =
     <div className="workspace">
       <section className="panel photo-panel">
         <div className="panel-heading"><div><h2>Imagen panorámica</h2><p>Carga el archivo original para incorporarlo al reporte.</p></div></div>
-        <label className="upload-control"><span>＋ Cargar radiografía panorámica</span><input ref={fileRef} type="file" capture={Capacitor.isNativePlatform() ? "environment" : undefined} accept="image/*" onChange={loadImage}/></label>
+        <ImageIntake label="Radiografía panorámica" onChange={loadImage} />
         {fileName && imageSize && <div className="file-meta"><strong>{fileName}</strong><span>{imageSize.width} × {imageSize.height} px</span></div>}
         {photoDataUrl ? <div className="image-viewport"><img src={photoDataUrl} alt="Radiografía panorámica cargada" style={{ display: "block", maxWidth: "none", width: "100%", height: "auto" }}/></div> : <div className="image-empty"><span>▧</span><strong>Radiografía no cargada</strong><p>La imagen se conserva en esta sesión del navegador y se incorpora al informe al exportarlo.</p></div>}
         <div className="form-field">
