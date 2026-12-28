@@ -135,7 +135,7 @@ export default function ImageIntake({ onChange, label }: Props) {
       transfer.items.add(edited);
       const input = document.createElement("input");
       Object.defineProperty(input, "files", { value: transfer.files });
-      Object.defineProperty(input, "value", { value: "" });
+      Object.defineProperty(input, "value", { value: "", writable: true });
       onChange({ target: input, currentTarget: input } as unknown as React.ChangeEvent<HTMLInputElement>);
       closeEditor();
     } catch (error) {
