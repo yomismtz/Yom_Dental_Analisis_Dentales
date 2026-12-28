@@ -12,6 +12,7 @@ import Cephalometry from "./Cephalometry";
 import Panoramic from "./Panoramic";
 import ModelAnalysis from "./ModelAnalysis";
 import DentalAge from "./DentalAge";
+import IntegratedReport from "./IntegratedReport";
 import {
   calculatePhotoResults,
   PHOTO_CONFIG,
@@ -54,8 +55,8 @@ const FONT_FAMILIES = [
 ] as const;
 
 function App() {
-  const [screen, setScreen] = useState<"home" | "photo" | "cephalometry" | "panoramic" | "models" | "age">("home");
-  const [visitedModules, setVisitedModules] = useState<Set<"cephalometry" | "panoramic" | "models" | "age">>(() => new Set());
+  const [screen, setScreen] = useState<"home" | "photo" | "cephalometry" | "panoramic" | "models" | "age" | "integration">("home");
+  const [visitedModules, setVisitedModules] = useState<Set<"cephalometry" | "panoramic" | "models" | "age" | "integration">>(() => new Set());
   const [mode, setMode] = useState<PhotoMode>("facial_frontal");
   const [imageUrl, setImageUrl] = useState("");
   const [fileName, setFileName] = useState("");
@@ -461,7 +462,7 @@ function App() {
 
   function navigateModule(next: typeof screen) {
     if (next === screen) return;
-    if (next === "cephalometry" || next === "panoramic" || next === "models" || next === "age") {
+    if (next === "cephalometry" || next === "panoramic" || next === "models" || next === "age" || next === "integration") {
       setVisitedModules((previous) => new Set(previous).add(next));
     }
     void import("./birdAudio").then(({ stopBirdCall }) => stopBirdCall());
@@ -598,6 +599,7 @@ function App() {
             ["panoramic", "Panorámica", "03"],
             ["models", "Modelos", "04"],
             ["age", "Edad dental", "05"],
+            ["integration", "Integrar", "06"],
           ] as const).map(([id, label, number]) => (
             <button
               key={id}
@@ -672,6 +674,12 @@ function App() {
                 <p>Registro de maduración dental mediante los métodos de Nolla y Demirjian.</p>
                 <button className="primary" onClick={() => navigateModule("age")}>Abrir análisis de edad <span aria-hidden="true">→</span></button>
               </article>
+              <article className="module-card module-card-active">
+                <div className="module-card-top"><span className="module-symbol" aria-hidden="true">▧</span><span className="module-number">06</span></div>
+                <h2>Integrar análisis</h2>
+                <p>Combina los estudios disponibles desde sus archivos JSON y genera un expediente académico con índice y conclusión integral.</p>
+                <button className="primary" onClick={() => navigateModule("integration")}>Crear expediente integral <span aria-hidden="true">→</span></button>
+              </article>
             </div>
           </section>
           <footer className="home-footer">Versión web de prueba. Utiliza fotografías ficticias o desidentificadas.</footer>
@@ -689,6 +697,11 @@ function App() {
       {visitedModules.has("models") && (
         <div hidden={screen !== "models"}>
           <ModelAnalysis onBack={returnHome} paletteId={paletteId} pdfTypeface={pdfTypeface} />
+        </div>
+      )}
+      {visitedModules.has("integration") && (
+        <div hidden={screen !== "integration"}>
+          <IntegratedReport onBack={returnHome} />
         </div>
       )}
       {visitedModules.has("age") && (
