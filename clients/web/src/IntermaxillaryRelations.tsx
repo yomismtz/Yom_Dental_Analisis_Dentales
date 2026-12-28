@@ -47,7 +47,6 @@ const LABELS: Record<string, string> = {
   upperGingival: "Límite gingival del incisivo central superior",
   lowerGingival: "Límite gingival del incisivo central inferior",
 };
-const anteriorCoordinate = (point: XY, direction: "left" | "right") => direction === "left" ? -point.x : point.x;
 function pointOptions(view: ViewKey, dentition: Dentition): Array<[string, string]> {
   if (view === "occlusion_right" || view === "occlusion_left") {
     const result: Array<[string, string]> = dentition === "temporal"
@@ -81,21 +80,6 @@ function relationPointGuide(view:ViewKey,dentition:Dentition,code:string):{where
  return {...guide,check:guide.check+` Vista activa: ${side}.`+(dentition==="temporal"?" Verifica que la referencia sea de dentición temporal.":dentition==="mixta"?" En dentición mixta, confirma que el diente de referencia ya esté erupcionado y sea identificable.":"")};
 }
 
-function classifyAnglePair(upper: XY | undefined, lower: XY | undefined, direction: "left" | "right", tolerance: number): string {
-  if (!upper || !lower) return "Pendiente";
-  const delta = anteriorCoordinate(upper, direction) - anteriorCoordinate(lower, direction);
-  if (Math.abs(delta) <= tolerance) return "Clase I";
-  return delta > 0 ? "Clase II" : "Clase III";
-}
-function terminalPlane(upper: XY | undefined, lower: XY | undefined, direction: "left" | "right", tolerance: number): string {
-  if (!upper || !lower) return "Pendiente";
-  const delta = anteriorCoordinate(lower, direction) - anteriorCoordinate(upper, direction);
-  if (Math.abs(delta) <= tolerance) return "Escalón recto";
-  return delta > 0 ? "Escalón mesial" : "Escalón distal";
-}
-function px(value: number | null): string {
-  return value === null || !Number.isFinite(value) ? "Pendiente" : value.toFixed(1) + " px";
-}
 
 export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack: () => void; paletteId: string }) {
   const [dentition, setDentition] = useState<Dentition | "">("");
@@ -114,21 +98,12 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
   const [anteriorDirection, setAnteriorDirection] = useState<Record<string, "left" | "right">>({
     occlusion_right: "left", occlusion_left: "right",
   });
-  const [rightMolarUnavailable, setRightMolarUnavailable] = useState(false);
-  const [leftMolarUnavailable, setLeftMolarUnavailable] = useState(false);
-  const [rightCanineUnavailable, setRightCanineUnavailable] = useState(false);
-  const [leftCanineUnavailable, setLeftCanineUnavailable] = useState(false);
-  const [rightTerminalUnavailable, setRightTerminalUnavailable] = useState(false);
-  const [leftTerminalUnavailable, setLeftTerminalUnavailable] = useState(false);
   const [rightOpenBite, setRightOpenBite] = useState("No");
   const [leftOpenBite, setLeftOpenBite] = useState("No");
   const [posteriorCrossbite, setPosteriorCrossbite] = useState("No valorable");
   const [anteriorCrossbite, setAnteriorCrossbite] = useState("No valorable");
   const [scissorBite, setScissorBite] = useState("No valorable");
   const [brodieBite, setBrodieBite] = useState("No valorable");
-  const [scaleComparable, setScaleComparable] = useState(false);
-  const [overbiteMin, setOverbiteMin] = useState("");
-  const [overbiteMax, setOverbiteMax] = useState("");
   const [observations, setObservations] = useState("");
   const [conclusion, setConclusion] = useState("");
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -140,7 +115,6 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
   const selectedGuide = relationPointGuide(activeView,dentition || "permanente",selectedPoint);
   const currentPoints = points[activeView] || {};
   const uploadedCount = Object.keys(images).length;
-  const allImagesLoaded = ALL_VIEWS.every(view => Boolean(images[view.key]));
   const pendingViews = ALL_VIEWS.filter(view => !images[view.key]);
 
   useEffect(() => () => {
@@ -160,10 +134,9 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
     setHorizontalRelation({ Derecha: "Pendiente", Izquierda: "Pendiente" }); setMolarRelation({ Derecha: "Pendiente", Izquierda: "Pendiente" });
     setCanineRelation({ Derecha: "Pendiente", Izquierda: "Pendiente" }); setTerminalRelation({ Derecha: "Pendiente", Izquierda: "Pendiente" }); setVerticalRelation("Pendiente");
     setAnteriorDirection({ occlusion_right: "left", occlusion_left: "right" });
-    setRightMolarUnavailable(false); setLeftMolarUnavailable(false); setRightCanineUnavailable(false); setLeftCanineUnavailable(false);
-    setRightTerminalUnavailable(false); setLeftTerminalUnavailable(false); setRightOpenBite("No"); setLeftOpenBite("No");
+    setRightOpenBite("No"); setLeftOpenBite("No");
     setPosteriorCrossbite("No valorable"); setAnteriorCrossbite("No valorable"); setScissorBite("No valorable"); setBrodieBite("No valorable");
-    setScaleComparable(false); setOverbiteMin(""); setOverbiteMax(""); setObservations(""); setConclusion("");
+    setObservations(""); setConclusion("");
   }
 
   useEffect(() => {
