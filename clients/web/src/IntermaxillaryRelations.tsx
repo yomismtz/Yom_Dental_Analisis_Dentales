@@ -9,7 +9,38 @@ type ViewKey =
   | "occlusion_frontal" | "occlusion_right" | "occlusion_left"
   | "upper_occlusal" | "upper_frontal" | "upper_right" | "upper_left"
   | "lower_occlusal" | "lower_frontal" | "lower_right" | "lower_left";
-type ImageInfo = { url: string; name: string; width: number; height: number };
+type ImageInfo = { url: string; name: string; width: number; height: number; fingerprints: string[] };
+function photoFingerprints(image: HTMLImageElement): string[] {
+  const hashes: string[] = [];
+  for (const angle of [0, 90, 180, 270]) {
+    const quarterTurn = angle % 180 !== 0;
+    const width = quarterTurn ? image.naturalHeight : image.naturalWidth;
+    const height = quarterTurn ? image.naturalWidth : image.naturalHeight;
+    const rotated = document.createElement("canvas"); rotated.width = width; rotated.height = height;
+    const rctx = rotated.getContext("2d"); if (!rctx) continue;
+    rctx.translate(width / 2, height / 2); rctx.rotate(angle * Math.PI / 180);
+    rctx.drawImage(image, -image.naturalWidth / 2, -image.naturalHeight / 2);
+    const sample = document.createElement("canvas"); sample.width = 9; sample.height = 8;
+    const ctx = sample.getContext("2d", { willReadFrequently: true }); if (!ctx) continue;
+    ctx.drawImage(rotated, 0, 0, 9, 8);
+    const pixels = ctx.getImageData(0, 0, 9, 8).data;
+    let bits = "";
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+      const left = (y * 9 + x) * 4, right = left + 4;
+      const a = pixels[left] * .299 + pixels[left + 1] * .587 + pixels[left + 2] * .114;
+      const b = pixels[right] * .299 + pixels[right + 1] * .587 + pixels[right + 2] * .114;
+      bits += a > b ? "1" : "0";
+    }
+    hashes.push(bits);
+  }
+  return hashes;
+}
+function similarFingerprint(a: string[], b: string[]): boolean {
+  return a.some(left => b.some(right => {
+    let distance = 0; for (let i = 0; i < Math.min(left.length, right.length); i++) if (left[i] !== right[i]) distance++;
+    return left.length === 64 && right.length === 64 && distance <= 5;
+  }));
+}
 type ImageMap = Partial<Record<ViewKey, ImageInfo>>;
 type PointMap = Partial<Record<ViewKey, Record<string, XY>>>;
 
@@ -183,13 +214,18 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
     const img = new Image();
     img.onload = () => {
       if (generation !== loadGeneration.current) { URL.revokeObjectURL(url); objectUrls.current.delete(url); return; }
+      const fingerprints = photoFingerprints(img);
+      const duplicate = Object.entries(images).find(([existingView, existing]) => existingView !== view && similarFingerprint(fingerprints, existing.fingerprints));
+      if (duplicate) {
+        URL.revokeObjectURL(url);
+        objectUrls.current.delete(url);
+        setError("Posible fotografía duplicada: esta imagen se parece mucho a la vista " + (ALL_VIEWS.find(item => item.key === duplicate[0])?.label || duplicate[0]) + ". No se incorporó. Verifica que no estés reutilizando la misma toma.");
+        return;
+      }
       setImages(previous => {
         const old = previous[view];
-        if (old) {
-          URL.revokeObjectURL(old.url);
-          objectUrls.current.delete(old.url);
-        }
-        return { ...previous, [view]: { url, name: file.name, width: img.naturalWidth, height: img.naturalHeight } };
+        if (old) { URL.revokeObjectURL(old.url); objectUrls.current.delete(old.url); }
+        return { ...previous, [view]: { url, name: file.name, width: img.naturalWidth, height: img.naturalHeight, fingerprints } };
       });
       setPoints(previous => ({ ...previous, [view]: {} }));
       setError("");
