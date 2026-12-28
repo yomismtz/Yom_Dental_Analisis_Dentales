@@ -111,22 +111,22 @@ export default function ImageIntake({ onChange, label }: Props) {
       ctx.filter = `contrast(${adjust.contrast}%) saturate(${adjust.saturation}%)`;
       ctx.drawImage(base, sx, sy, cropWidth, cropHeight, 0, 0, output.width, output.height);
       if (adjust.sharpness > 0) {
-        const frame = ctx.getImageData(0, 0, output.width, output.height);
-        const src = new Uint8ClampedArray(frame.data);
-        const amount = adjust.sharpness / 100;
-        const kernel = [0,-amount,0,-amount,1+4*amount,-amount,0,-amount,0];
-        for (let y = 1; y < output.height - 1; y++) for (let x = 1; x < output.width - 1; x++) {
-          const i = (y * output.width + x) * 4;
-          for (let c = 0; c < 3; c++) {
-            let value = 0;
-            for (let ky = -1; ky <= 1; ky++) for (let kx = -1; kx <= 1; kx++) {
-              const k = (ky + 1) * 3 + kx + 1;
-              value += src[((y + ky) * output.width + x + kx) * 4 + c] * kernel[k];
+        const original = ctx.getImageData(0, 0, output.width, output.height);
+        const blurCanvas = document.createElement("canvas");
+        blurCanvas.width = output.width; blurCanvas.height = output.height;
+        const blurCtx = blurCanvas.getContext("2d", { willReadFrequently: true });
+        if (blurCtx) {
+          blurCtx.filter = "blur(1px)";
+          blurCtx.drawImage(output, 0, 0);
+          const blurred = blurCtx.getImageData(0, 0, output.width, output.height);
+          const amount = adjust.sharpness / 100;
+          for (let i = 0; i < original.data.length; i += 4) {
+            for (let c = 0; c < 3; c++) {
+              original.data[i + c] = Math.max(0, Math.min(255, original.data[i + c] + amount * (original.data[i + c] - blurred.data[i + c])));
             }
-            frame.data[i + c] = Math.max(0, Math.min(255, value));
           }
+          ctx.putImageData(original, 0, 0);
         }
-        ctx.putImageData(frame, 0, 0);
       }
       const mime = pending.type === "image/png" ? "image/png" : "image/jpeg";
       const blob = await new Promise<Blob>((resolve, reject) => output.toBlob(value => value ? resolve(value) : reject(new Error("No se pudo guardar la imagen.")), mime, 0.96));
@@ -151,7 +151,7 @@ export default function ImageIntake({ onChange, label }: Props) {
   }
 
   const previewStyle: React.CSSProperties = {
-    width: "100%", height: 230, objectFit: "contain", background: "#171923",
+    width: "100%", height: 230, objectFit: "cover", objectPosition: `${50 + adjust.x / 2}% ${50 + adjust.y / 2}%`, background: "#171923",
     transform: `rotate(${rotation}deg) scale(${adjust.zoom})`,
     filter: `contrast(${adjust.contrast}%) saturate(${adjust.saturation}%)`,
   };
