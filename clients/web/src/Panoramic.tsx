@@ -51,7 +51,6 @@ export default function Panoramic({ onBack, paletteId = "colibri", pdfTypeface =
     readerRef.current?.abort();
     readerRef.current = null;
     if (imageRef.current) { imageRef.current.onload = null; imageRef.current.onerror = null; imageRef.current.src = ""; imageRef.current = null; }
-    fileRef.current && (fileRef.current.value = "");
   }, []);
 
   function resetAnalysis(nextType: "select" | "systematic" | "levandoski" = "select") {
