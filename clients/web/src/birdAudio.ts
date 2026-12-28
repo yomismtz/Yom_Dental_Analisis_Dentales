@@ -159,16 +159,6 @@ export async function playBirdCall(paletteId: PaletteId): Promise<void> {
 
   const context = getContext();
 
-  if (activeSource) {
-    try {
-      activeSource.stop();
-    } catch {
-      // The previous call may already have finished.
-    }
-    activeSource.disconnect();
-    activeSource = null;
-  }
-
   // Resume is invoked immediately while the palette change still has
   // transient user activation; decoding can then finish asynchronously.
   const resumePromise = context.resume();
