@@ -58,6 +58,24 @@ let activeSource: AudioBufferSourceNode | null = null;
 let activeFileAudio: HTMLAudioElement | null = null;
 let playbackRequest = 0;
 
+// A single output stage keeps MP3 and bundled Opus calls at a consistent,
+// moderately louder playback level while controlling sudden peaks.
+const MASTER_GAIN = 2; // +6 dB
+
+function connectNormalizedOutput(context: AudioContext, input: AudioNode): void {
+  const gain = context.createGain();
+  const limiter = context.createDynamicsCompressor();
+  gain.gain.value = MASTER_GAIN;
+  limiter.threshold.value = -6;
+  limiter.knee.value = 3;
+  limiter.ratio.value = 12;
+  limiter.attack.value = 0.003;
+  limiter.release.value = 0.25;
+  input.connect(gain);
+  gain.connect(limiter);
+  limiter.connect(context.destination);
+}
+
 const FILE_AUDIO: Partial<Record<PaletteId, string>> = {
   cuervo: "cuervo.mp3",
   gallo: "gallo.mp3",
@@ -142,6 +160,10 @@ export async function playBirdCall(paletteId: PaletteId): Promise<void> {
     audio.preload = "auto";
     activeFileAudio = audio;
     try {
+      const context = getContext();
+      await context.resume();
+      const elementSource = context.createMediaElementSource(audio);
+      connectNormalizedOutput(context, elementSource);
       await audio.play();
     } catch (error) {
       if (activeFileAudio === audio) activeFileAudio = null;
@@ -169,12 +191,12 @@ export async function playBirdCall(paletteId: PaletteId): Promise<void> {
 
   const source = context.createBufferSource();
   const gain = context.createGain();
-  const limiter = context.createDynamicsCompressor();
   source.buffer = buffer;
-  gain.gain.value = 10 ** ((CLIP_GAIN_DB[paletteId] ?? 0) / 20);
-  // Keep transients under control after boosting quieter recordings.
-  limiter.threshold.value = -3;
-  limiter.knee.value = 0;
+  gain.gain.value = 10 ** ((CLIP_GAIN_DB[paletteId] ?? 0) / 20) * MASTER_GAIN;
+  // The same output stage is used for MP3 and bundled Opus clips.
+  const limiter = context.createDynamicsCompressor();
+  limiter.threshold.value = -6;
+  limiter.knee.value = 3;
   limiter.ratio.value = 12;
   limiter.attack.value = 0.003;
   limiter.release.value = 0.25;
