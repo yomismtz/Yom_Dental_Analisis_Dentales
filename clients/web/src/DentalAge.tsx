@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Capacitor } from "@capacitor/core";
 import { getAvisPalette } from "./themePalettes";
+import ImageIntake from "./ImageIntake";
 import { buildPhotoReportPdf, loadAvisLogoDataUrl, loadAvisBirdIconDataUrl, loadAvisBirdWatermarkDataUrl, loadYomDentalLogoDataUrl, loadYomDentalWatermarkDataUrl } from "./pdfReport";
 import { renderPhotoReportImage } from "./reportImage";
 import { downloadFile } from "./downloadFile";
@@ -196,7 +196,7 @@ export default function DentalAge({onBack,paletteId="colibri"}:{onBack:()=>void;
     <div className="form-field"><label htmlFor="age-sex">Sexo requerido por las referencias normativas</label><select id="age-sex" style={selectStyle} value={sex} onChange={e=>setSex(e.target.value as Sex)}><option>Femenino</option><option>Masculino</option></select></div>
     {<><div className="form-field"><label htmlFor="birth-date">Fecha de nacimiento</label><input id="birth-date" type="date" value={birthDate} max={examDate||undefined} onChange={e=>setBirthDate(e.target.value)} style={selectStyle}/></div><div className="form-field"><label htmlFor="exam-date">Fecha de radiografía / valoración</label><input id="exam-date" type="date" value={examDate} min={birthDate||undefined} onChange={e=>setExamDate(e.target.value)} style={selectStyle}/></div></>}
    </div>
-   <div className="form-field"><label htmlFor="dental-image">Radiografía panorámica o imagen diagnóstica</label><input id="dental-image" type="file" capture={Capacitor.isNativePlatform() ? "environment" : undefined} accept="image/*" onChange={e=>{loadImage(e.target.files?.[0]??null,setDentalImage,()=>{setStages({});setNotes("");});e.target.value="";}}/></div>
+   <div className="form-field"><label htmlFor="dental-image">Radiografía panorámica o imagen diagnóstica</label><ImageIntake label="Radiografía dental" onChange={e=>{loadImage(e.target.files?.[0]??null,setDentalImage,()=>{setStages({});setNotes("");});e.target.value="";}}/></div>
    {dentalImage&&<img src={dentalImage} alt="Radiografía dental cargada" style={{maxWidth:"100%",maxHeight:280,objectFit:"contain",display:"block",margin:"12px auto"}}/>}
    <h3>Registro por pieza</h3>
    <div style={gridStyle}>{TEETH.map((t,index)=><div className="form-field" key={t}><label htmlFor={"stage-"+t}>Diente {t}</label><select id={"stage-"+t} style={selectStyle} value={stages[t]??""} onChange={e=>setStages(p=>({...p,[t]:e.target.value}))}><option value="">Sin evaluar</option>{(study==="demirjian"?labels.map((label,i)=>({label,value:String(i+1)})):labels.map((label,i)=>({label,value:String(i)}))).map(option=><option key={option.label} value={option.value}>{option.label}</option>)}</select>{study==="demirjian"&&<small className="clinical-note">Puntuación: {stages[t]!==undefined&&stages[t]!==""?(DEMIRJIAN_SCORES[sex][index][Number(stages[t])]??"No disponible"):"—"}</small>}</div>)}</div>
@@ -205,7 +205,7 @@ export default function DentalAge({onBack,paletteId="colibri"}:{onBack:()=>void;
   </section>}
   {(study==="greulich"||study==="fishman")&&<section className="panel" style={{marginTop:20}}>
    <div className="panel-heading"><div><h2>{study==="greulich"?"Edad ósea · Greulich y Pyle":"Maduración carpal · Fishman"}</h2><p>Valoración independiente mediante el método seleccionado.</p></div></div>
-   <div className="form-field"><label htmlFor="carpal-image">Cargar radiografía de mano y muñeca</label><input id="carpal-image" type="file" capture={Capacitor.isNativePlatform() ? "environment" : undefined} accept="image/*" onChange={e=>{loadImage(e.target.files?.[0]??null,setCarpalImage,()=>{setGpPlate("");setGpAge("");setGpNotes("");setGpConfirmed(false);setFishman({});setCarpalNotes("");});e.target.value="";}}/></div>
+   <div className="form-field"><label htmlFor="carpal-image">Cargar radiografía de mano y muñeca</label><ImageIntake label="Radiografía de mano y muñeca" onChange={e=>{loadImage(e.target.files?.[0]??null,setCarpalImage,()=>{setGpPlate("");setGpAge("");setGpNotes("");setGpConfirmed(false);setFishman({});setCarpalNotes("");});e.target.value="";}}/></div>
    {carpalImage&&<img src={carpalImage} alt="Radiografía carpal cargada" style={{maxWidth:"100%",maxHeight:360,objectFit:"contain",display:"block",margin:"12px auto"}}/>}
    <div style={gridStyle}>
     <div className="form-field"><label htmlFor="carpal-side">Lado radiografiado</label><select id="carpal-side" style={selectStyle} value={carpalSide} onChange={e=>{setCarpalSide(e.target.value);setGpConfirmed(false);}}><option>Izquierda</option><option>Derecha</option></select></div>
@@ -227,7 +227,7 @@ export default function DentalAge({onBack,paletteId="colibri"}:{onBack:()=>void;
   </section>}
   {study==="cervical"&&<section className="panel" style={{marginTop:20}}>
    <div className="panel-heading"><div><h2>Maduración vertebral cervical · CVM</h2><p>Evaluación morfológica individual de C2, C3 y C4 en radiografía lateral.</p></div></div>
-   <div className="form-field"><label htmlFor="cervical-image">Radiografía lateral</label><input id="cervical-image" type="file" capture={Capacitor.isNativePlatform() ? "environment" : undefined} accept="image/*" onChange={e=>{loadImage(e.target.files?.[0]??null,setCervicalImage,()=>{setCervicalStage("");setCervicalMorphology({c2:"",c3:"",c4:"",c3Shape:"",c4Shape:""});setCervicalNotes("");});e.target.value="";}}/></div>
+   <div className="form-field"><label htmlFor="cervical-image">Radiografía lateral</label><ImageIntake label="Radiografía lateral cervical" onChange={e=>{loadImage(e.target.files?.[0]??null,setCervicalImage,()=>{setCervicalStage("");setCervicalMorphology({c2:"",c3:"",c4:"",c3Shape:"",c4Shape:""});setCervicalNotes("");});e.target.value="";}}/></div>
    {cervicalImage&&<img src={cervicalImage} alt="Radiografía lateral cargada" style={{maxWidth:"100%",maxHeight:320,objectFit:"contain",display:"block",margin:"12px auto"}}/>}
    <div className="clinical-note"><strong>Cómo evaluar:</strong> primero registra el borde inferior (plano o cóncavo) de C2, C3 y C4. Después registra la forma de los cuerpos vertebrales C3 y C4. Selecciona únicamente lo que puedas identificar en la radiografía.</div>
    <h3 style={{marginTop:18}}>1. Borde inferior de cada vértebra</h3>
