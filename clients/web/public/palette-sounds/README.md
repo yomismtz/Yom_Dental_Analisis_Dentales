@@ -1,16 +1,24 @@
 # Sonidos de aves por paleta
 
-Sube aquí un archivo de audio por cada ave/paleta. Usa nombres consistentes y en minúsculas:
+Esta carpeta contiene un archivo de audio por cada una de las 15 paletas de aves.
 
-- agapornis.mp3
-- tucan.mp3
-- pavo_real.mp3
-- ninfa.mp3
-- faisan.mp3
-- quetzal.mp3
-- guacamaya_roja.mp3
-- guacamayo_azul.mp3
-- buho.mp3
-- colibri.mp3
+## Sonidos integrados en el sprite Opus
+- Búho real
+- Colibrí
+- Guacamayo azul
+- Guacamaya roja
+- Quetzal
+- Faisán
+- Ninfa
+- Pavo real
+- Tucán
+- Agapornis
 
-Formatos recomendados: MP3 u OGG. Evita espacios y acentos en los nombres. Esta carpeta es para los sonidos, no para imágenes.
+## Archivos MP3
+- `cuervo.mp3` — Cuervo
+- `gallo.mp3` — Gallo
+- `Colorin.mp3` — Colorín siete colores
+- `Flamingo.mp3` — Flamenco
+- `Tángara del paraíso.mp3` — Tángara del paraíso
+
+Los cinco MP3 se cargan desde esta carpeta mediante el reproductor de paletas. No renombrar los archivos sin actualizar `src/birdAudio.ts`.
