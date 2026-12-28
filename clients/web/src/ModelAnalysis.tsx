@@ -224,7 +224,10 @@ export default function ModelAnalysis({onBack,paletteId,pdfTypeface="helvetica"}
  }
  async function exportPdf(){
   const canvas=canvasRef.current;if(!canvas||!image){setError("Carga una imagen antes de generar el PDF.");return;}
-  const rows=method==="little"?[{label:"Índice de Little",value:little?.total?.toFixed(2)??"Pendiente",reference:"Suma de cinco desplazamientos · "+(little?.unit??"px")}]:method==="carey"?[{label:"Perímetro disponible",value:carey?.available.toFixed(2)??"Pendiente",reference:carey?.unit??"px"},{label:"Material dentario",value:carey?.required.toFixed(2)??"Pendiente",reference:carey?.unit??"px"},{label:"Discrepancia",value:carey?.diff.toFixed(2)??"Pendiente",reference:carey?.unit??"px"}]:(mixed?.rows??[]).flatMap(r=>[
+  const rows=method==="little"?[
+   ...LITTLE_SEGMENTS.map((segment,index)=>({label:"Segmento "+segment.id,value:little?.segments[index]?.toFixed(2)??"Pendiente",reference:"Distancia consecutiva · "+(little?.unit??"px")})),
+   {label:view==="lower"?"Índice de Little · arcada inferior":"Irregularidad anterior · adaptación maxilar",value:little?.total?.toFixed(2)??"Pendiente",reference:"Suma de cinco segmentos consecutivos · "+(little?.unit??"px")}
+  ]:method==="carey"?[{label:"Perímetro disponible",value:carey?.available.toFixed(2)??"Pendiente",reference:carey?.unit??"px"},{label:"Material dentario",value:carey?.required.toFixed(2)??"Pendiente",reference:carey?.unit??"px"},{label:"Discrepancia",value:carey?.diff.toFixed(2)??"Pendiente",reference:carey?.unit??"px"}]:(mixed?.rows??[]).flatMap(r=>[
    {label:r.arch+" · "+r.side+" · espacio disponible",value:r.available?.[0].toFixed(2)??"Pendiente",reference:r.unit},
    {label:r.arch+" · "+r.side+" · espacio requerido",value:r.required?.[0].toFixed(2)??"Pendiente",reference:(method==="moyers"?"Moyers 75 %":"Tanaka-Johnston")+" · mm"},
    {label:r.arch+" · "+r.side+" · discrepancia",value:r.available&&r.required&&r.unit==="mm"?(r.available[0]-r.required[0]).toFixed(2):"Pendiente",reference:r.unit==="mm"?"mm; positivo = espacio, negativo = apiñamiento":"No calculada: falta calibración de la arcada para comparar unidades"}
