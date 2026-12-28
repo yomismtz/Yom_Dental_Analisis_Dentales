@@ -1,11 +1,5 @@
 # Logotipos por ave/paleta
 
-Sube aquí el logotipo que corresponda a cada paleta, ya sea YomDental o YomCeph. Conserva el fondo transparente cuando el diseño lo requiera y utiliza nombres que identifiquen marca y ave.
+Esta carpeta contiene los logotipos correspondientes a las 25 paletas de aves. La asociación de cada logo con su ave se define en `clients/web/src/themePalettes.ts`, en la propiedad `clinicLogoImage`.
 
-Ejemplos:
-- yomdental_agapornis.png
-- yomceph_agapornis.png
-- yomdental_tucan.png
-- yomceph_tucan.png
-
-Repite el patrón para pavo_real, ninfa, faisan, quetzal, guacamaya_roja, guacamayo_azul, buho y colibri. Se aceptan PNG o SVG. No reemplaces los logotipos generales existentes de AVIS.
+Conserva el nombre exacto de cada archivo y su extensión. Se usan PNG; conserva la transparencia cuando el diseño la incluya. No reemplaces los logotipos generales de AVIS ni los logos de otras paletas.
