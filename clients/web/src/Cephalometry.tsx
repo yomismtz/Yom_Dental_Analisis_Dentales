@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { buildPhotoReportPdf, loadAvisLogoDataUrl, loadAvisBirdIconDataUrl, loadAvisBirdWatermarkDataUrl, loadYomDentalLogoDataUrl, loadYomDentalWatermarkDataUrl } from "./pdfReport";
 import { getAvisPalette } from "./themePalettes";
+import { renderPhotoReportImage } from "./reportImage";
 import { downloadFile } from "./downloadFile";
 import { calculateCephalometry } from "./cephalometryCalculations";
 
@@ -43,7 +44,7 @@ function drawExtendedLine(ctx: CanvasRenderingContext2D, a: XY, b: XY, width: nu
   for(let i=0;i<candidates.length;i++)for(let j=i+1;j<candidates.length;j++){const d=distance(candidates[i],candidates[j]);if(d>max){max=d;first=candidates[i];last=candidates[j];}}
   ctx.beginPath();ctx.moveTo(first.x,first.y);ctx.lineTo(last.x,last.y);ctx.stroke();
 }
-export default function Cephalometry({ onBack, pdfTypeface = "helvetica" }: { onBack: () => void; pdfTypeface?: string }) {
+export default function Cephalometry({ onBack, paletteId = "colibri", pdfTypeface = "helvetica" }: { onBack: () => void; paletteId?: string; pdfTypeface?: string }) {
   const [fileName,setFileName]=useState("");
   const [imageUrl,setImageUrl]=useState("");
   const [imageSize,setImageSize]=useState<{width:number;height:number}|null>(null);
@@ -56,6 +57,7 @@ export default function Cephalometry({ onBack, pdfTypeface = "helvetica" }: { on
   const [knownDistance,setKnownDistance]=useState("10");
   const [pxPerMm,setPxPerMm]=useState<number|null>(null);
   const [error,setError]=useState("");
+  const [reportFormat,setReportFormat]=useState<"pdf"|"png"|"jpeg">("pdf");
   const [ageYears,setAgeYears]=useState("");const [sex,setSex]=useState("");const [finalized,setFinalized]=useState(false);
   const canvasRef=useRef<HTMLCanvasElement>(null);
   const imageRef=useRef<HTMLImageElement|null>(null);
@@ -98,15 +100,15 @@ export default function Cephalometry({ onBack, pdfTypeface = "helvetica" }: { on
     const canvas=canvasRef.current;
     if(!canvas||!imageSize){setError("Carga una radiografía antes de generar el informe.");return;}
     try{
-      const paletteId = "colibri";
       const activePalette=getAvisPalette(paletteId);
       const palette=activePalette.colors;
       const rows=REFERENCES.map(r=>({label:r.label,value:result.values[r.key]===undefined?"Pendiente":result.values[r.key].toFixed(2)+r.unit,reference:r.normal}));
       const conclusions=REFERENCES.filter(r=>result.values[r.key]!==undefined).map(r=>{const v=result.values[r.key];return `${r.label}: ${v<r.min?r.low:v>r.max?r.high:r.normalText} Resultado: ${v.toFixed(2)}${r.unit}.`;});
       if(!conclusions.length)conclusions.push("No hay mediciones completas. Coloca los puntos anatómicos requeridos para obtener resultados.");
       conclusions.push("Interpretación descriptiva generada a partir de los puntos colocados. Las referencias son orientativas y deben validarse según edad, población, método cefalométrico y criterio profesional.");
-      const pdf=buildPhotoReportPdf({title:"Radiografía lateral de cráneo · Análisis cefalométrico",mode:"cephalometry",fileName,status:"En proceso",photoDataUrl:canvas.toDataURL("image/jpeg",0.92),photoWidth:imageSize.width,photoHeight:imageSize.height,horizontalGuides:false,points,results:rows,conclusions,visualAssessment:{},observations:pxPerMm?`Calibración registrada: ${pxPerMm.toFixed(4)} px/mm. Distancia patrón: ${knownDistance} mm.`:"Sin calibración métrica. Las distancias lineales permanecen pendientes.",professionalConclusion:"Informe de apoyo académico y registro cefalométrico. Verificar la identificación de los puntos, la orientación de los ejes y las referencias antes de tomar decisiones clínicas.",generatedAt:new Date(),palette,paletteName:activePalette.name,logoDataUrl:await loadAvisLogoDataUrl(activePalette.colors.background),clinicLogoDataUrl:await loadYomDentalLogoDataUrl(activePalette.colors, activePalette.clinicLogoImage),clinicWatermarkDataUrl:await loadYomDentalWatermarkDataUrl(activePalette.colors, activePalette.clinicLogoImage),birdIconDataUrl:await loadAvisBirdIconDataUrl(activePalette.birdImage, activePalette.colors.background),birdWatermarkDataUrl:await loadAvisBirdWatermarkDataUrl(activePalette.birdImage, activePalette.colors.background),reportLabel:"Análisis cefalométrico",pdfTypeface});
-      const pdfBuffer=new Uint8Array(pdf).buffer as ArrayBuffer;const blob=new Blob([pdfBuffer],{type:"application/pdf"});downloadFile(blob,"YomDental_Reporte_Cefalometria_Lateral.pdf");setError("");
+      const input={title:"Radiografía lateral de cráneo · Análisis cefalométrico",mode:"cephalometry",fileName,status:"En proceso",photoDataUrl:canvas.toDataURL("image/jpeg",0.92),photoWidth:imageSize.width,photoHeight:imageSize.height,horizontalGuides:false,points,results:rows,conclusions,visualAssessment:{},observations:pxPerMm?`Calibración registrada: ${pxPerMm.toFixed(4)} px/mm. Distancia patrón: ${knownDistance} mm.`:"Sin calibración métrica. Las distancias lineales permanecen pendientes.",professionalConclusion:"Informe de apoyo académico y registro cefalométrico. Verificar la identificación de los puntos, la orientación de los ejes y las referencias antes de tomar decisiones clínicas.",generatedAt:new Date(),palette,paletteName:activePalette.name,logoDataUrl:await loadAvisLogoDataUrl(activePalette.colors.background),clinicLogoDataUrl:await loadYomDentalLogoDataUrl(activePalette.colors, activePalette.clinicLogoImage),clinicWatermarkDataUrl:await loadYomDentalWatermarkDataUrl(activePalette.colors, activePalette.clinicLogoImage),birdIconDataUrl:await loadAvisBirdIconDataUrl(activePalette.birdImage, activePalette.colors.background),birdWatermarkDataUrl:await loadAvisBirdWatermarkDataUrl(activePalette.birdImage, activePalette.colors.background),reportLabel:"Análisis cefalométrico",pdfTypeface};
+      const blob=reportFormat==="pdf"?new Blob([new Uint8Array(buildPhotoReportPdf(input)).buffer as ArrayBuffer],{type:"application/pdf"}):await renderPhotoReportImage(input,reportFormat);
+      downloadFile(blob,`YomDental_Cefalometria.${reportFormat==="jpeg"?"jpg":reportFormat}`);setError("");
     }catch(e){setError(e instanceof Error?e.message:"No fue posible generar el informe PDF.");}
   }
   function csvCell(value:unknown){const text=String(value??"");return /[",\\n]/.test(text)?'"'+text.replace(/"/g,'""')+'"':text;}
@@ -139,7 +141,7 @@ export default function Cephalometry({ onBack, pdfTypeface = "helvetica" }: { on
         <div className="unit-notice">Los ángulos son independientes de la escala. SL y SE requieren calibración válida; sin ella permanecen pendientes.</div>
         <div className="table-wrap"><table><thead><tr><th>Medición</th><th>Resultado</th><th>Referencia</th><th>Estado</th></tr></thead><tbody>{REFERENCES.map(r=>{const v=result.values[r.key];const state=v===undefined?"Pendiente":v<r.min?"Disminuido":v>r.max?"Aumentado":"Dentro de norma";return <tr key={r.key}><td>{r.label}</td><td className="result-value">{v===undefined?"—":v.toFixed(2)+r.unit}</td><td>{r.normal}</td><td>{state}</td></tr>;})}</tbody></table></div>
         <section className="automatic-conclusions"><div className="conclusions-heading"><h3>Lectura descriptiva</h3><span>Referencia de trabajo</span></div><ul>{REFERENCES.filter(r=>result.values[r.key]!==undefined).map(r=>{const v=result.values[r.key];return <li key={r.key}><strong>{r.key}:</strong> {v<r.min?r.low:v>r.max?r.high:r.normalText}</li>;})}</ul>{!Object.keys(result.values).length&&<p className="empty-conclusions">Coloca puntos anatómicos para iniciar los cálculos.</p>}</section>
-        <button className="primary download-button" disabled={!imageUrl} onClick={exportPdf}>Descargar informe cefalométrico (PDF)</button><button className="secondary download-button" disabled={!placed} onClick={exportJson}>Descargar datos del análisis (JSON)</button><p className="clinical-note">Apoyo académico para trazado y medición. No constituye diagnóstico autónomo. Confirma puntos, referencias y calibración antes de interpretar. El JSON no incluye la radiografía.</p>
+        <div className="form-field"><label htmlFor="ceph-report-format">Formato del informe</label><select id="ceph-report-format" value={reportFormat} onChange={e=>setReportFormat(e.target.value as "pdf"|"png"|"jpeg")}><option value="pdf">PDF</option><option value="png">PNG</option><option value="jpeg">JPG</option></select></div><button className="primary download-button" disabled={!imageUrl} onClick={exportPdf}>Descargar informe cefalométrico ({reportFormat.toUpperCase()})</button><button className="secondary download-button" disabled={!placed} onClick={exportJson}>Descargar datos del análisis (JSON)</button><p className="clinical-note">Apoyo académico para trazado y medición. No constituye diagnóstico autónomo. Confirma puntos, referencias y calibración antes de interpretar. El JSON no incluye la radiografía.</p>
       </aside>
     </div>
   </section>;
