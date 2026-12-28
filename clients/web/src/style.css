@@ -2560,3 +2560,14 @@ footer,.yomdental-footer{color:var(--yd-muted)}
  .integrated-section h2,.integrated-section h3{break-after:avoid}
  .integrated-section table tr{break-inside:avoid}
 }
+
+.integrated-cover-logos{display:flex;align-items:center;justify-content:space-between;gap:24px;width:100%;margin:0 0 32px}
+.integrated-school-logo{display:flex;align-items:center;justify-content:center;width:170px;height:118px;padding:10px;border:1.5px dashed var(--integrated-accent,#536b77);border-radius:12px;text-align:center;font-size:.72rem;font-weight:750;letter-spacing:.06em;color:#65717b;background:rgba(255,255,255,.55)}
+.integrated-school-logo img{max-width:100%;max-height:100%;object-fit:contain}
+.integrated-app-logo{max-width:190px;max-height:90px;object-fit:contain}
+.school-logo-preview{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+.school-logo-preview img{width:120px;height:90px;object-fit:contain;border:1px solid var(--avis-border,#ddd);border-radius:10px;padding:6px;background:#fff}
+.integrated-section h2{color:var(--integrated-plum,#263744)}
+.integrated-cover{background:var(--integrated-bg,#fff)}
+@media(max-width:600px){.integrated-cover-logos{gap:12px}.integrated-school-logo{width:135px;height:96px}.integrated-app-logo{max-width:130px;max-height:75px}}
+@media print{.integrated-cover-logos{break-inside:avoid}.integrated-school-logo{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
