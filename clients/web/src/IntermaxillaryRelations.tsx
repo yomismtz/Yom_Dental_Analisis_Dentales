@@ -289,6 +289,24 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
     }
     try {
       const photo = canvas.toDataURL("image/jpeg", 0.92);
+      const orderedViews = [activeView, ...ALL_VIEWS.map(view => view.key).filter(key => key !== activeView)];
+      const reportPhotos = await Promise.all(orderedViews.filter(key => images[key]).map(async key => {
+        const current = images[key]!;
+        const dataUrl = key === activeView ? photo : await new Promise<string>((resolve, reject) => {
+          const source = new Image();
+          source.onload = () => {
+            const raster = document.createElement("canvas");
+            raster.width = source.naturalWidth; raster.height = source.naturalHeight;
+            const context = raster.getContext("2d");
+            if (!context) { reject(new Error("No fue posible preparar la fotografía " + current.name)); return; }
+            context.drawImage(source, 0, 0);
+            resolve(raster.toDataURL("image/jpeg", 0.92));
+          };
+          source.onerror = () => reject(new Error("No fue posible incorporar la fotografía " + current.name + " al PDF."));
+          source.src = current.url;
+        });
+        return { label: ALL_VIEWS.find(view => view.key === key)!.label, fileName: current.name, dataUrl, width: current.width, height: current.height };
+      }));
       const imageRows = ALL_VIEWS.map(view => {
         const current = images[view.key];
         return { label: "Fotografía · " + view.label, value: current ? current.name : "Pendiente", reference: current ? current.width + " × " + current.height + " px" : "No cargada" };
@@ -302,6 +320,7 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
         photoDataUrl: photo,
         photoWidth: image.width,
         photoHeight: image.height,
+        photos: reportPhotos,
         horizontalGuides: false,
         points: currentPoints,
         results: [...results, ...imageRows],
