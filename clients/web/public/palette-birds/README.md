@@ -1,16 +1,7 @@
-# Iconos de aves por paleta
+# Aves de las 25 paletas
 
-Sube aquí la imagen del ave que identifica cada paleta. Preferentemente PNG con fondo transparente. Usa estos nombres:
+Esta carpeta contiene las imágenes de referencia de las 25 paletas. Cada imagen está vinculada por nombre y ruta en `clients/web/src/themePalettes.ts`.
 
-- agapornis.png
-- tucan.png
-- pavo_real.png
-- ninfa.png
-- faisan.png
-- quetzal.png
-- guacamaya_roja.png
-- guacamayo_azul.png
-- buho.png
-- colibri.png
+Aves incluidas: Agapornis, Avestruz, Búho real, Buitre, Cardenal, Cisne, Colibrí, Colorín siete colores, Cóndor andino, Cuervo, Faisán, Flamenco, Gallo, Guacamaya roja, Guacamayo azul, Loro cabeza amarilla, Ninfa, Pájaro carpintero, Paloma, Pato ánade, Pavo real, Pelícano, Quetzal, Tángara del paraíso y Tucán.
 
-Mantén el ave centrada y con márgenes similares entre archivos. Esta carpeta es solo para iconos de aves.
+Conserva los nombres de archivo exactos usados en `themePalettes.ts`. Preferentemente PNG con transparencia y el ave centrada. No reemplaces las imágenes de otras aves al agregar nuevos archivos.
