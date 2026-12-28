@@ -8,6 +8,7 @@ import { renderPhotoReportImage } from "./reportImage";
 import { downloadFile } from "./downloadFile";
 import { AVIS_PALETTES, applyAvisPalette, getAvisPalette } from "./themePalettes";
 import { BIRD_PROFILES } from "./birdProfiles";
+import { playBirdCall } from "./birdAudio";
 import Cephalometry from "./Cephalometry";
 import Panoramic from "./Panoramic";
 import ModelAnalysis from "./ModelAnalysis";
@@ -94,9 +95,7 @@ function App() {
     const nextPalette = getAvisPalette(nextId);
     setPaletteId(nextPalette.id);
     setPaletteAudioNotice("");
-    void import("./birdAudio")
-      .then(({ playBirdCall }) => playBirdCall(nextPalette.id))
-      .catch(() => {
+    void playBirdCall(nextPalette.id).catch(() => {
         setPaletteAudioNotice("No fue posible reproducir el canto. Activa el sonido del dispositivo y vuelve a seleccionar la paleta.");
       });
   }
