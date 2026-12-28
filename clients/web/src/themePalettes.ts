@@ -234,9 +234,7 @@ export const AVIS_PALETTES: AvisPalette[] = [
         background: "#F7F4EA", surface: "#FFFFFF", soft: "#D9A43B", border: "#929292",
         text: "#365B43", muted: "#929292",
       },
-    }
-
-
+    },
   {
     id: "avestruz", name: "Avestruz", bird: "🪶",
     birdImage: import.meta.env.BASE_URL + "palette-birds/Avestruz.png",
