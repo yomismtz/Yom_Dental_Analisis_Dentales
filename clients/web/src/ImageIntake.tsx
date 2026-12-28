@@ -131,11 +131,7 @@ export default function ImageIntake({ onChange, label }: Props) {
       const mime = pending.type === "image/png" ? "image/png" : "image/jpeg";
       const blob = await new Promise<Blob>((resolve, reject) => output.toBlob(value => value ? resolve(value) : reject(new Error("No se pudo guardar la imagen.")), mime, 0.96));
       const edited = new File([blob], pending.name.replace(/\.[^.]+$/, "") + "_editada." + (mime === "image/png" ? "png" : "jpg"), { type: mime });
-      const transfer = new DataTransfer();
-      transfer.items.add(edited);
-      const input = document.createElement("input");
-      Object.defineProperty(input, "files", { value: transfer.files });
-      Object.defineProperty(input, "value", { value: "", writable: true });
+      const input = { files: [edited], value: "" };
       onChange({ target: input, currentTarget: input } as unknown as React.ChangeEvent<HTMLInputElement>);
       closeEditor();
     } catch (error) {
