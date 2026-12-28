@@ -263,7 +263,7 @@ export const AVIS_PALETTES: AvisPalette[] = [
     birdImage: import.meta.env.BASE_URL + "palette-birds/Cisne blanco.png",
     clinicLogoImage: import.meta.env.BASE_URL + "palette-logos/Logo Yom Dental con Cisne.png",
     swatches: ["#E9EDF0", "#B8C5CF", "#718A9A", "#F8FAFB", "#D4C8C2", "#A68D85", "#4C6473", "#303C46"],
-    colors: {plum:"#303C46",primary:"#536D7C",accent:"#718A9A",mint:"#F8FAFB",background:"#F8FAFB",surface:"#FFFFFF",soft:"#E9EDF0",border:"#B8C5CF",text:"#303C46",muted:"#536D7C"},
+    colors: {plum:"#303C46",primary:"#536D7C",accent:"#536D7C",mint:"#F8FAFB",background:"#F8FAFB",surface:"#FFFFFF",soft:"#E9EDF0",border:"#B8C5CF",text:"#303C46",muted:"#536D7C"},
   },
   {
     id: "condor", name: "Cóndor andino", bird: "🦅",
