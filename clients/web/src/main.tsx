@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client";
 import "./style.css";
 import { buildPhotoReportPdf, loadAvisLogoDataUrl, loadAvisBirdIconDataUrl, loadAvisBirdWatermarkDataUrl, loadYomDentalLogoDataUrl, loadYomDentalWatermarkDataUrl } from "./pdfReport";
 import { renderPhotoReportImage } from "./reportImage";
+import { downloadFile } from "./downloadFile";
 import { AVIS_PALETTES, applyAvisPalette, getAvisPalette } from "./themePalettes";
 import { BIRD_PROFILES } from "./birdProfiles";
 import Cephalometry from "./Cephalometry";
@@ -424,12 +425,7 @@ function App() {
         extension = reportFormat === "jpeg" ? "jpg" : "png";
       }
 
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = `YomDental_${mode}_reporte.${extension}`;
-      anchor.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+      downloadFile(blob, `YomDental_${mode}_reporte.${extension}`);
       setImageError("");
     } catch (error) {
       setImageError(error instanceof Error ? error.message : "No fue posible generar el reporte.");
@@ -460,12 +456,7 @@ function App() {
       generatedAt: new Date().toISOString(),
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = `YomDental_${mode}_resultados.json`;
-    anchor.click();
-    URL.revokeObjectURL(url);
+    downloadFile(blob, `YomDental_${mode}_resultados.json`);
   }
 
   function navigateModule(next: typeof screen) {
