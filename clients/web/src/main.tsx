@@ -219,16 +219,7 @@ function App() {
   }
 
   function openPhotoAnalysis(nextMode: PhotoMode = "facial_frontal") {
-    clearImage();
-    setMode(nextMode);
-    setPoints({});
-    setSelectedPoint("");
-    setActivePoint("");
-    setVisualValues({});
-    setObservations("");
-    setConclusion("");
-    setStatus("En proceso");
-    setZoom(0.7);
+    if (!imageUrl && Object.keys(points).length === 0 && !fileName) setMode(nextMode);
     setScreen("photo");
   }
 
@@ -478,24 +469,12 @@ function App() {
 
   function navigateModule(next: typeof screen) {
     if (next === screen) return;
-    const labels: Record<typeof screen, string> = {
-      home: "Inicio",
-      photo: "Análisis fotográfico",
-      cephalometry: "Cefalometría",
-      panoramic: "Panorámica",
-      models: "Modelos dentales",
-      age: "Edad dental",
-    };
-    const leavingAnalysis = screen !== "home";
-    if (leavingAnalysis && !window.confirm(`¿Salir de ${labels[screen]} y abrir ${labels[next]}? El trabajo no exportado de este módulo se perderá.`)) return;
-    if (screen === "photo") clearImage();
     void import("./birdAudio").then(({ stopBirdCall }) => stopBirdCall());
     setScreen(next);
   }
 
   function returnHome() {
     void import("./birdAudio").then(({ stopBirdCall }) => stopBirdCall());
-    clearImage();
     setScreen("home");
   }
 
