@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { getAvisPalette } from "./themePalettes";
 import { buildPhotoReportPdf } from "./pdfReport";
+import { downloadFile } from "./downloadFile";
 
 type DentalMethod = "nolla" | "demirjian";
 type Study = "select" | "nolla" | "demirjian" | "cervical" | "greulich" | "fishman";
@@ -180,7 +181,7 @@ export default function DentalAge({onBack}:{onBack:()=>void}){
    generatedAt:new Date(),palette:palette.colors,paletteName:palette.name,reportLabel:"Informe de edad ósea",pdfTypeface:"helvetica"
   });
   const blob=new Blob([new Uint8Array(bytes)],{type:"application/pdf"});
-  const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="YomDental_Greulich_Pyle.pdf";a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1500);
+  downloadFile(blob,"YomDental_Greulich_Pyle.pdf");
  }
  function exportReport(){
   const paletteId = "colibri";
@@ -190,7 +191,7 @@ export default function DentalAge({onBack}:{onBack:()=>void}){
    ...(study==="greulich"?{carpal:{method:"Greulich y Pyle",side:carpalSide,sexReference:sex,closestAtlasStandard:gpPlate||null,manuallyRecordedBoneAge:gpAge||null,comparisonRegistered:gpConfirmed,imageIncluded:Boolean(carpalImage),observations:gpNotes,interpretation:"La edad ósea se registra según la lámina del atlas seleccionada por el profesional. No equivale a edad cronológica ni constituye una lectura automática de la radiografía."}}:{}),
    ...(study==="fishman"?{carpal:{method:"Fishman",side:carpalSide,indicators:FISHMAN.map(([id,description],i)=>({id,description,status:fishman[String(i+1)]||"No evaluado"})),highestObservedIndicator:highestFishman||null,imageIncluded:Boolean(carpalImage),observations:carpalNotes,interpretation:"El SMI más alto registrado describe maduración esquelética; no equivale por sí mismo a edad cronológica."}}:{}),
    ...(study==="cervical"?{cervical:{method:"CVM · Baccetti/Franchi/McNamara",stage:inferCvmStage(cervicalMorphology)||null,vertebralMorphology:cervicalMorphology,professionalStage:cervicalStage||null,imageIncluded:Boolean(cervicalImage),observations:cervicalNotes,interpretation:"El CVM clasifica maduración esquelética cervical en seis estadios; no calcula una edad ósea numérica ni edad cronológica."}}:{}),createdAt:new Date().toISOString()};
-  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="YomDental_Edad_y_Maduracion.json";a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1500);
+  downloadFile(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),"YomDental_Edad_y_Maduracion.json");
  }
  return <section className="analysis-page">
   {String(study)==="select"?<>
