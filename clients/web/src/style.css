@@ -2571,3 +2571,157 @@ footer,.yomdental-footer{color:var(--yd-muted)}
 .integrated-cover{background:var(--integrated-bg,#fff)}
 @media(max-width:600px){.integrated-cover-logos{gap:12px}.integrated-school-logo{width:135px;height:96px}.integrated-app-logo{max-width:130px;max-height:75px}}
 @media print{.integrated-cover-logos{break-inside:avoid}.integrated-school-logo{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+
+/* FASE 10 · Adaptabilidad universal, responsive y ergonomía */
+:root {
+  color-scheme: light;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(76px + env(safe-area-inset-top, 0px));
+}
+html, body, #root { width: 100%; min-width: 0; min-height: 100%; }
+html { overflow-x: clip; }
+body {
+  min-width: 0;
+  overflow-x: clip;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+#root, main, .shell, .analysis-page, .workspace, .panel,
+.integrated-page, .integrated-document, .modules-section { min-width: 0; max-width: 100%; }
+.shell {
+  width: 100%;
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+  padding-bottom: max(32px, env(safe-area-inset-bottom, 0px));
+}
+img, video, svg { max-width: 100%; }
+button, input, select, textarea { max-width: 100%; }
+button, .upload-control, .module-nav-link, .module-nav-home,
+.point-chip, .small-button {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select, textarea {
+  min-height: 44px;
+  min-width: 0;
+  font: inherit;
+  font-size: max(16px, 1em);
+}
+textarea { width: 100%; }
+:focus-visible { scroll-margin-block: 90px; }
+.grid, .workspace, .visual-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.workspace > *, .grid > *, .visual-grid > *, .panel > * { min-width: 0; }
+.module-navigation {
+  top: env(safe-area-inset-top, 0px);
+  max-width: 100%;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.module-navigation > * { flex-shrink: 0; }
+.module-nav-link, .module-nav-home { min-height: 44px; }
+.table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.table-wrap table { min-width: 520px; }
+.table-wrap th, .table-wrap td { overflow-wrap: anywhere; }
+.image-viewport {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  max-height: min(66vh, 760px);
+  max-height: min(66dvh, 760px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+}
+.image-viewport canvas {
+  display: block;
+  max-width: none;
+  height: auto;
+  flex: 0 0 auto;
+  touch-action: pan-x pan-y;
+}
+.image-empty { width: 100%; min-width: 0; }
+.file-meta, .point-actions, .panel-heading, .analysis-heading,
+.integrated-file, .integrated-cover-logos { min-width: 0; flex-wrap: wrap; }
+.file-meta strong, .integrated-file > div, .analysis-heading > div { min-width: 0; overflow-wrap: anywhere; }
+.module-card, .panel, .guide, .automatic-conclusions,
+.integrated-document, .integrated-section { overflow-wrap: anywhere; }
+.module-card button, .point-actions button { max-width: 100%; }
+@supports (height: 100dvh) {
+  .image-viewport { max-height: min(66dvh, 760px); }
+}
+@media (max-width: 900px) {
+  .shell { padding-top: max(12px, env(safe-area-inset-top, 0px)); }
+  .workspace, .grid { grid-template-columns: minmax(0, 1fr); }
+  .analysis-page { margin-top: 22px; }
+  .analysis-heading { align-items: flex-start; flex-direction: column; }
+  .module-card { min-height: 0; }
+  .panel { padding: clamp(13px, 3vw, 20px); }
+}
+@media (max-width: 600px) {
+  .shell {
+    padding-left: max(10px, env(safe-area-inset-left, 0px));
+    padding-right: max(10px, env(safe-area-inset-right, 0px));
+    padding-bottom: max(28px, env(safe-area-inset-bottom, 0px));
+  }
+  .topbar { width: 100%; align-items: stretch; gap: 10px; }
+  .topbar-actions { width: 100%; justify-content: flex-start; gap: 8px; }
+  .palette-control { width: 100%; min-width: 0; flex-wrap: wrap; }
+  .palette-control select { flex: 1 1 150px; min-width: 0; width: 100%; }
+  .hero { padding: 24px 4px 20px; }
+  .hero-slogan { font-size: clamp(24px, 7vw, 34px); overflow-wrap: anywhere; }
+  .hero-description { font-size: 14px; }
+  .module-card { padding: 18px; }
+  .module-card h2 { font-size: clamp(18px, 5vw, 21px); }
+  .analysis-heading h1 { font-size: clamp(26px, 8vw, 36px); overflow-wrap: anywhere; }
+  .mode-row { padding: 12px; }
+  .panel { padding: 13px; }
+  .panel-heading { flex-direction: column; }
+  .visual-grid { grid-template-columns: minmax(0, 1fr); }
+  .point-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .point-actions button { width: 100%; min-width: 0; padding-inline: 8px; }
+  .point-progress { grid-column: 1 / -1; margin: 0; }
+  .module-navigation {
+    width: calc(100% + 2px);
+    margin-left: -1px;
+    border-radius: 12px;
+    padding: 7px;
+  }
+  .module-nav-link, .module-nav-home { min-height: 44px; padding: 8px 11px; }
+  .integrated-cover { min-height: 0; padding: 24px 12px; }
+  .integrated-cover-logos { flex-wrap: wrap; justify-content: flex-start; }
+  .integrated-school-logo { width: min(42vw, 145px); }
+  .integrated-app-logo { max-width: min(42vw, 145px); }
+  .integrated-document { padding: 14px; }
+}
+@media (max-width: 360px) {
+  .shell { padding-left: 8px; padding-right: 8px; }
+  .brand-copy strong { font-size: 16px; }
+  .brand-copy small { font-size: 8px; }
+  .point-actions { grid-template-columns: minmax(0, 1fr); }
+  .integrated-school-logo, .integrated-app-logo { width: 100%; max-width: 100%; }
+}
+@media (min-width: 1200px) {
+  .workspace { grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); }
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .hero { padding-top: 16px; padding-bottom: 14px; }
+  .hero-logo { max-height: 100px; }
+  .image-viewport { max-height: 58dvh; min-height: 160px; }
+  .module-navigation { margin-bottom: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
