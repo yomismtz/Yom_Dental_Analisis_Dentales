@@ -67,5 +67,45 @@ export const BIRD_PROFILES: Record<PaletteId, BirdProfile> = {
   cuervo: {
     scientificName: "Corvus · cuervos",
     description: "Varias especies de córvidos destacan por resolver problemas, recordar situaciones y utilizar herramientas; sus capacidades varían según la especie. Su capacidad para resolver problemas inspira el razonamiento clínico: medir es solo el inicio; después hay que interpretar datos, contexto y objetivos del tratamiento.",
+  },,
+  avestruz: {
+    scientificName: "Struthio camelus · avestruz común",
+    description: "Es el ave viviente de mayor tamaño y está adaptada para correr: sus patas largas y fuertes soportan gran parte de su locomoción. Su anatomía permite hablar de adaptación estructural y función. En el análisis craneofacial también se estudian proporciones y relaciones, evitando interpretar una estructura de forma aislada.",
+  },
+  buitre: {
+    scientificName: "Accipitridae / Cathartidae · buitres",
+    description: "El nombre buitre agrupa aves carroñeras de distintas familias. Suelen aprovechar corrientes de aire para planear y localizar alimento con una combinación de visión y olfato, según el grupo. Su diversidad recuerda que una misma función puede resolverse con adaptaciones distintas; en clínica, patrones similares pueden tener causas y abordajes diferentes.",
+  },
+  cardenal: {
+    scientificName: "Cardinalis cardinalis · cardenal norteño",
+    description: "El macho presenta un plumaje rojo intenso y una cresta característica; la hembra suele mostrar tonos más discretos. Esta variación visible permite introducir el dimorfismo sexual y la variabilidad individual. En cefalometría, las referencias deben interpretarse considerando edad, sexo, crecimiento y características del paciente.",
+  },
+  cisne: {
+    scientificName: "Cygnus olor · cisne vulgar",
+    description: "Su cuello largo y flexible y sus patas palmeadas están relacionados con su desplazamiento y alimentación en ambientes acuáticos. La relación entre forma y función es una buena analogía para estudiar el sistema estomatognático: posición, movilidad y coordinación de las estructuras participan en funciones como masticación, deglución y habla.",
+  },
+  condor: {
+    scientificName: "Vultur gryphus · cóndor andino",
+    description: "Es un gran planeador de los Andes. Aprovecha corrientes térmicas para recorrer largas distancias con poco aleteo y posee una envergadura muy amplia. Su capacidad de aprovechar el entorno ilustra la importancia del contexto. En el diagnóstico ortodóncico, las mediciones se interpretan junto con el crecimiento, la función y el perfil facial.",
+  },
+  loro_cabeza_amarilla: {
+    scientificName: "Amazona oratrix · loro de cabeza amarilla",
+    description: "Este loro destaca por la coloración amarilla de la cabeza y por su pico fuerte y curvo, útil para manipular alimentos. Sus patas también participan en la sujeción. La coordinación de varias estructuras para una tarea recuerda que la función oral depende de dientes, músculos, articulaciones y tejidos blandos trabajando de manera integrada.",
+  },
+  paloma: {
+    scientificName: "Columba livia · paloma bravía",
+    description: "Está adaptada al vuelo y a la vida en ambientes variados. Su orientación combina referencias visuales y otros mecanismos sensoriales. Esto permite hablar de referencias espaciales: en cefalometría, los puntos y planos sirven como sistema de orientación para describir relaciones, pero su selección y trazado deben ser consistentes.",
+  },
+  pato_anade: {
+    scientificName: "Anas platyrhynchos · ánade real",
+    description: "El ánade real tiene patas palmeadas que facilitan la natación y un pico adaptado para filtrar y recoger alimento. Sus estructuras responden a demandas funcionales concretas. En odontología, la forma de las arcadas y las relaciones oclusales se valoran junto con hábitos y funciones, no únicamente por su apariencia.",
+  },
+  pelicano: {
+    scientificName: "Pelecanus spp. · pelícanos",
+    description: "Su pico largo incorpora una bolsa gular extensible que ayuda a capturar y retener peces. Es un ejemplo de especialización morfológica relacionada con la alimentación. En el sistema estomatognático, las estructuras también cumplen funciones coordinadas; por eso el análisis debe integrar anatomía, oclusión y función.",
+  },
+  pajaro_carpintero: {
+    scientificName: "Picidae · pájaros carpinteros",
+    description: "Sus patas y cola rígida le ayudan a sujetarse a los troncos mientras busca alimento. El cráneo y otras estructuras están adaptados para soportar la actividad repetida de picoteo. Esta especialización permite conversar sobre adaptación y biomecánica; en ortodoncia, las fuerzas y su dirección son relevantes para comprender la respuesta de los tejidos.",
   },
 };
