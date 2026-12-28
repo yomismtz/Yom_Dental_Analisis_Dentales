@@ -54,6 +54,7 @@ const FONT_FAMILIES = [
 
 function App() {
   const [screen, setScreen] = useState<"home" | "photo" | "cephalometry" | "panoramic" | "models" | "age">("home");
+  const [visitedModules, setVisitedModules] = useState<Set<"cephalometry" | "panoramic" | "models" | "age">>(() => new Set());
   const [mode, setMode] = useState<PhotoMode>("facial_frontal");
   const [imageUrl, setImageUrl] = useState("");
   const [fileName, setFileName] = useState("");
@@ -220,7 +221,7 @@ function App() {
 
   function openPhotoAnalysis(nextMode: PhotoMode = "facial_frontal") {
     if (!imageUrl && Object.keys(points).length === 0 && !fileName) setMode(nextMode);
-    setScreen("photo");
+    navigateModule("photo");
   }
 
   function changeMode(nextMode: PhotoMode) {
@@ -469,6 +470,9 @@ function App() {
 
   function navigateModule(next: typeof screen) {
     if (next === screen) return;
+    if (next === "cephalometry" || next === "panoramic" || next === "models" || next === "age") {
+      setVisitedModules((previous) => new Set(previous).add(next));
+    }
     void import("./birdAudio").then(({ stopBirdCall }) => stopBirdCall());
     setScreen(next);
   }
@@ -619,7 +623,7 @@ function App() {
       )}
       {paletteAudioNotice && <p className="audio-notice" role="status">{paletteAudioNotice}</p>}
 
-      {screen === "home" ? (
+      {screen === "home" && (
         <>
           <section className="hero">
             <img className="hero-logo" src="/Logotipo Yom Dental con Colibrí.png" alt="Yom Dental: Análisis Dentales" />
@@ -651,7 +655,7 @@ function App() {
                 <div className="module-card-top"><span className="module-symbol" aria-hidden="true">⌖</span><span className="module-number">01</span></div>
                 <h2>Radiografía lateral</h2>
                 <p>Trazado de Steiner, puntos anatómicos, mediciones angulares y calibración para SL y SE.</p>
-                <button className="primary" onClick={() => setScreen("cephalometry")}>Abrir análisis lateral <span aria-hidden="true">→</span></button>
+                <button className="primary" onClick={() => navigateModule("cephalometry")}>Abrir análisis lateral <span aria-hidden="true">→</span></button>
               </article>
               <article className="module-card module-card-active">
                 <div className="module-card-top"><span className="module-symbol" aria-hidden="true">◎</span><span className="module-number">02</span></div>
@@ -663,33 +667,45 @@ function App() {
                 <div className="module-card-top"><span className="module-symbol" aria-hidden="true">▤</span><span className="module-number">03</span></div>
                 <h2>Panorámica</h2>
                 <p>Formulario sistemático y trazado de Levandoski para la valoración radiográfica.</p>
-                <button className="primary" onClick={() => setScreen("panoramic")}>Abrir análisis panorámico <span aria-hidden="true">→</span></button>
+                <button className="primary" onClick={() => navigateModule("panoramic")}>Abrir análisis panorámico <span aria-hidden="true">→</span></button>
               </article>
               <article className="module-card module-card-active">
                 <div className="module-card-top"><span className="module-symbol" aria-hidden="true">◇</span><span className="module-number">04</span></div>
                 <h2>Modelos dentales</h2>
                 <p>Little, Moyers, Tanaka-Johnston, Carey y relaciones intermaxilares. Carga de las 11 vistas y reportes.</p>
-                <button className="primary" onClick={() => setScreen("models")}>Abrir análisis de modelos <span aria-hidden="true">→</span></button>
+                <button className="primary" onClick={() => navigateModule("models")}>Abrir análisis de modelos <span aria-hidden="true">→</span></button>
               </article>
               <article className="module-card module-card-active">
                 <div className="module-card-top"><span className="module-symbol" aria-hidden="true">◷</span><span className="module-number">05</span></div>
                 <h2>Edad dental</h2>
                 <p>Registro de maduración dental mediante los métodos de Nolla y Demirjian.</p>
-                <button className="primary" onClick={() => setScreen("age")}>Abrir análisis de edad <span aria-hidden="true">→</span></button>
+                <button className="primary" onClick={() => navigateModule("age")}>Abrir análisis de edad <span aria-hidden="true">→</span></button>
               </article>
             </div>
           </section>
           <footer className="home-footer">Versión web de prueba. Utiliza fotografías ficticias o desidentificadas.</footer>
-        </>
-      ) : screen === "cephalometry" ? (
-        <Cephalometry onBack={returnHome} pdfTypeface={pdfTypeface} />
-      ) : screen === "panoramic" ? (
-        <Panoramic onBack={returnHome} pdfTypeface={pdfTypeface} />
-      ) : screen === "models" ? (
-        <ModelAnalysis onBack={returnHome} paletteId={paletteId} pdfTypeface={pdfTypeface} />
-      ) : screen === "age" ? (
-        <DentalAge onBack={returnHome} />
-      ) : (
+        </>)}
+      {visitedModules.has("cephalometry") && (
+        <div hidden={screen !== "cephalometry"}>
+          <Cephalometry onBack={returnHome} pdfTypeface={pdfTypeface} />
+        </div>
+      )}
+      {visitedModules.has("panoramic") && (
+        <div hidden={screen !== "panoramic"}>
+          <Panoramic onBack={returnHome} pdfTypeface={pdfTypeface} />
+        </div>
+      )}
+      {visitedModules.has("models") && (
+        <div hidden={screen !== "models"}>
+          <ModelAnalysis onBack={returnHome} paletteId={paletteId} pdfTypeface={pdfTypeface} />
+        </div>
+      )}
+      {visitedModules.has("age") && (
+        <div hidden={screen !== "age"}>
+          <DentalAge onBack={returnHome} />
+        </div>
+      )}
+      <div hidden={screen !== "photo"}>
         <section className="analysis-page">
           <div className="analysis-heading">
             <div>
@@ -815,7 +831,7 @@ function App() {
             </aside>
           </div>
         </section>
-      )}
+      </div>
       <footer className="yomdental-footer">
         <strong>YomDental</strong> · Este sistema fue generado por la Dra. Yomira Salgado Martínez
         <span>Cirujano Dentista · Especialidad en Ortodoncia · Maestría en Ciencias Odontológicas · Doctorado en Educación</span>
