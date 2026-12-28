@@ -5,6 +5,14 @@ on:
   push:
     branches:
       - feature/avis-multiplatform-local
+      - 'fix/**'
+    paths:
+      - "clients/android/**"
+      - "clients/web/**"
+      - ".github/workflows/build-android-apk.yml"
+  pull_request:
+    branches:
+      - feature/avis-multiplatform-local
     paths:
       - "clients/android/**"
       - "clients/web/**"
@@ -48,6 +56,8 @@ jobs:
       - name: Build debug APK
         working-directory: clients/android/android
         run: ./gradlew assembleDebug
+      - name: Verify APK
+        run: test -s clients/android/android/app/build/outputs/apk/debug/app-debug.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
