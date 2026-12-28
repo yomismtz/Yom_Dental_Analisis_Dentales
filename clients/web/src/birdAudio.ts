@@ -82,6 +82,16 @@ const FILE_AUDIO: Partial<Record<PaletteId, string>> = {
   colorin_siete_colores: "Colorin.mp3",
   flamenco: "Flamingo.mp3",
   tangara_paraiso: "Tángara del paraíso.mp3",
+  avestruz: "avestruz.m4a",
+  buitre: "Buitre.m4a",
+  cardenal: "Cardenal.m4a",
+  cisne: "Cisne.m4a",
+  condor: "Condor.m4a",
+  loro_cabeza_amarilla: "Loro cabeza amarilla.m4a",
+  paloma: "Paloma.m4a",
+  pato_anade: "Pato anade.mp3",
+  pelicano: "pelicano.m4a",
+  pajaro_carpintero: "Pajaro carpintero.m4a",
 };
 
 function getContext(): AudioContext {
@@ -156,7 +166,7 @@ export async function playBirdCall(paletteId: PaletteId): Promise<void> {
   }
 
   if (file) {
-    const audio = new Audio(`${import.meta.env.BASE_URL}palette-sounds/${encodeURIComponent(file)}`);
+    const audio = new Audio(new URL(`./audioParts/${file}`, import.meta.url).href);
     audio.preload = "auto";
     activeFileAudio = audio;
     try {
