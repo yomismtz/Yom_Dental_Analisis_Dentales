@@ -158,8 +158,8 @@ export default function ImageIntake({ onChange, label }: Props) {
 
   return <>
     <div className="image-intake-actions">
-      <button type="button" className="primary" onClick={openCamera}>📷 Tomar fotografía</button>
-      <button type="button" className="secondary" onClick={() => galleryInput.current?.click()}>▧ Elegir de galería</button>
+      <button type="button" className="primary" aria-label={`Tomar fotografía para ${label}`} onClick={openCamera}>📷 Tomar fotografía</button>
+      <button type="button" className="secondary" aria-label={`Elegir imagen para ${label}`} onClick={() => galleryInput.current?.click()}>▧ Elegir de galería</button>
       <input ref={cameraInput} type="file" accept="image/*" capture="environment" hidden onChange={e => { const f=e.target.files?.[0]; if(f)openEditor(f); e.currentTarget.value=""; }} />
       <input ref={galleryInput} type="file" accept="image/*" hidden onChange={e => { const f=e.target.files?.[0]; if(f)openEditor(f); e.currentTarget.value=""; }} />
     </div>
