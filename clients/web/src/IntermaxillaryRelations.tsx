@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import ImageIntake from "./ImageIntake";
 import { buildPhotoReportPdf, loadAvisLogoDataUrl, loadAvisBirdIconDataUrl, loadAvisBirdWatermarkDataUrl, loadYomDentalLogoDataUrl, loadYomDentalWatermarkDataUrl } from "./pdfReport";
 import { getAvisPalette } from "./themePalettes";
 
@@ -432,7 +433,7 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
           <div className="visual-grid">
             {group.items.map(view => <label className="visual-field" key={view.key}>
               <span>{view.label}</span>
-              <input type="file" accept="image/*" onChange={event => loadImage(view.key, event)} />
+              <ImageIntake label={view.label} onChange={event => loadImage(view.key, event)} />
               <small className="clinical-note">{images[view.key] ? "✓ " + images[view.key]!.name + " · " + images[view.key]!.width + " × " + images[view.key]!.height + " px" : "Fotografía pendiente"}</small>
             </label>)}
           </div>
