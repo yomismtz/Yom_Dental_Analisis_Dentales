@@ -16,10 +16,11 @@ function photoFingerprints(image: HTMLImageElement): string[] {
     const quarterTurn = angle % 180 !== 0;
     const width = quarterTurn ? image.naturalHeight : image.naturalWidth;
     const height = quarterTurn ? image.naturalWidth : image.naturalHeight;
-    const rotated = document.createElement("canvas"); rotated.width = width; rotated.height = height;
+    const rotated = document.createElement("canvas"); rotated.width = 128; rotated.height = 128;
     const rctx = rotated.getContext("2d"); if (!rctx) continue;
-    rctx.translate(width / 2, height / 2); rctx.rotate(angle * Math.PI / 180);
-    rctx.drawImage(image, -image.naturalWidth / 2, -image.naturalHeight / 2);
+    const scale = Math.min(116 / width, 116 / height);
+    rctx.translate(64, 64); rctx.rotate(angle * Math.PI / 180);
+    rctx.drawImage(image, -image.naturalWidth * scale / 2, -image.naturalHeight * scale / 2, image.naturalWidth * scale, image.naturalHeight * scale);
     const sample = document.createElement("canvas"); sample.width = 9; sample.height = 8;
     const ctx = sample.getContext("2d", { willReadFrequently: true }); if (!ctx) continue;
     ctx.drawImage(rotated, 0, 0, 9, 8);
@@ -38,7 +39,7 @@ function photoFingerprints(image: HTMLImageElement): string[] {
 function similarFingerprint(a: string[], b: string[]): boolean {
   return a.some(left => b.some(right => {
     let distance = 0; for (let i = 0; i < Math.min(left.length, right.length); i++) if (left[i] !== right[i]) distance++;
-    return left.length === 64 && right.length === 64 && distance <= 5;
+    return left.length === 64 && right.length === 64 && distance <= 3;
   }));
 }
 type ImageMap = Partial<Record<ViewKey, ImageInfo>>;
