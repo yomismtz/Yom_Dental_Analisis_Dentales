@@ -13,7 +13,17 @@ export type PaletteId =
   | "flamenco"
   | "tangara_paraiso"
   | "gallo"
-  | "cuervo";
+  | "cuervo"
+  | "avestruz"
+  | "buitre"
+  | "cardenal"
+  | "cisne"
+  | "condor"
+  | "loro_cabeza_amarilla"
+  | "paloma"
+  | "pato_anade"
+  | "pelicano"
+  | "pajaro_carpintero";
 
 export type PaletteColors = {
   plum: string;
@@ -226,6 +236,77 @@ export const AVIS_PALETTES: AvisPalette[] = [
       },
     }
 
+
+  {
+    id: "avestruz", name: "Avestruz", bird: "🪶",
+    birdImage: import.meta.env.BASE_URL + "palette-birds/Avestruz.png",
+    clinicLogoImage: import.meta.env.BASE_URL + "palette-logos/Yom_Dental_Avestruz.png",
+    swatches: ["#6F5848", "#A88A72", "#D9C8B3", "#F7F3EC", "#B7A18C", "#526D63", "#3E3029", "#D8B65C"],
+    colors: {plum:"#3E3029",primary:"#6F5848",accent:"#8A6A51",mint:"#F7F3EC",background:"#F7F3EC",surface:"#FFFFFF",soft:"#D9C8B3",border:"#A88A72",text:"#30251F",muted:"#655044"},
+  },
+  {
+    id: "buitre", name: "Buitre", bird: "🦅",
+    birdImage: import.meta.env.BASE_URL + "palette-birds/Buitre.png",
+    clinicLogoImage: import.meta.env.BASE_URL + "palette-logos/Logo dental Yom buitre.png",
+    swatches: ["#4B4650", "#77717D", "#B7AEB3", "#F4F1EE", "#8C7770", "#A54D3F", "#D1B98B", "#29262D"],
+    colors: {plum:"#29262D",primary:"#4B4650",accent:"#8C5146",mint:"#F4F1EE",background:"#F4F1EE",surface:"#FFFFFF",soft:"#D1B98B",border:"#B7AEB3",text:"#29262D",muted:"#62565B"},
+  },
+  {
+    id: "cardenal", name: "Cardenal", bird: "🐦",
+    birdImage: import.meta.env.BASE_URL + "palette-birds/Cardenal rojo sobre rama verde.png",
+    clinicLogoImage: import.meta.env.BASE_URL + "palette-logos/Logotipo Yom Dental Cardenal.png",
+    swatches: ["#B52232", "#7B1E2B", "#315D42", "#E8E2D2", "#D5A44D", "#F4F0E8", "#426B55", "#38272A"],
+    colors: {plum:"#38272A",primary:"#9D2634",accent:"#315D42",mint:"#F4F0E8",background:"#F4F0E8",surface:"#FFFFFF",soft:"#E8E2D2",border:"#A88C75",text:"#38272A",muted:"#5F463F"},
+  },
+  {
+    id: "cisne", name: "Cisne", bird: "🦢",
+    birdImage: import.meta.env.BASE_URL + "palette-birds/Cisne blanco.png",
+    clinicLogoImage: import.meta.env.BASE_URL + "palette-logos/Logo Yom Dental con Cisne.png",
+    swatches: ["#E9EDF0", "#B8C5CF", "#718A9A", "#F8FAFB", "#D4C8C2", "#A68D85", "#4C6473", "#303C46"],
+    colors: {plum:"#303C46",primary:"#536D7C",accent:"#718A9A",mint:"#F8FAFB",background:"#F8FAFB",surface:"#FFFFFF",soft:"#E9EDF0",border:"#B8C5CF",text:"#303C46",muted:"#536D7C"},
+  },
+  {
+    id: "condor", name: "Cóndor andino", bird: "🦅",
+    birdImage: import.meta.env.BASE_URL + "palette-birds/Cóndor Andino.png",
+    clinicLogoImage: import.meta.env.BASE_URL + "palette-logos/Logo Yom Dental con cóndor andino.png",
+    swatches: ["#34343A", "#5B5960", "#A9A5A0", "#F1EEE8", "#9A5A43", "#C79B62", "#6F7778", "#28272B"],
+    colors: {plum:"#28272B",primary:"#49474D",accent:"#9A5A43",mint:"#F1EEE8",background:"#F1EEE8",surface:"#FFFFFF",soft:"#C79B62",border:"#A9A5A0",text:"#28272B",muted:"#5B5960"},
+  },
+  {
+    id: "loro_cabeza_amarilla", name: "Loro cabeza amarilla", bird: "🦜",
+    birdImage: import.meta.env.BASE_URL + "palette-birds/Loro cabeza amarilla.png",
+    clinicLogoImage: import.meta.env.BASE_URL + "palette-logos/Logotipo Yom Dental Loro.png",
+    swatches: ["#26734B", "#F0C83D", "#2877A8", "#F7F4E8", "#D95B3E", "#75A65A", "#174B3A", "#30352D"],
+    colors: {plum:"#174B3A",primary:"#26734B",accent:"#2877A8",mint:"#F7F4E8",background:"#F7F4E8",surface:"#FFFFFF",soft:"#E7DDAF",border:"#75A65A",text:"#173C30",muted:"#3F684F"},
+  },
+  {
+    id: "paloma", name: "Paloma", bird: "🕊️",
+    birdImage: import.meta.env.BASE_URL + "palette-birds/Paloma lavanda sobre rama verde.png",
+    clinicLogoImage: import.meta.env.BASE_URL + "palette-logos/Logotipo Yom Dental Paloma.png",
+    swatches: ["#8D7BA8", "#B8A9C8", "#D9D2E2", "#F7F5F8", "#8FA58B", "#5E7661", "#C8B9AA", "#443B50"],
+    colors: {plum:"#443B50",primary:"#75618D",accent:"#5E7661",mint:"#F7F5F8",background:"#F7F5F8",surface:"#FFFFFF",soft:"#D9D2E2",border:"#B8A9C8",text:"#443B50",muted:"#655A70"},
+  },
+  {
+    id: "pato_anade", name: "Pato ánade", bird: "🦆",
+    birdImage: import.meta.env.BASE_URL + "palette-birds/Pato ánade.png",
+    clinicLogoImage: import.meta.env.BASE_URL + "palette-logos/Logo Yom Dental Pato aande.png",
+    swatches: ["#315B4B", "#80623E", "#B68B50", "#F5F0E5", "#477D88", "#B8A88B", "#293D35", "#D3C9B7"],
+    colors: {plum:"#293D35",primary:"#315B4B",accent:"#477D88",mint:"#F5F0E5",background:"#F5F0E5",surface:"#FFFFFF",soft:"#D3C9B7",border:"#B8A88B",text:"#293D35",muted:"#526B5C"},
+  },
+  {
+    id: "pelicano", name: "Pelícano", bird: "🐦",
+    birdImage: import.meta.env.BASE_URL + "palette-birds/Pelícano.png",
+    clinicLogoImage: import.meta.env.BASE_URL + "palette-logos/Logotipo Yom Dental con pelícano multicolor.png",
+    swatches: ["#4E7184", "#86A9B8", "#D7E2E5", "#F6F7F4", "#D18A67", "#A9B5A0", "#354B5A", "#C8B69B"],
+    colors: {plum:"#354B5A",primary:"#4E7184",accent:"#A85E42",mint:"#F6F7F4",background:"#F6F7F4",surface:"#FFFFFF",soft:"#D7E2E5",border:"#86A9B8",text:"#354B5A",muted:"#536E7D"},
+  },
+  {
+    id: "pajaro_carpintero", name: "Pájaro carpintero", bird: "🐦",
+    birdImage: import.meta.env.BASE_URL + "palette-birds/Pájaro Carpintero en el Tronco.png",
+    clinicLogoImage: import.meta.env.BASE_URL + "palette-logos/Logotipo Yom Dental pájaro carpintero.png",
+    swatches: ["#B83232", "#8E242B", "#252B2A", "#F2EEE5", "#D5B47A", "#607C58", "#4A3830", "#D9D2C4"],
+    colors: {plum:"#302522",primary:"#A72E32",accent:"#607C58",mint:"#F2EEE5",background:"#F2EEE5",surface:"#FFFFFF",soft:"#D9D2C4",border:"#A98A67",text:"#302522",muted:"#60483B"},
+  },
 ];
 
 export function getAvisPalette(id: string): AvisPalette {
