@@ -59,6 +59,11 @@ type AudioContextWithWebkit = typeof window & { webkitAudioContext?: typeof Audi
 let audioContext: AudioContext | null = null;
 let spriteBufferPromise: Promise<AudioBuffer> | null = null;
 const fileBuffers = new Map<string, Promise<AudioBuffer>>();
+const AUDIO_FILE_URLS = import.meta.glob("./audioParts/*.{mp3,m4a}", {
+  eager: true,
+  query: "?url",
+  import: "default",
+}) as Record<string, string>;
 let activeSource: AudioBufferSourceNode | null = null;
 let playbackRequest = 0;
 
@@ -91,7 +96,9 @@ function getSpriteBuffer(context: AudioContext): Promise<AudioBuffer> {
 function getFileBuffer(context: AudioContext, file: string): Promise<AudioBuffer> {
   const cached = fileBuffers.get(file);
   if (cached) return cached;
-  const pending = fetch(new URL(`./audioParts/${file}`, import.meta.url))
+  const audioUrl = AUDIO_FILE_URLS[`./audioParts/${file}`];
+  if (!audioUrl) return Promise.reject(new Error(`No se encontró el audio local: ${file}`));
+  const pending = fetch(audioUrl)
     .then((response) => {
       if (!response.ok) throw new Error(`No se pudo cargar el audio: ${file}`);
       return response.arrayBuffer();
