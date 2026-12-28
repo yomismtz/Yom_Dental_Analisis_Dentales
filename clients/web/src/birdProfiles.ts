@@ -67,7 +67,7 @@ export const BIRD_PROFILES: Record<PaletteId, BirdProfile> = {
   cuervo: {
     scientificName: "Corvus · cuervos",
     description: "Varias especies de córvidos destacan por resolver problemas, recordar situaciones y utilizar herramientas; sus capacidades varían según la especie. Su capacidad para resolver problemas inspira el razonamiento clínico: medir es solo el inicio; después hay que interpretar datos, contexto y objetivos del tratamiento.",
-  },,
+  },
   avestruz: {
     scientificName: "Struthio camelus · avestruz común",
     description: "Es el ave viviente de mayor tamaño y está adaptada para correr: sus patas largas y fuertes soportan gran parte de su locomoción. Su anatomía permite hablar de adaptación estructural y función. En el análisis craneofacial también se estudian proporciones y relaciones, evitando interpretar una estructura de forma aislada.",
