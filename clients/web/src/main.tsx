@@ -693,7 +693,7 @@ function App() {
       )}
       {visitedModules.has("age") && (
         <div hidden={screen !== "age"}>
-          <DentalAge onBack={returnHome} />
+          <DentalAge onBack={returnHome} paletteId={paletteId} />
         </div>
       )}
       <div hidden={screen !== "photo"}>
