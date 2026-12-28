@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { buildPhotoReportPdf, loadAvisLogoDataUrl, loadAvisBirdIconDataUrl, loadAvisBirdWatermarkDataUrl, loadYomDentalLogoDataUrl, loadYomDentalWatermarkDataUrl } from "./pdfReport";
 import { getAvisPalette } from "./themePalettes";
+import { downloadFile } from "./downloadFile";
 import IntermaxillaryRelations from "./IntermaxillaryRelations";
 import { careySpaceAnalysis, classifySpaceRange, littleIrregularityIndex, moyers75Prediction, pixelsPerMillimeter, pixelsToMillimeters, polylineLength, tanakaJohnstonPrediction } from "./modelGeometry";
 
@@ -203,7 +204,7 @@ export default function ModelAnalysis({onBack,paletteId,pdfTypeface="helvetica"}
  const canExport=Object.values(images).some(Boolean);
  function exportJson(){
   const payload={application:"Yom Dental · Análisis Dentales",analysis:method,images:Object.fromEntries(Object.entries(images).map(([k,v])=>[k,v?{name:v.name,width:v.width,height:v.height}:null])),points,traces,sex,calibration,results:{little,carey,mixed},observations,conclusion,generatedAt:new Date().toISOString(),limitations:"La calibración es opcional. Sin calibración, Little y Carey expresan mediciones geométricas en píxeles relativos. En Moyers y Tanaka-Johnston se muestran medidas observadas en píxeles, pero las predicciones normativas y la discrepancia clínica requieren calibración física independiente de incisivos y arcadas. No comparar píxeles de fotografías distintas."};
-  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="YomDental_Analisis_Modelos.json";document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),2000);
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});downloadFile(blob,"YomDental_Analisis_Modelos.json");
  }
  async function exportPdf(){
   const canvas=canvasRef.current;if(!canvas||!image){setError("Carga una imagen antes de generar el PDF.");return;}
@@ -214,7 +215,7 @@ export default function ModelAnalysis({onBack,paletteId,pdfTypeface="helvetica"}
   ]);
   const activePalette=getAvisPalette(paletteId);
   const pdf=buildPhotoReportPdf({title:"Análisis de modelos dentales · "+(method==="carey"&&view==="upper"?"Perímetro de arcada superior":method),mode:"models",fileName:image.name,status:"En proceso",photoDataUrl:canvas.toDataURL("image/jpeg",.92),photoWidth:image.width,photoHeight:image.height,horizontalGuides:false,points:activePoints,results:rows,conclusions:["Resultado de apoyo académico; verificar las referencias y la calidad del modelo.",observations,conclusion].filter(Boolean),visualAssessment:{},observations,professionalConclusion:calibration[view]?"Las mediciones de esta vista se convierten a milímetros mediante calibración física.":"Vista sin calibrar: las distancias se expresan en píxeles relativos y no representan milímetros ni permiten comparación dimensional con otras fotografías.",generatedAt:new Date(),palette:activePalette.colors,paletteName:activePalette.name,logoDataUrl:await loadAvisLogoDataUrl(),clinicLogoDataUrl:await loadYomDentalLogoDataUrl(activePalette.colors),clinicWatermarkDataUrl:await loadYomDentalWatermarkDataUrl(activePalette.colors),birdIconDataUrl:await loadAvisBirdIconDataUrl(activePalette.birdImage),birdWatermarkDataUrl:await loadAvisBirdWatermarkDataUrl(activePalette.birdImage),reportLabel:"Reporte de modelos dentales",pdfTypeface});
-  const blob=new Blob([new Uint8Array(pdf).buffer as ArrayBuffer],{type:"application/pdf"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="YomDental_Analisis_Modelos.pdf";a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1500);
+  const blob=new Blob([new Uint8Array(pdf).buffer as ArrayBuffer],{type:"application/pdf"});downloadFile(blob,"YomDental_Analisis_Modelos.pdf");
  }
  if(method==="intermaxillary")return <IntermaxillaryRelations onBack={()=>{resetModelData();setMethod("little");}} paletteId={paletteId}/>;
  const title=method==="little"?(view==="lower"?"Índice de irregularidad de Little":"Irregularidad anterior · adaptación maxilar"):method==="moyers"?"Dentición mixta · Moyers 75 %":method==="tanaka"?"Dentición mixta · Tanaka-Johnston":view==="upper"?"Perímetro de arcada superior":"Análisis de espacio · Carey";
