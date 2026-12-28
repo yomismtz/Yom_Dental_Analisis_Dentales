@@ -129,6 +129,7 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
   const [anteriorDirection, setAnteriorDirection] = useState<Record<string, "left" | "right">>({
     occlusion_right: "left", occlusion_left: "right",
   });
+  const [orientationConfirmed, setOrientationConfirmed] = useState<Record<"Derecha" | "Izquierda", boolean>>({ Derecha: false, Izquierda: false });
   const [rightOpenBite, setRightOpenBite] = useState("No");
   const [leftOpenBite, setLeftOpenBite] = useState("No");
   const [posteriorCrossbite, setPosteriorCrossbite] = useState("No valorable");
@@ -164,7 +165,7 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
     setSelectedPoint("upperIncisal"); setPlacing(false); setError(""); setZoom(1);
     setHorizontalRelation({ Derecha: "Pendiente", Izquierda: "Pendiente" }); setMolarRelation({ Derecha: "Pendiente", Izquierda: "Pendiente" });
     setCanineRelation({ Derecha: "Pendiente", Izquierda: "Pendiente" }); setTerminalRelation({ Derecha: "Pendiente", Izquierda: "Pendiente" }); setVerticalRelation("Pendiente");
-    setAnteriorDirection({ occlusion_right: "left", occlusion_left: "right" });
+    setAnteriorDirection({ occlusion_right: "left", occlusion_left: "right" }); setOrientationConfirmed({ Derecha: false, Izquierda: false });
     setRightOpenBite("No"); setLeftOpenBite("No");
     setPosteriorCrossbite("No valorable"); setAnteriorCrossbite("No valorable"); setScissorBite("No valorable"); setBrodieBite("No valorable");
     setObservations(""); setConclusion("");
@@ -277,6 +278,7 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
         rows.push({ label: "Relación canina · " + side.side, value: side.canine, reference: "Relación sagital de cúspides caninas" });
       }
       rows.push({ label: "Relación horizontal · " + side.side, value: side.horizontal, reference: "Clasificación clínica: positivo, negativo o borde a borde" });
+    rows.push({ label: "Identidad del lado fotográfico · " + side.side, value: orientationConfirmed[side.side] ? "Confirmada por el usuario" : "Pendiente de confirmar", reference: "La aplicación no puede verificar automáticamente la lateralidad anatómica de la fotografía." });
     }
     rows.push({ label: "Relación vertical", value: vertical.classification, reference: "Clasificación clínica: normal, profunda o abierta" });
     rows.push({ label: "Mordida abierta posterior derecha", value: rightOpenBite, reference: "Registro visual Sí / No" });
@@ -286,7 +288,7 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
     rows.push({ label: "Mordida en tijera", value: scissorBite, reference: "Relación transversal posterior" });
     rows.push({ label: "Brodie bite", value: brodieBite, reference: "Mordida en tijera extensa; confirmar extensión clínica" });
     return rows;
-  }, [sides, dentition, vertical, rightOpenBite, leftOpenBite, posteriorCrossbite, anteriorCrossbite, scissorBite, brodieBite]);
+  }, [sides, dentition, vertical, rightOpenBite, leftOpenBite, posteriorCrossbite, anteriorCrossbite, scissorBite, brodieBite, orientationConfirmed]);
 
   function exportJson() {
     const payload = {
@@ -299,6 +301,7 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
         points: points[view.key] || {},
       })),
       orientation: anteriorDirection,
+      patientSideIdentityConfirmed: orientationConfirmed,
       clinicalClassifications: { horizontal: horizontalRelation, molar: molarRelation, canine: canineRelation, terminalPlane: terminalRelation, vertical: verticalRelation },
       measurements: results,
       verticalClassification: verticalRelation,
@@ -481,6 +484,8 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
               <select id="anterior-direction" value={anteriorDirection[activeView] || "left"} onChange={event => setAnteriorDirection(previous => ({ ...previous, [activeView]: event.target.value as "left" | "right" }))}>
                 <option value="left">Anterior hacia la izquierda</option><option value="right">Anterior hacia la derecha</option>
               </select>
+              <label className="visual-field"><input type="checkbox" checked={orientationConfirmed[activeView === "occlusion_right" ? "Derecha" : "Izquierda"]} onChange={event => { const side = activeView === "occlusion_right" ? "Derecha" : "Izquierda"; setOrientationConfirmed(previous => ({ ...previous, [side]: event.target.checked })); }} /><span>Confirmo que esta fotografía corresponde al lado {activeView === "occlusion_right" ? "derecho" : "izquierdo"} del paciente y que su orientación está correctamente identificada.</span></label>
+              <p className="clinical-note">Esta confirmación es manual. Yom Dental no puede determinar de forma fiable la lateralidad anatómica solo a partir de la imagen.</p>
             </div> : null}
             {error && <p className="error-text" role="alert">{error}</p>}
           </section>
