@@ -47,14 +47,17 @@ export default function PhotoGallery({ views, images, onUpload, onSaveEdit }: Pr
         const image = await loadImage(activeImage.url);
         if (cancelled || !originalCanvas.current || !editedCanvas.current) return;
         sourceImage.current = image;
+        const scale = Math.min(1, 2400 / Math.max(image.naturalWidth, image.naturalHeight));
+        const width = Math.max(1, Math.round(image.naturalWidth * scale));
+        const height = Math.max(1, Math.round(image.naturalHeight * scale));
         for (const canvas of [originalCanvas.current, editedCanvas.current]) {
-          canvas.width = image.naturalWidth;
-          canvas.height = image.naturalHeight;
+          canvas.width = width;
+          canvas.height = height;
         }
         const originalContext = originalCanvas.current.getContext("2d");
         const editedContext = editedCanvas.current.getContext("2d");
         if (!originalContext || !editedContext) throw new Error("No se pudo preparar el editor.");
-        originalContext.drawImage(image, 0, 0);
+        originalContext.drawImage(image, 0, 0, width, height);
         if (activeImage.editedUrl) {
           const edited = await loadImage(activeImage.editedUrl);
           if (cancelled) return;
