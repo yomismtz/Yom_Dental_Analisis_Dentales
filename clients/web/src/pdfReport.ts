@@ -320,12 +320,12 @@ function createPdf(input: PhotoReportInput): Uint8Array {
   }
   finishTablePage();
 
-  const notes: Array<[string, string]> = [
+  const notes = ([
     ["Criterios visuales", Object.entries(input.visualAssessment).filter(([, value]) => value && value !== "Sin evaluar").map(([label, value]) => label + ": " + value).join("; ")],
     ["Conclusiones", input.conclusions.join(" · ")],
     ["Observaciones", input.observations],
     ["Conclusión profesional", input.professionalConclusion],
-  ].filter(([, value]) => Boolean(value?.trim()));
+  ] as Array<[string, string]>).filter(([, value]) => Boolean(value?.trim()));
   if (notes.length) {
     let page = drawPageFrame("Notas y conclusiones", pages.length + 1, generatedAt, input.palette, input.reportLabel);
     let noteY = 704;
