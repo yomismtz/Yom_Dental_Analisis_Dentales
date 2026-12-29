@@ -12,13 +12,14 @@ test("distance and path length use Euclidean geometry",()=>{
   assert.equal(polylineLength([p(0,0),p(3,4),p(6,8)]),10);
   assert.equal(polylineLength([p(0,0)]),null);
 });
-test("Little index sums the five adjacent contact-point displacements",()=>{
-  const pairs=[[p(0,0),p(3,4)],[p(0,0),p(0,2)],[p(1,1),p(4,5)],[p(2,2),p(2,6)],[p(0,0),p(0,5)]];
-  const result=littleIrregularityIndex(pairs);
+test("Little index requires six ordered anatomical references and sums five consecutive segments",()=>{
+  const points=[p(0,0),p(3,4),p(3,6),p(6,10),p(6,14),p(6,19)];
+  const result=littleIrregularityIndex(points);
   assert.deepEqual(result.segments,[5,2,5,4,5]);
   assert.equal(result.total,21);
-  assert.equal(littleIrregularityIndex(pairs.slice(0,4)),null);
-  assert.equal(littleIrregularityIndex([[p(0,0),null],...pairs.slice(1)]),null);
+  assert.equal(littleIrregularityIndex(points.slice(0,5)),null);
+  assert.equal(littleIrregularityIndex([p(0,0),p(3,4),null,...points.slice(3)]),null);
+  assert.equal(littleIrregularityIndex([...points,p(7,20)]),null);
 });
 test("Tanaka-Johnston predicts one quadrant from four-incisor sum",()=>{
   assert.equal(tanakaJohnstonPrediction(22,"superior"),22);

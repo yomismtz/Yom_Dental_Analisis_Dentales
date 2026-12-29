@@ -2,9 +2,9 @@ name: AVIS core tests
 
 on:
   push:
-    branches: [feature/avis-multiplatform-local]
+    branches: [feature/avis-multiplatform-local, 'fix/**']
   pull_request:
-    branches: [develop/desktop-foundation]
+    branches: [develop/desktop-foundation, feature/avis-multiplatform-local]
     paths:
       - "app/**"
       - "avis_core/**"

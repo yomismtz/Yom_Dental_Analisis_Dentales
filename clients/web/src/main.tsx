@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Capacitor } from "@capacitor/core";
 import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import "./style.css";
@@ -12,6 +11,7 @@ import { playBirdCall } from "./birdAudio";
 import Cephalometry from "./Cephalometry";
 import Panoramic from "./Panoramic";
 import ModelAnalysis from "./ModelAnalysis";
+import ImageIntake from "./ImageIntake";
 import DentalAge from "./DentalAge";
 import IntegratedReport from "./IntegratedReport";
 import {
@@ -732,10 +732,7 @@ function App() {
           <div className="workspace">
             <section className="panel photo-panel">
               <div className="panel-heading"><div><h2>Fotografía y puntos</h2><p>Selecciona un punto y después haz clic sobre la imagen.</p></div></div>
-              <label className="upload-control">
-                <span>＋ Cargar fotografía</span>
-                <input type="file" capture={Capacitor.isNativePlatform() ? "environment" : undefined} accept="image/*" onChange={handleImage} />
-              </label>
+              <ImageIntake label="Fotografía clínica" onChange={handleImage} />
               {fileName && imageSize && <div className="file-meta"><strong>{fileName}</strong><span>{imageSize.width} × {imageSize.height} px</span></div>}
               {imageError && <p className="error-text" role="alert">{imageError}</p>}
               {imageUrl && imageSize ? (

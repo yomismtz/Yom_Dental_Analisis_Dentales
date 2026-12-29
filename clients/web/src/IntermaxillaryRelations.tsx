@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import PhotoGallery from "./PhotoGallery";
 import { buildPhotoReportPdf, loadAvisLogoDataUrl, loadAvisBirdIconDataUrl, loadAvisBirdWatermarkDataUrl, loadYomDentalLogoDataUrl, loadYomDentalWatermarkDataUrl } from "./pdfReport";
 import { getAvisPalette } from "./themePalettes";
 
@@ -8,7 +9,39 @@ type ViewKey =
   | "occlusion_frontal" | "occlusion_right" | "occlusion_left"
   | "upper_occlusal" | "upper_frontal" | "upper_right" | "upper_left"
   | "lower_occlusal" | "lower_frontal" | "lower_right" | "lower_left";
-type ImageInfo = { url: string; name: string; width: number; height: number };
+type ImageInfo = { url: string; name: string; width: number; height: number; fingerprints: string[]; editedUrl?: string };
+function photoFingerprints(image: HTMLImageElement): string[] {
+  const hashes: string[] = [];
+  for (const angle of [0, 90, 180, 270]) {
+    const quarterTurn = angle % 180 !== 0;
+    const width = quarterTurn ? image.naturalHeight : image.naturalWidth;
+    const height = quarterTurn ? image.naturalWidth : image.naturalHeight;
+    const rotated = document.createElement("canvas"); rotated.width = 128; rotated.height = 128;
+    const rctx = rotated.getContext("2d"); if (!rctx) continue;
+    const scale = Math.min(116 / width, 116 / height);
+    rctx.translate(64, 64); rctx.rotate(angle * Math.PI / 180);
+    rctx.drawImage(image, -image.naturalWidth * scale / 2, -image.naturalHeight * scale / 2, image.naturalWidth * scale, image.naturalHeight * scale);
+    const sample = document.createElement("canvas"); sample.width = 9; sample.height = 8;
+    const ctx = sample.getContext("2d", { willReadFrequently: true }); if (!ctx) continue;
+    ctx.drawImage(rotated, 0, 0, 9, 8);
+    const pixels = ctx.getImageData(0, 0, 9, 8).data;
+    let bits = "";
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+      const left = (y * 9 + x) * 4, right = left + 4;
+      const a = pixels[left] * .299 + pixels[left + 1] * .587 + pixels[left + 2] * .114;
+      const b = pixels[right] * .299 + pixels[right + 1] * .587 + pixels[right + 2] * .114;
+      bits += a > b ? "1" : "0";
+    }
+    hashes.push(bits);
+  }
+  return hashes;
+}
+function similarFingerprint(a: string[], b: string[]): boolean {
+  return a.some(left => b.some(right => {
+    let distance = 0; for (let i = 0; i < Math.min(left.length, right.length); i++) if (left[i] !== right[i]) distance++;
+    return left.length === 64 && right.length === 64 && distance <= 3;
+  }));
+}
 type ImageMap = Partial<Record<ViewKey, ImageInfo>>;
 type PointMap = Partial<Record<ViewKey, Record<string, XY>>>;
 
@@ -46,7 +79,6 @@ const LABELS: Record<string, string> = {
   upperGingival: "Límite gingival del incisivo central superior",
   lowerGingival: "Límite gingival del incisivo central inferior",
 };
-const anteriorCoordinate = (point: XY, direction: "left" | "right") => direction === "left" ? -point.x : point.x;
 function pointOptions(view: ViewKey, dentition: Dentition): Array<[string, string]> {
   if (view === "occlusion_right" || view === "occlusion_left") {
     const result: Array<[string, string]> = dentition === "temporal"
@@ -80,21 +112,6 @@ function relationPointGuide(view:ViewKey,dentition:Dentition,code:string):{where
  return {...guide,check:guide.check+` Vista activa: ${side}.`+(dentition==="temporal"?" Verifica que la referencia sea de dentición temporal.":dentition==="mixta"?" En dentición mixta, confirma que el diente de referencia ya esté erupcionado y sea identificable.":"")};
 }
 
-function classifyAnglePair(upper: XY | undefined, lower: XY | undefined, direction: "left" | "right", tolerance: number): string {
-  if (!upper || !lower) return "Pendiente";
-  const delta = anteriorCoordinate(upper, direction) - anteriorCoordinate(lower, direction);
-  if (Math.abs(delta) <= tolerance) return "Clase I";
-  return delta > 0 ? "Clase II" : "Clase III";
-}
-function terminalPlane(upper: XY | undefined, lower: XY | undefined, direction: "left" | "right", tolerance: number): string {
-  if (!upper || !lower) return "Pendiente";
-  const delta = anteriorCoordinate(lower, direction) - anteriorCoordinate(upper, direction);
-  if (Math.abs(delta) <= tolerance) return "Escalón recto";
-  return delta > 0 ? "Escalón mesial" : "Escalón distal";
-}
-function px(value: number | null): string {
-  return value === null || !Number.isFinite(value) ? "Pendiente" : value.toFixed(1) + " px";
-}
 
 export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack: () => void; paletteId: string }) {
   const [dentition, setDentition] = useState<Dentition | "">("");
@@ -105,25 +122,21 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState("");
   const [zoom, setZoom] = useState(1);
-  const [tolerance, setTolerance] = useState("0");
+  const [horizontalRelation, setHorizontalRelation] = useState<Record<"Derecha" | "Izquierda", string>>({ Derecha: "Pendiente", Izquierda: "Pendiente" });
+  const [molarRelation, setMolarRelation] = useState<Record<"Derecha" | "Izquierda", string>>({ Derecha: "Pendiente", Izquierda: "Pendiente" });
+  const [canineRelation, setCanineRelation] = useState<Record<"Derecha" | "Izquierda", string>>({ Derecha: "Pendiente", Izquierda: "Pendiente" });
+  const [terminalRelation, setTerminalRelation] = useState<Record<"Derecha" | "Izquierda", string>>({ Derecha: "Pendiente", Izquierda: "Pendiente" });
+  const [verticalRelation, setVerticalRelation] = useState("Pendiente");
   const [anteriorDirection, setAnteriorDirection] = useState<Record<string, "left" | "right">>({
     occlusion_right: "left", occlusion_left: "right",
   });
-  const [rightMolarUnavailable, setRightMolarUnavailable] = useState(false);
-  const [leftMolarUnavailable, setLeftMolarUnavailable] = useState(false);
-  const [rightCanineUnavailable, setRightCanineUnavailable] = useState(false);
-  const [leftCanineUnavailable, setLeftCanineUnavailable] = useState(false);
-  const [rightTerminalUnavailable, setRightTerminalUnavailable] = useState(false);
-  const [leftTerminalUnavailable, setLeftTerminalUnavailable] = useState(false);
+  const [orientationConfirmed, setOrientationConfirmed] = useState<Record<"Derecha" | "Izquierda", boolean>>({ Derecha: false, Izquierda: false });
   const [rightOpenBite, setRightOpenBite] = useState("No");
   const [leftOpenBite, setLeftOpenBite] = useState("No");
   const [posteriorCrossbite, setPosteriorCrossbite] = useState("No valorable");
   const [anteriorCrossbite, setAnteriorCrossbite] = useState("No valorable");
   const [scissorBite, setScissorBite] = useState("No valorable");
   const [brodieBite, setBrodieBite] = useState("No valorable");
-  const [scaleComparable, setScaleComparable] = useState(false);
-  const [overbiteMin, setOverbiteMin] = useState("");
-  const [overbiteMax, setOverbiteMax] = useState("");
   const [observations, setObservations] = useState("");
   const [conclusion, setConclusion] = useState("");
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -135,8 +148,7 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
   const selectedGuide = relationPointGuide(activeView,dentition || "permanente",selectedPoint);
   const currentPoints = points[activeView] || {};
   const uploadedCount = Object.keys(images).length;
-  const allImagesLoaded = ALL_VIEWS.every(view => Boolean(images[view.key]));
-  const threshold = Math.max(0, Number(tolerance) || 0);
+  const pendingViews = ALL_VIEWS.filter(view => !images[view.key]);
 
   useEffect(() => () => {
     loadGeneration.current += 1;
@@ -151,12 +163,13 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
     objectUrls.current.forEach(url => URL.revokeObjectURL(url));
     objectUrls.current.clear();
     setDentition(nextDentition); setImages({}); setPoints({}); setActiveView("occlusion_frontal");
-    setSelectedPoint("upperIncisal"); setPlacing(false); setError(""); setZoom(1); setTolerance("0");
-    setAnteriorDirection({ occlusion_right: "left", occlusion_left: "right" });
-    setRightMolarUnavailable(false); setLeftMolarUnavailable(false); setRightCanineUnavailable(false); setLeftCanineUnavailable(false);
-    setRightTerminalUnavailable(false); setLeftTerminalUnavailable(false); setRightOpenBite("No"); setLeftOpenBite("No");
+    setSelectedPoint("upperIncisal"); setPlacing(false); setError(""); setZoom(1);
+    setHorizontalRelation({ Derecha: "Pendiente", Izquierda: "Pendiente" }); setMolarRelation({ Derecha: "Pendiente", Izquierda: "Pendiente" });
+    setCanineRelation({ Derecha: "Pendiente", Izquierda: "Pendiente" }); setTerminalRelation({ Derecha: "Pendiente", Izquierda: "Pendiente" }); setVerticalRelation("Pendiente");
+    setAnteriorDirection({ occlusion_right: "left", occlusion_left: "right" }); setOrientationConfirmed({ Derecha: false, Izquierda: false });
+    setRightOpenBite("No"); setLeftOpenBite("No");
     setPosteriorCrossbite("No valorable"); setAnteriorCrossbite("No valorable"); setScissorBite("No valorable"); setBrodieBite("No valorable");
-    setScaleComparable(false); setOverbiteMin(""); setOverbiteMax(""); setObservations(""); setConclusion("");
+    setObservations(""); setConclusion("");
   }
 
   useEffect(() => {
@@ -169,6 +182,7 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0);
       const selected = points[activeView] || {};
       ctx.font = "bold " + Math.max(13, img.naturalWidth / 90) + "px system-ui";
@@ -185,7 +199,7 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
       }
     };
     img.onerror = () => setError("No fue posible preparar la fotografía seleccionada.");
-    img.src = image.url;
+    img.src = image.editedUrl || image.url;
     return () => { img.onload = null; img.onerror = null; img.src = ""; };
   }, [image, activeView, points, paletteId]);
 
@@ -203,13 +217,18 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
     const img = new Image();
     img.onload = () => {
       if (generation !== loadGeneration.current) { URL.revokeObjectURL(url); objectUrls.current.delete(url); return; }
+      const fingerprints = photoFingerprints(img);
+      const duplicate = Object.entries(images).find(([existingView, existing]) => existingView !== view && similarFingerprint(fingerprints, existing.fingerprints));
+      if (duplicate) {
+        URL.revokeObjectURL(url);
+        objectUrls.current.delete(url);
+        setError("Posible fotografía duplicada: esta imagen se parece mucho a la vista " + (ALL_VIEWS.find(item => item.key === duplicate[0])?.label || duplicate[0]) + ". No se incorporó. Verifica que no estés reutilizando la misma toma.");
+        return;
+      }
       setImages(previous => {
         const old = previous[view];
-        if (old) {
-          URL.revokeObjectURL(old.url);
-          objectUrls.current.delete(old.url);
-        }
-        return { ...previous, [view]: { url, name: file.name, width: img.naturalWidth, height: img.naturalHeight } };
+        if (old) { URL.revokeObjectURL(old.url); objectUrls.current.delete(old.url); }
+        return { ...previous, [view]: { url, name: file.name, width: img.naturalWidth, height: img.naturalHeight, fingerprints } };
       });
       setPoints(previous => ({ ...previous, [view]: {} }));
       setError("");
@@ -242,46 +261,14 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
     setPlacing(false);
   }
 
-  const sides = useMemo(() => {
-    const rows = [] as Array<{ side: "Derecha" | "Izquierda"; view: ViewKey; molar: string; canine: string; terminal: string; overjet: number | null }>;
-    for (const [side, view, unavailableMolar, unavailableCanine, unavailableTerminal] of [
-      ["Derecha", "occlusion_right", rightMolarUnavailable, rightCanineUnavailable, rightTerminalUnavailable],
-      ["Izquierda", "occlusion_left", leftMolarUnavailable, leftCanineUnavailable, leftTerminalUnavailable],
-    ] as const) {
-      const p = points[view] || {};
-      const direction = anteriorDirection[view] || (side === "Derecha" ? "left" : "right");
-      rows.push({
-        side, view,
-        molar: unavailableMolar ? "No valorable" : classifyAnglePair(p.molarUpper, p.molarLower, direction, threshold),
-        canine: dentition === "temporal" ? "No aplica en dentición temporal" : unavailableCanine ? "No valorable" : classifyAnglePair(p.canineUpper, p.canineLower, direction, threshold),
-        terminal: dentition === "temporal" ? unavailableTerminal ? "No valorable" : terminalPlane(p.terminalUpper, p.terminalLower, direction, threshold) : "No aplica",
-        overjet: p.overjetUpper && p.overjetLower
-          ? anteriorCoordinate(p.overjetUpper, direction) - anteriorCoordinate(p.overjetLower, direction)
-          : null,
-      });
-    }
-    return rows;
-  }, [points, anteriorDirection, dentition, threshold, rightMolarUnavailable, leftMolarUnavailable, rightCanineUnavailable, leftCanineUnavailable, rightTerminalUnavailable, leftTerminalUnavailable]);
-
-  const vertical = useMemo(() => {
-    const upper = points.occlusion_frontal?.upperIncisal;
-    const lower = points.occlusion_frontal?.lowerIncisal;
-    const upperHeight = points.upper_frontal?.upperGingival && points.upper_frontal?.upperIncisal
-      ? Math.abs(points.upper_frontal.upperIncisal.y - points.upper_frontal.upperGingival.y) : null;
-    const lowerHeight = points.lower_frontal?.lowerGingival && points.lower_frontal?.lowerIncisal
-      ? Math.abs(points.lower_frontal.lowerIncisal.y - points.lower_frontal.lowerGingival.y) : null;
-    const overlap = upper && lower ? lower.y - upper.y : null;
-    const percentage = overlap !== null && lowerHeight && scaleComparable ? overlap / lowerHeight * 100 : null;
-    const min = Number(overbiteMin);
-    const max = Number(overbiteMax);
-    const interpretation = overlap === null ? "Pendiente"
-      : overlap < 0 ? "Separación incisal en esta vista"
-      : percentage === null ? "Porcentaje no calculado: escala no homologada"
-      : !Number.isFinite(min) || !Number.isFinite(max) || min > max || overbiteMin.trim() === "" || overbiteMax.trim() === "" ? "Rango de referencia no configurado o inválido"
-      : percentage >= min && percentage <= max ? "Dentro del rango configurado"
-      : percentage < min ? "Cobertura menor al rango configurado" : "Cobertura mayor al rango configurado";
-    return { upperHeight, lowerHeight, overlap, percentage, interpretation };
-  }, [points, scaleComparable, overbiteMin, overbiteMax]);
+  // Las coordenadas orientan el registro; no emiten diagnósticos ni clases automáticas.
+  const sides = (["Derecha", "Izquierda"] as const).map(side => ({ side,
+    molar: dentition === "temporal" ? "No aplica" : molarRelation[side],
+    canine: dentition === "temporal" ? "No aplica" : canineRelation[side],
+    terminal: dentition === "temporal" ? terminalRelation[side] : "No aplica",
+    horizontal: horizontalRelation[side],
+  }));
+  const vertical = { classification: verticalRelation };
 
   const results = useMemo(() => {
     const rows: Array<{ label: string; value: string; reference: string }> = [];
@@ -292,13 +279,10 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
         rows.push({ label: "Relación molar · " + side.side, value: side.molar, reference: "Cúspide mesiovestibular superior respecto al surco vestibular inferior" });
         rows.push({ label: "Relación canina · " + side.side, value: side.canine, reference: "Relación sagital de cúspides caninas" });
       }
-      rows.push({ label: "Overjet · " + side.side, value: side.overjet === null ? "Pendiente" : px(Math.abs(side.overjet)) + (side.overjet >= 0 ? " · positivo" : " · negativo"), reference: "Diferencia horizontal en la vista lateral; signo según orientación anterior" });
+      rows.push({ label: "Relación horizontal · " + side.side, value: side.horizontal, reference: "Clasificación clínica: positivo, negativo o borde a borde" });
+    rows.push({ label: "Identidad del lado fotográfico · " + side.side, value: orientationConfirmed[side.side] ? "Confirmada por el usuario" : "Pendiente de confirmar", reference: "La aplicación no puede verificar automáticamente la lateralidad anatómica de la fotografía." });
     }
-    rows.push({ label: "Altura incisivo central superior", value: px(vertical.upperHeight), reference: "Medición vertical en fotografía superior frontal" });
-    rows.push({ label: "Altura incisivo central inferior", value: px(vertical.lowerHeight), reference: "Medición vertical en fotografía inferior frontal" });
-    rows.push({ label: "Overbite · solapamiento vertical", value: px(vertical.overlap), reference: "Medición en oclusión frontal; positivo = cobertura" });
-    rows.push({ label: "Overbite · porcentaje", value: vertical.percentage === null ? "No calculable" : vertical.percentage.toFixed(1) + " %", reference: "Solo al confirmar escala equivalente entre fotografías" });
-    rows.push({ label: "Overbite · interpretación", value: vertical.interpretation, reference: "Rango editable en el formulario; verificar según dentición y referencia" });
+    rows.push({ label: "Relación vertical", value: vertical.classification, reference: "Clasificación clínica: normal, profunda o abierta" });
     rows.push({ label: "Mordida abierta posterior derecha", value: rightOpenBite, reference: "Registro visual Sí / No" });
     rows.push({ label: "Mordida abierta posterior izquierda", value: leftOpenBite, reference: "Registro visual Sí / No / No valorable" });
     rows.push({ label: "Mordida cruzada posterior", value: posteriorCrossbite, reference: "Registro transversal" });
@@ -306,7 +290,7 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
     rows.push({ label: "Mordida en tijera", value: scissorBite, reference: "Relación transversal posterior" });
     rows.push({ label: "Brodie bite", value: brodieBite, reference: "Mordida en tijera extensa; confirmar extensión clínica" });
     return rows;
-  }, [sides, dentition, vertical, rightOpenBite, leftOpenBite, posteriorCrossbite, anteriorCrossbite, scissorBite, brodieBite]);
+  }, [sides, dentition, vertical, rightOpenBite, leftOpenBite, posteriorCrossbite, anteriorCrossbite, scissorBite, brodieBite, orientationConfirmed]);
 
   function exportJson() {
     const payload = {
@@ -319,13 +303,14 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
         points: points[view.key] || {},
       })),
       orientation: anteriorDirection,
-      pixelTolerance: threshold,
+      patientSideIdentityConfirmed: orientationConfirmed,
+      clinicalClassifications: { horizontal: horizontalRelation, molar: molarRelation, canine: canineRelation, terminalPlane: terminalRelation, vertical: verticalRelation },
       measurements: results,
-      verticalReference: { lowerPercent: overbiteMin, upperPercent: overbiteMax, comparableImageScaleConfirmed: scaleComparable },
+      verticalClassification: verticalRelation,
       posteriorOpenBite: { right: rightOpenBite, left: leftOpenBite },
       transverse: { posteriorCrossbite, anteriorCrossbite, scissorBite, brodieBite },
       observations, professionalConclusion: conclusion,
-      limitations: "Las distancias se expresan en píxeles. No se convierten a milímetros. Las distancias entre fotografías solo se comparan si se confirma que la escala de captura es equivalente.",
+      limitations: "Las coordenadas son una guía geométrica dependiente de orientación, perspectiva y calidad fotográfica; no constituyen diagnóstico automático. Las clasificaciones son registros clínicos seleccionados por el profesional.",
       generatedAt: new Date().toISOString(),
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -339,15 +324,34 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
 
   async function exportPdf() {
     const canvas = canvasRef.current;
-    if (!canvas || !image || !allImagesLoaded) {
-      setError("Carga las once fotografías antes de generar el informe.");
+    if (!canvas || !image) {
+      setError("Carga al menos una fotografía y selecciónala como vista activa para incluirla en el PDF.");
       return;
     }
     try {
       const photo = canvas.toDataURL("image/jpeg", 0.92);
+      const orderedViews = [activeView, ...ALL_VIEWS.map(view => view.key).filter(key => key !== activeView)];
+      const reportPhotos = await Promise.all(orderedViews.filter(key => images[key]).map(async key => {
+        const current = images[key]!;
+        const dataUrl = key === activeView ? photo : await new Promise<string>((resolve, reject) => {
+          const source = new Image();
+          source.onload = () => {
+            const raster = document.createElement("canvas");
+            raster.width = source.naturalWidth; raster.height = source.naturalHeight;
+            const context = raster.getContext("2d");
+            if (!context) { reject(new Error("No fue posible preparar la fotografía " + current.name)); return; }
+            context.fillStyle = "#FFFFFF"; context.fillRect(0, 0, raster.width, raster.height);
+            context.drawImage(source, 0, 0);
+            resolve(raster.toDataURL("image/jpeg", 0.92));
+          };
+          source.onerror = () => reject(new Error("No fue posible incorporar la fotografía " + current.name + " al PDF."));
+          source.src = current.editedUrl || current.url;
+        });
+        return { label: ALL_VIEWS.find(view => view.key === key)!.label, fileName: current.name, dataUrl, width: current.width, height: current.height };
+      }));
       const imageRows = ALL_VIEWS.map(view => {
-        const current = images[view.key]!;
-        return { label: "Fotografía · " + view.label, value: current.name, reference: current.width + " × " + current.height + " px" };
+        const current = images[view.key];
+        return { label: "Fotografía · " + view.label, value: current ? current.name : "Pendiente", reference: current ? current.width + " × " + current.height + " px" : "No cargada" };
       });
       const activePalette = getAvisPalette(paletteId);
       const pdf = buildPhotoReportPdf({
@@ -358,14 +362,15 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
         photoDataUrl: photo,
         photoWidth: image.width,
         photoHeight: image.height,
+        photos: reportPhotos,
         horizontalGuides: false,
         points: currentPoints,
         results: [...results, ...imageRows],
         conclusions: [
           "Análisis organizado en los planos sagital, vertical y transversal.",
           "Dentición seleccionada: " + dentition + ".",
-          "Las relaciones molares y caninas se clasifican por la posición relativa de los puntos colocados en cada fotografía lateral.",
-          "La clasificación y los hallazgos deben verificarse clínicamente; las imágenes son fotografías de modelos y sus distancias se expresan en píxeles.",
+          "Las clases molares, caninas y el plano terminal se registran mediante selección clínica; los puntos geométricos son auxiliares y no emiten diagnóstico automático.",
+          "El estudio puede ser parcial. Las vistas pendientes quedan identificadas. Orientación, perspectiva y calidad fotográfica limitan la interpretación.",
           observations, conclusion,
         ].filter(Boolean),
         visualAssessment: {},
@@ -392,7 +397,7 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
     }
   }
 
-  const hasAnalysis = Boolean(dentition && allImagesLoaded);
+  const hasAnalysis = Boolean(dentition && uploadedCount > 0);
   const activeOptions = options.length ? options : [];
   const relationStatus = (value: string) => value === "Pendiente" ? "Pendiente" : value;
 
@@ -404,7 +409,7 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
         <h1>Relaciones intermaxilares</h1>
         <p>Fotografías estandarizadas, registro de puntos y evaluación sagital, vertical y transversal.</p>
       </div>
-      <span className="module-count">{uploadedCount}/11 fotografías</span>
+      <span className="module-count">{uploadedCount}/11 fotografías · {pendingViews.length} pendientes</span>
     </div>
 
     {!dentition ? <section className="panel">
@@ -425,22 +430,23 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
         </select>
         <button className="secondary" onClick={() => resetStudy()}>Reiniciar selección</button>
       </div>
-      <section className="panel">
-        <div className="panel-heading"><div><h2>2. Carga de las once fotografías</h2><p>Las once vistas son obligatorias y se reutilizan en los tres planos del análisis.</p></div></div>
-        {VIEW_GROUPS.map(group => <div key={group.title} style={{ marginBottom: 18 }}>
-          <h3>{group.title}</h3>
-          <div className="visual-grid">
-            {group.items.map(view => <label className="visual-field" key={view.key}>
-              <span>{view.label}</span>
-              <input type="file" accept="image/*" onChange={event => loadImage(view.key, event)} />
-              <small className="clinical-note">{images[view.key] ? "✓ " + images[view.key]!.name + " · " + images[view.key]!.width + " × " + images[view.key]!.height + " px" : "Fotografía pendiente"}</small>
-            </label>)}
-          </div>
-        </div>)}
-        <div className="unit-notice">Unidad de medición: píxeles (px). No hay calibración ni conversión a milímetros. Para comparar porcentajes entre fotografías, confirma que las vistas frontales tengan escala de captura equivalente.</div>
-      </section>
+      <PhotoGallery
+        views={ALL_VIEWS}
+        images={images}
+        onUpload={(key, event) => loadImage(key as ViewKey, event)}
+        onSaveEdit={(key, dataUrl) => setImages(previous => {
+          const viewKey = key as ViewKey;
+          const current = previous[viewKey];
+          if (!current) return previous;
+          if (!dataUrl) {
+            const { editedUrl: _editedUrl, ...original } = current;
+            return { ...previous, [viewKey]: original };
+          }
+          return { ...previous, [viewKey]: { ...current, editedUrl: dataUrl } };
+        })}
+      />
 
-      {allImagesLoaded ? <>
+      <>
         <div className="guide"><strong>3. Registro de puntos</strong><p>Selecciona una fotografía, elige el punto y pulsa sobre la imagen. En las vistas laterales, conserva la orientación de la cara o configura hacia dónde apunta la región anterior.</p></div>
         <div className="workspace">
           <section className="panel photo-panel">
@@ -482,41 +488,30 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
               <select id="anterior-direction" value={anteriorDirection[activeView] || "left"} onChange={event => setAnteriorDirection(previous => ({ ...previous, [activeView]: event.target.value as "left" | "right" }))}>
                 <option value="left">Anterior hacia la izquierda</option><option value="right">Anterior hacia la derecha</option>
               </select>
+              <label className="visual-field"><input type="checkbox" checked={orientationConfirmed[activeView === "occlusion_right" ? "Derecha" : "Izquierda"]} onChange={event => { const side = activeView === "occlusion_right" ? "Derecha" : "Izquierda"; setOrientationConfirmed(previous => ({ ...previous, [side]: event.target.checked })); }} /><span>Confirmo que esta fotografía corresponde al lado {activeView === "occlusion_right" ? "derecho" : "izquierdo"} del paciente y que su orientación está correctamente identificada.</span></label>
+              <p className="clinical-note">Esta confirmación es manual. Yom Dental no puede determinar de forma fiable la lateralidad anatómica solo a partir de la imagen.</p>
             </div> : null}
             {error && <p className="error-text" role="alert">{error}</p>}
           </section>
 
           <aside className="panel results-panel">
-            <div className="panel-heading"><div><h2>4. Resultados sagitales</h2><p>Clasificación por lado y medición en píxeles.</p></div></div>
+            <div className="panel-heading"><div><h2>4. Clasificación sagital</h2><p>Registra la valoración clínica por lado. Las coordenadas no asignan clases automáticamente.</p></div></div>
+            <div className="visual-box"><h3>4. Relación horizontal anterior</h3><p className="clinical-note">Selecciona la relación observada en oclusión. No se muestra una distancia en píxeles ni se infiere un diagnóstico a partir de los marcadores.</p><div className="visual-grid">{(["Derecha", "Izquierda"] as const).map(side => <label className="visual-field" key={side}><span>Relación horizontal · {side}</span><select value={horizontalRelation[side]} onChange={event => setHorizontalRelation(previous => ({ ...previous, [side]: event.target.value }))}><option>Pendiente</option><option>Positivo</option><option>Negativo</option><option>Borde a borde</option><option>No valorable</option></select></label>)}</div></div>
             {dentition === "temporal" ? <>
-              <table><thead><tr><th>Lado</th><th>Plano terminal</th><th>Valoración</th></tr></thead><tbody>{sides.map(side => <tr key={side.side}><td>{side.side}</td><td className="result-value">{relationStatus(side.terminal)}</td><td><select value={side.side === "Derecha" ? (rightTerminalUnavailable ? "No valorable" : "Valorar puntos") : (leftTerminalUnavailable ? "No valorable" : "Valorar puntos")} onChange={event => (side.side === "Derecha" ? setRightTerminalUnavailable : setLeftTerminalUnavailable)(event.target.value === "No valorable")}><option>Valorar puntos</option><option>No valorable</option></select></td></tr>)}</tbody></table>
+              <table><thead><tr><th>Lado</th><th>Plano terminal</th></tr></thead><tbody>{sides.map(side => <tr key={side.side}><td>{side.side}</td><td className="result-value">{relationStatus(side.terminal)}</td></tr>)}</tbody></table>
+              <div className="visual-grid">{(["Derecha", "Izquierda"] as const).map(side => <label className="visual-field" key={side}><span>Plano terminal · {side}</span><select value={terminalRelation[side]} onChange={event => setTerminalRelation(previous => ({ ...previous, [side]: event.target.value }))}><option>Pendiente</option><option>Escalón recto</option><option>Escalón mesial</option><option>Escalón distal</option><option>No valorable</option></select></label>)}</div>
               <p className="clinical-note">En dentición temporal no se calcula relación canina. Marca «No valorable» cuando falte el segundo molar temporal o no pueda identificarse el punto distal.</p>
             </> : <>
               <table><thead><tr><th>Lado</th><th>Clase molar</th><th>Clase canina</th></tr></thead><tbody>{sides.map(side => <tr key={side.side}><td>{side.side}</td><td className="result-value">{relationStatus(side.molar)}</td><td className="result-value">{relationStatus(side.canine)}</td></tr>)}</tbody></table>
-              <div className="visual-grid">
-                <label className="visual-field"><span>Relación molar derecha</span><select value={rightMolarUnavailable ? "No valorable" : "Valorar puntos"} onChange={event => setRightMolarUnavailable(event.target.value === "No valorable")}><option>Valorar puntos</option><option>No valorable</option></select></label>
-                <label className="visual-field"><span>Relación molar izquierda</span><select value={leftMolarUnavailable ? "No valorable" : "Valorar puntos"} onChange={event => setLeftMolarUnavailable(event.target.value === "No valorable")}><option>Valorar puntos</option><option>No valorable</option></select></label>
-                <label className="visual-field"><span>Relación canina derecha</span><select value={rightCanineUnavailable ? "No valorable" : "Valorar puntos"} onChange={event => setRightCanineUnavailable(event.target.value === "No valorable")}><option>Valorar puntos</option><option>No valorable</option></select></label>
-                <label className="visual-field"><span>Relación canina izquierda</span><select value={leftCanineUnavailable ? "No valorable" : "Valorar puntos"} onChange={event => setLeftCanineUnavailable(event.target.value === "No valorable")}><option>Valorar puntos</option><option>No valorable</option></select></label>
-              </div>
+              <div className="visual-grid">{(["Derecha", "Izquierda"] as const).map(side => <React.Fragment key={side}><label className="visual-field"><span>Clase molar · {side}</span><select value={molarRelation[side]} onChange={event => setMolarRelation(previous => ({ ...previous, [side]: event.target.value }))}><option>Pendiente</option><option>Clase I</option><option>Clase II</option><option>Clase III</option><option>No valorable</option></select></label><label className="visual-field"><span>Clase canina · {side}</span><select value={canineRelation[side]} onChange={event => setCanineRelation(previous => ({ ...previous, [side]: event.target.value }))}><option>Pendiente</option><option>Clase I</option><option>Clase II</option><option>Clase III</option><option>No valorable</option></select></label></React.Fragment>)}</div>
+              
             </>}
-            <div className="form-field"><label htmlFor="pixel-tolerance">Tolerancia de alineación para Clase I / plano recto (px)</label><input id="pixel-tolerance" type="number" min="0" step="1" value={tolerance} onChange={event => setTolerance(event.target.value)}/><small className="clinical-note">AVIS compara la posición mesiodistal de los dos puntos. La tolerancia es configurable y no representa un umbral clínico validado.</small></div>
+            <p className="clinical-note">La orientación de la fotografía lateral puede documentarse, pero la clase molar, canina y el plano terminal deben confirmarse clínicamente. La posición de puntos en una imagen 2D no establece por sí sola una clase.</p>
 
             <div className="visual-box">
-              <h3>5. Análisis vertical</h3>
-              <div className="table-wrap"><table><tbody>
-                <tr><td>Altura incisivo central superior</td><td className="result-value">{px(vertical.upperHeight)}</td></tr>
-                <tr><td>Altura incisivo central inferior</td><td className="result-value">{px(vertical.lowerHeight)}</td></tr>
-                <tr><td>Solapamiento vertical</td><td className="result-value">{px(vertical.overlap)}</td></tr>
-                <tr><td>Porcentaje de cobertura</td><td className="result-value">{vertical.percentage === null ? "No calculable" : vertical.percentage.toFixed(1) + " %"}</td></tr>
-                <tr><td>Interpretación</td><td className="result-value">{vertical.interpretation}</td></tr>
-              </tbody></table></div>
-              <label className="visual-field" style={{ marginTop: 10 }}><span>Confirmo escala equivalente de las fotos frontales individuales y en oclusión</span><input type="checkbox" checked={scaleComparable} onChange={event => setScaleComparable(event.target.checked)}/></label>
-              <div className="visual-grid">
-                <label className="visual-field"><span>Porcentaje mínimo de referencia</span><input type="number" min="0" max="100" value={overbiteMin} onChange={event => setOverbiteMin(event.target.value)}/></label>
-                <label className="visual-field"><span>Porcentaje máximo de referencia</span><input type="number" min="0" max="100" value={overbiteMax} onChange={event => setOverbiteMax(event.target.value)}/></label>
-              </div>
-              <p className="clinical-note">Configura el intervalo de referencia que utilizarás para esta dentición y método. No hay un único intervalo porcentual aplicable a todas las edades. Sin escala equivalente, Yom Dental no declara el porcentaje como válido.</p>
+              <h3>5. Relación vertical</h3>
+              <div className="form-field"><label htmlFor="vertical-classification">Clasificación clínica del solapamiento incisivo</label><select id="vertical-classification" value={verticalRelation} onChange={event => setVerticalRelation(event.target.value)}><option>Pendiente</option><option>Normal</option><option>Profunda</option><option>Abierta</option><option>No valorable</option></select></div>
+              <p className="clinical-note">La clasificación se registra mediante valoración clínica, no mediante porcentajes calculados sobre fotografías con escalas potencialmente distintas. Confirma la relación vertical en la vista frontal en oclusión.</p>
               <div className="visual-grid">
                 <label className="visual-field"><span>Mordida abierta posterior derecha</span><select value={rightOpenBite} onChange={event => setRightOpenBite(event.target.value)}><option>Sí</option><option>No</option></select></label>
                 <label className="visual-field"><span>Mordida abierta posterior izquierda</span><select value={leftOpenBite} onChange={event => setLeftOpenBite(event.target.value)}><option>Sí</option><option>No</option></select></label>
@@ -524,7 +519,7 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
             </div>
 
             <div className="visual-box">
-              <h3>6. Análisis transversal / horizontal</h3>
+              <h3>6. Análisis transversal</h3>
               <div className="form-field"><label htmlFor="posterior-crossbite">Mordida cruzada posterior</label><select id="posterior-crossbite" value={posteriorCrossbite} onChange={event => setPosteriorCrossbite(event.target.value)}><option>No valorable</option><option>No presenta</option><option>Derecha</option><option>Izquierda</option><option>Bilateral</option></select></div>
               <div className="form-field"><label htmlFor="anterior-crossbite">Mordida cruzada anterior</label><select id="anterior-crossbite" value={anteriorCrossbite} onChange={event => setAnteriorCrossbite(event.target.value)}><option>No valorable</option><option>Sí</option><option>No</option></select></div>
               <div className="form-field"><label htmlFor="scissor-bite">Mordida en tijera posterior</label><select id="scissor-bite" value={scissorBite} onChange={event => setScissorBite(event.target.value)}><option>No valorable</option><option>No presenta</option><option>Derecha</option><option>Izquierda</option><option>Bilateral</option></select></div>
@@ -535,10 +530,10 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
             <div className="form-field"><label htmlFor="relations-conclusion">Conclusión profesional / docente</label><textarea id="relations-conclusion" rows={3} value={conclusion} onChange={event => setConclusion(event.target.value)}/></div>
             <button className="primary download-button" onClick={exportPdf} disabled={!hasAnalysis}>Descargar informe PDF</button>
             <button className="secondary download-button" onClick={exportJson} disabled={!hasAnalysis}>Exportar análisis completo (JSON)</button>
-            <p className="clinical-note">El PDF incluye la vista seleccionada con los puntos y el cuadro integral de resultados. El JSON incluye puntos y metadatos de las once fotografías.</p>
+            <p className="clinical-note">El PDF incluye la vista activa y el estado de las once vistas (cargadas o pendientes). El JSON incluye los puntos, clasificaciones y metadatos del estudio parcial.</p>
           </aside>
         </div>
-      </> : <div className="unit-notice">Se han cargado {uploadedCount} de 11 fotografías. Completa las once vistas para habilitar el análisis.</div>}
+      </>
     </>}
   </section>;
 }

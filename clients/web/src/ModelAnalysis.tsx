@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Capacitor } from "@capacitor/core";
 import { buildPhotoReportPdf, loadAvisLogoDataUrl, loadAvisBirdIconDataUrl, loadAvisBirdWatermarkDataUrl, loadYomDentalLogoDataUrl, loadYomDentalWatermarkDataUrl } from "./pdfReport";
 import { getAvisPalette } from "./themePalettes";
 import { renderPhotoReportImage } from "./reportImage";
 import { downloadFile } from "./downloadFile";
 import IntermaxillaryRelations from "./IntermaxillaryRelations";
+import ImageIntake from "./ImageIntake";
 import { careySpaceAnalysis, classifySpaceRange, littleIrregularityIndex, moyers75Prediction, pixelsPerMillimeter, pixelsToMillimeters, polylineLength, tanakaJohnstonPrediction } from "./modelGeometry";
 
 type XY = { x:number; y:number };
@@ -15,12 +15,20 @@ type TraceSets = Record<ViewKey,Record<string,XY[]>>;
 type Method = "little" | "moyers" | "tanaka" | "carey" | "intermaxillary";
 const EMPTY_POINTS:PointSets={incisors:{},upper:{},lower:{}};
 const EMPTY_TRACES:TraceSets={incisors:{},upper:{},lower:{}};
-const LITTLE_CONTACTS=[
- {id:"43/42",a:"43_M",b:"42_D",aLabel:"43 · mesial",bLabel:"42 · distal"},
- {id:"42/41",a:"42_M",b:"41_D",aLabel:"42 · mesial",bLabel:"41 · distal"},
- {id:"41/31",a:"41_M",b:"31_M",aLabel:"41 · mesial",bLabel:"31 · mesial"},
- {id:"31/32",a:"31_D",b:"32_M",aLabel:"31 · distal",bLabel:"32 · mesial"},
- {id:"32/33",a:"32_D",b:"33_M",aLabel:"32 · distal",bLabel:"33 · mesial"}
+const LITTLE_POINTS = [
+ { id:"P1", label:"Sector del canino derecho", upper:"13 · referencia distal del canino derecho", lower:"43 · referencia distal del canino derecho" },
+ { id:"P2", label:"Entre lateral y central derechos", upper:"12/11 · contacto interproximal derecho", lower:"42/41 · contacto interproximal derecho" },
+ { id:"P3", label:"Contacto interincisivo derecho", upper:"11/21 · contacto interincisivo", lower:"41/31 · contacto interincisivo" },
+ { id:"P4", label:"Contacto interincisivo izquierdo", upper:"21/22 · contacto interincisivo", lower:"31/32 · contacto interincisivo" },
+ { id:"P5", label:"Entre central y lateral izquierdos", upper:"22/23 · contacto interproximal izquierdo", lower:"32/33 · contacto interproximal izquierdo" },
+ { id:"P6", label:"Sector del canino izquierdo", upper:"23 · referencia distal del canino izquierdo", lower:"33 · referencia distal del canino izquierdo" },
+] as const;
+const LITTLE_SEGMENTS = [
+ { id:"P1–P2", from:"P1", to:"P2" },
+ { id:"P2–P3", from:"P2", to:"P3" },
+ { id:"P3–P4", from:"P3", to:"P4" },
+ { id:"P4–P5", from:"P4", to:"P5" },
+ { id:"P5–P6", from:"P5", to:"P6" },
 ] as const;
 const INCISORS=["42","41","31","32"];
 const CAREY_TEETH:Record<"upper"|"lower",string[]>={upper:["15","14","13","12","11","21","22","23","24","25"],lower:["45","44","43","42","41","31","32","33","34","35"]};
@@ -28,13 +36,19 @@ const distance=(a:XY,b:XY)=>Math.hypot(b.x-a.x,b.y-a.y);
 function pathLength(path:XY[]){return polylineLength(path);}
 function pointOptions(method:Method,view:ViewKey){
  if(method==="intermaxillary")return [];
- if(method==="little")return view==="upper"||view==="lower"?LITTLE_CONTACTS.flatMap(c=>[[c.a,c.aLabel],[c.b,c.bLabel]] as [string,string][]):[];
+ if(method==="little")return view==="upper"||view==="lower"?LITTLE_POINTS.map(point=>[point.id,view==="upper"?point.upper:point.lower] as [string,string]):[];
  if(method==="carey")return CAREY_TEETH[view==="upper"?"upper":"lower"].flatMap(t=>[[t+"_M",t+" · mesial"],[t+"_D",t+" · distal"]]);
  if(view==="incisors")return INCISORS.flatMap(t=>[[t+"_M",t+" · mesial"],[t+"_D",t+" · distal"]]);
  return [["lat_R","Lateral · distal derecho"],["mol_R","Primer molar · mesial derecho"],["lat_L","Lateral · distal izquierdo"],["mol_L","Primer molar · mesial izquierdo"]];
 }
 
 function modelPointGuide(method:Method,view:ViewKey,code:string):{title:string;where:string;place:string;check:string}{
+ if(method==="little" && /^P[1-6]$/.test(code)) {
+  const point=LITTLE_POINTS.find(item=>item.id===code)!;
+  const archLabel=view==="upper"?"arcada superior":"arcada inferior";
+  const detail=view==="upper"?point.upper:point.lower;
+  return {title:code+" · "+point.label,where:"Referencia anatómica "+detail+" en la vista oclusal de la "+archLabel+".",place:"Coloca el marcador en el punto de referencia indicado, sobre el contorno/contacto dental visible. Mantén la secuencia de derecha a izquierda del paciente: P1, P2, P3, P4, P5 y P6.",check:"Confirma la orientación de la fotografía y la numeración FDI. Derecha e izquierda corresponden al paciente. No cambies el orden de los puntos ni marques el centro de las coronas."};
+ }
  const [number,surface]=code.split("_");
  const archLabel=view==="upper"?"arcada superior":view==="lower"?"arcada inferior":"vista de incisivos inferiores";
  const isTooth=/^[0-9]{2}$/.test(number??"")&&(surface==="M"||surface==="D");
@@ -73,7 +87,7 @@ export default function ModelAnalysis({onBack,paletteId,pdfTypeface="helvetica"}
  const loadGeneration=useRef(0);
  const [points,setPoints]=useState<PointSets>(EMPTY_POINTS);
  const [traces,setTraces]=useState<TraceSets>(EMPTY_TRACES);
- const [selected,setSelected]=useState<string>(LITTLE_CONTACTS[0].a);
+ const [selected,setSelected]=useState<string>("P1");
  const [placing,setPlacing]=useState(false);
  const [traceMode,setTraceMode]=useState("");
  const [zoom,setZoom]=useState(.7);
@@ -104,7 +118,7 @@ export default function ModelAnalysis({onBack,paletteId,pdfTypeface="helvetica"}
    const drawPath=(items:XY[],color:string)=>{if(items.length<2)return;ctx.beginPath();ctx.strokeStyle=color;ctx.moveTo(items[0].x,items[0].y);items.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));ctx.stroke();};
    if(method==="carey")drawPath(currentTraces.perimeter??[],"#F4C95D");
    else {drawPath(currentTraces.Derecho??[],"#22B8B0");drawPath(currentTraces.Izquierdo??[],"#22B8B0");}
-   if(method==="little"){for(const pair of LITTLE_CONTACTS){const a=current[pair.a],b=current[pair.b];if(a&&b){ctx.beginPath();ctx.strokeStyle="#22B8B0";ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}}
+   if(method==="little"){for(const segment of LITTLE_SEGMENTS){const a=current[segment.from],b=current[segment.to];if(a&&b){ctx.beginPath();ctx.strokeStyle="#22B8B0";ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}}
    if(method==="carey"){for(const tooth of CAREY_TEETH[view==="upper"?"upper":"lower"]){const a=current[tooth+"_M"],b=current[tooth+"_D"];if(a&&b){ctx.beginPath();ctx.strokeStyle="#22B8B0";ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}}
    if(method==="moyers"||method==="tanaka"){
     const pairs=view==="incisors"?INCISORS.map(t=>[t+"_M",t+"_D"]):[];
@@ -154,8 +168,8 @@ export default function ModelAnalysis({onBack,paletteId,pdfTypeface="helvetica"}
  function resetCurrent(){setPoints(prev=>({...prev,[view]:{}}));setTraces(prev=>({...prev,[view]:{}}));setCalibration(prev=>{const next={...prev};delete next[view];return next;});setCalibrationMode(false);setCalibrationPoints([]);setTraceMode("");setPlacing(false);}
  const little=useMemo(()=>{
   if(view!=="upper"&&view!=="lower")return null;
-  const p=points[view],pairs=LITTLE_CONTACTS.map(c=>[p[c.a],p[c.b]] as [XY|undefined,XY|undefined]);
-  const result=littleIrregularityIndex(pairs);
+  const p=points[view],orderedPoints=LITTLE_POINTS.map(point=>p[point.id] as XY|undefined);
+  const result=littleIrregularityIndex(orderedPoints);
   const scale=calibration[view]?.pxPerMm;
   return {
    segments:result?.segments.map(v=>scale?pixelsToMillimeters(v,scale):v)??Array(5).fill(null),
@@ -210,7 +224,10 @@ export default function ModelAnalysis({onBack,paletteId,pdfTypeface="helvetica"}
  }
  async function exportPdf(){
   const canvas=canvasRef.current;if(!canvas||!image){setError("Carga una imagen antes de generar el PDF.");return;}
-  const rows=method==="little"?[{label:"Índice de Little",value:little?.total?.toFixed(2)??"Pendiente",reference:"Suma de cinco desplazamientos · "+(little?.unit??"px")}]:method==="carey"?[{label:"Perímetro disponible",value:carey?.available.toFixed(2)??"Pendiente",reference:carey?.unit??"px"},{label:"Material dentario",value:carey?.required.toFixed(2)??"Pendiente",reference:carey?.unit??"px"},{label:"Discrepancia",value:carey?.diff.toFixed(2)??"Pendiente",reference:carey?.unit??"px"}]:(mixed?.rows??[]).flatMap(r=>[
+  const rows=method==="little"?[
+   ...LITTLE_SEGMENTS.map((segment,index)=>({label:"Segmento "+segment.id,value:little?.segments[index]?.toFixed(2)??"Pendiente",reference:"Distancia consecutiva · "+(little?.unit??"px")})),
+   {label:view==="lower"?"Índice de Little · arcada inferior":"Irregularidad anterior · adaptación maxilar",value:little?.total?.toFixed(2)??"Pendiente",reference:"Suma de cinco segmentos consecutivos · "+(little?.unit??"px")}
+  ]:method==="carey"?[{label:"Perímetro disponible",value:carey?.available.toFixed(2)??"Pendiente",reference:carey?.unit??"px"},{label:"Material dentario",value:carey?.required.toFixed(2)??"Pendiente",reference:carey?.unit??"px"},{label:"Discrepancia",value:carey?.diff.toFixed(2)??"Pendiente",reference:carey?.unit??"px"}]:(mixed?.rows??[]).flatMap(r=>[
    {label:r.arch+" · "+r.side+" · espacio disponible",value:r.available?.[0].toFixed(2)??"Pendiente",reference:r.unit},
    {label:r.arch+" · "+r.side+" · espacio requerido",value:r.required?.[0].toFixed(2)??"Pendiente",reference:(method==="moyers"?"Moyers 75 %":"Tanaka-Johnston")+" · mm"},
    {label:r.arch+" · "+r.side+" · discrepancia",value:r.available&&r.required&&r.unit==="mm"?(r.available[0]-r.required[0]).toFixed(2):"Pendiente",reference:r.unit==="mm"?"mm; positivo = espacio, negativo = apiñamiento":"No calculada: falta calibración de la arcada para comparar unidades"}
@@ -225,13 +242,13 @@ export default function ModelAnalysis({onBack,paletteId,pdfTypeface="helvetica"}
  return <section className="analysis-page">
   <div className="analysis-heading"><div><button className="text-button" onClick={onBack}>← Volver al inicio</button><p className="eyebrow">YOM DENTAL · MODELOS DENTALES</p><h1>{title}</h1><p>Carga cada vista y sigue la ficha anatómica que aparece para el punto seleccionado. La guía indica diente, superficie, lado y recorrido antes de marcar.</p></div><span className="module-count">{Object.values(images).filter(Boolean).length} / 3 vistas cargadas</span></div>
   <div className="mode-row"><label htmlFor="model-method">Análisis</label><select id="model-method" value={method} onChange={e=>changeMethod(e.target.value as Method)}><option value="little">Little · irregularidad anterior</option><option value="moyers">Moyers · percentil 75 %</option><option value="tanaka">Tanaka-Johnston</option><option value="carey">Carey · perímetro de arcada</option><option value="intermaxillary">Relaciones intermaxilares · sagital, vertical y transversal</option></select></div>
-  <div className="guide"><strong>{method==="little"?"Diez puntos anatómicos en cinco pares de contacto":method==="carey"?"Diez anchos mesiodistales y perímetro de arcada": "Incisivos inferiores, espacio disponible y predicción por hemiarcada"}</strong><p>{method==="little"?"El índice original se aplica a la arcada inferior y suma cinco distancias entre pares anatómicos (43–42 a 32–33). La arcada superior se etiqueta como adaptación no equivalente a una norma validada. Sin calibrar se expresa en píxeles relativos; con calibración, en mm.":method==="carey"?"Carey compara el perímetro disponible con la suma de anchos mesiodistales. Sin calibrar calcula la discrepancia geométrica en píxeles relativos; con calibración, en mm.":"Moyers y Tanaka-Johnston usan la suma real en mm de los cuatro incisivos inferiores para consultar sus referencias. Sin calibrar se muestran las mediciones directas en px; calibra cada imagen para habilitar predicciones. Traza el espacio posterior considerando la posición prevista de los incisivos tras alineación; el registro de una arcada apiñada sin ajuste puede alterar el espacio disponible."}</p></div>
+  <div className="guide"><strong>{method==="little"?"Seis referencias anatómicas y cinco segmentos consecutivos":method==="carey"?"Diez anchos mesiodistales y perímetro de arcada": "Incisivos inferiores, espacio disponible y predicción por hemiarcada"}</strong><p>{method==="little"?"El registro utiliza seis referencias ordenadas (P1–P6) y suma las cinco distancias consecutivas P1–P2 a P5–P6. La arcada inferior corresponde a la aplicación original; la superior se identifica únicamente como adaptación, no como norma validada. Sin calibración se expresa en píxeles relativos; con calibración física coplanar, en mm.":method==="carey"?"Carey compara el perímetro disponible con la suma de anchos mesiodistales. Sin calibrar calcula la discrepancia geométrica en píxeles relativos; con calibración, en mm.":"Moyers y Tanaka-Johnston usan la suma real en mm de los cuatro incisivos inferiores para consultar sus referencias. Sin calibrar se muestran las mediciones directas en px; calibra cada imagen para habilitar predicciones. Traza el espacio posterior considerando la posición prevista de los incisivos tras alineación; el registro de una arcada apiñada sin ajuste puede alterar el espacio disponible."}</p></div>
   <div className="mode-row"><label>Vista</label><div className="point-actions">
    {(method==="moyers"||method==="tanaka"?[["incisors","Incisivos inferiores"],["upper","Modelo superior"],["lower","Modelo inferior"]]:[["upper","Modelo superior"],["lower","Modelo inferior"]]).map(([k,label])=><button key={k} className={view===k?"primary":"secondary"} onClick={()=>changeView(k as ViewKey)}>{label}</button>)}
   </div></div>
   <div className="workspace">
    <section className="panel photo-panel"><div className="panel-heading"><div><h2>{view==="incisors"?"Incisivos inferiores":view==="upper"?"Modelo superior":"Modelo inferior"}</h2><p>Sube una imagen nítida, sin perspectiva excesiva y con la arcada completa visible.</p></div></div>
-    <label className="upload-control"><span>＋ Cargar imagen de esta vista</span><input type="file" capture={Capacitor.isNativePlatform() ? "environment" : undefined} accept="image/*" onChange={loadImage}/></label>
+    <ImageIntake label="Modelo de estudio" onChange={loadImage} />
     {image&&<div className="file-meta"><strong>{image.name}</strong><span>{image.width} × {image.height} px</span></div>}
     {error&&<p className="error-text" role="alert">{error}</p>}
     {image?<><div className="zoom-row"><label>Zoom</label><input type="range" min=".2" max="3" step=".05" value={zoom} onChange={e=>setZoom(Number(e.target.value))}/><span>{Math.round(zoom*100)} %</span><button className="small-button" onClick={()=>setZoom(.7)}>Restablecer</button></div><div className="image-viewport"><canvas ref={canvasRef} onClick={clickCanvas} style={{width:image.width*zoom,height:image.height*zoom,cursor:placing||traceMode||calibrationMode?"crosshair":"default"}}/></div></>:<div className="image-empty"><span>▧</span><strong>Vista no cargada</strong><p>Selecciona la imagen o fotografía del modelo que corresponde a esta vista.</p></div>}
@@ -248,7 +265,7 @@ export default function ModelAnalysis({onBack,paletteId,pdfTypeface="helvetica"}
     {(method==="moyers"||method==="tanaka")&&view==="incisors"&&<p className="unit-notice">Coloca mesial y distal de 42, 41, 31 y 32. Sin calibración, Yom Dental suma los anchos en px; con calibración, los expresa en mm y habilita la predicción normativa.</p>}
     {method==="moyers"&&<div className="form-field"><label htmlFor="model-sex">Sexo requerido por la tabla Moyers</label><select id="model-sex" value={sex} onChange={e=>setSex(e.target.value as typeof sex)}><option>Seleccionar</option><option>Femenino</option><option>Masculino</option></select></div>}
 
-    {method==="little"&&<><div className="unit-notice">Cinco desplazamientos entre pares anatómicos. Sin calibrar: px relativos. Con calibración: mm.</div><table><thead><tr><th>Segmento</th><th>Distancia</th></tr></thead><tbody>{LITTLE_CONTACTS.map((contact,i)=><tr key={contact.id}><td>{contact.id}</td><td className="result-value">{little?.segments[i]?.toFixed(2)??"—"} {little?.unit??"px"}</td></tr>)}</tbody></table><p className="result-value">{view==="lower"?"Índice de Little":"Índice de irregularidad anterior (adaptación maxilar)"}: {little?.total?.toFixed(2)??"Pendiente"} {little?.unit??"px"}</p></>}
+    {method==="little"&&<><div className="unit-notice">Se requieren seis referencias P1–P6. El índice es la suma de los cinco segmentos consecutivos. Sin calibrar: px relativos; con calibración física coplanar: mm.</div><table><thead><tr><th>Segmento</th><th>Distancia</th></tr></thead><tbody>{LITTLE_SEGMENTS.map((segment,i)=><tr key={segment.id}><td>{segment.id}</td><td className="result-value">{little?.segments[i]?.toFixed(2)??"—"} {little?.unit??"px"}</td></tr>)}</tbody></table><p className="result-value">{view==="lower"?"Índice de Little · arcada inferior":"Irregularidad anterior · adaptación maxilar"}: {little?.total?.toFixed(2)??"Pendiente"} {little?.unit??"px"}</p><p className="clinical-note">{view==="lower"?"Aplicación original del índice de Little.":"Adaptación descriptiva para arcada superior; no equivale a una norma validada del índice de Little."}</p></>}
     {method==="carey"&&<><div className="unit-notice">Se requieren 20 puntos mesial/distal y el perímetro completo. Sin calibrar, anchos, perímetro y discrepancia se calculan en px relativos; con calibración, en mm.</div><table><tbody><tr><td>Espacio disponible</td><td className="result-value">{carey?.available.toFixed(2)??"—"} {carey?.unit??"px"}</td></tr><tr><td>Material dentario</td><td className="result-value">{carey?.required.toFixed(2)??"—"} {carey?.unit??"px"}</td></tr><tr><td>Discrepancia</td><td className="result-value">{carey?.diff.toFixed(2)??"—"} {carey?.unit??"px"}</td></tr></tbody></table><p>{carey?carey.diff>0?"Exceso de espacio relativo":carey.diff<0?"Déficit de espacio relativo":"Equilibrio geométrico relativo":"Faltan puntos o recorrido."}</p></>}
     {(method==="moyers"||method==="tanaka")&&<><div className="unit-notice">Sin calibrar, se calculan y muestran las medidas observadas en px por fotografía. Las predicciones Moyers/Tanaka y la discrepancia entre imágenes se habilitan al calibrar incisivos y cada arcada por separado.</div><p className="clinical-note">Σ incisivos inferiores: {mixed?.incisorSum?.toFixed(2)??"Pendiente"} {mixed?.incisorUnit??"px"}</p><table><thead><tr><th>Arcada / lado</th><th>Disponible</th><th>Requerido</th><th>Discrepancia</th><th>Resultado</th></tr></thead><tbody>{(mixed?.rows??["Superior · Derecho","Superior · Izquierdo","Inferior · Derecho","Inferior · Izquierdo"].map(label=>({arch:label.split(" · ")[0],side:label.split(" · ")[1],available:null,required:null,unit:"px",requiredUnit:"mm",result:"Pendiente"}))).map((r,i)=><tr key={i}><td>{r.arch} · {r.side}</td><td>{r.available!==null?r.available[0].toFixed(2)+" "+r.unit:"—"}</td><td>{r.required!==null?r.required[0].toFixed(2)+" "+r.requiredUnit:"—"}</td><td>{r.available!==null&&r.required!==null&&r.unit==="mm"?(r.available[0]-r.required[0]).toFixed(2)+" mm":"—"}</td><td>{r.result}</td></tr>)}</tbody></table><p className="clinical-note">Moyers estima por hemiarcada el ancho combinado de canino y premolares al percentil 75 %. Tanaka-Johnston calcula 11 + (Σ incisivos inferiores/2) para maxilar y 10.5 + (Σ incisivos inferiores/2) para mandibular.</p></>}
     <div className="form-field"><label htmlFor="model-observations">Observaciones</label><textarea id="model-observations" rows={3} value={observations} onChange={e=>setObservations(e.target.value)}/></div><div className="form-field"><label htmlFor="model-conclusion">Conclusión profesional / docente</label><textarea id="model-conclusion" rows={3} value={conclusion} onChange={e=>setConclusion(e.target.value)}/></div>

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Capacitor } from "@capacitor/core";
 import { buildPhotoReportPdf, loadAvisLogoDataUrl, loadAvisBirdIconDataUrl, loadAvisBirdWatermarkDataUrl, loadYomDentalLogoDataUrl, loadYomDentalWatermarkDataUrl } from "./pdfReport";
 import { getAvisPalette } from "./themePalettes";
+import ImageIntake from "./ImageIntake";
 import { renderPhotoReportImage } from "./reportImage";
 import { downloadFile } from "./downloadFile";
 import { calculateCephalometry } from "./cephalometryCalculations";
@@ -121,7 +121,7 @@ export default function Cephalometry({ onBack, paletteId = "colibri", pdfTypefac
     <div className="guide"><strong>Datos del análisis</strong><div className="form-field"><label htmlFor="ceph-age-years">Edad (años)</label><input id="ceph-age-years" type="number" min="0" max="120" step="0.1" value={ageYears} onChange={e=>setAgeYears(e.target.value)} disabled={finalized}/></div><div className="form-field"><label htmlFor="ceph-sex">Sexo</label><select id="ceph-sex" value={sex} onChange={e=>setSex(e.target.value)} disabled={finalized}><option value="">Seleccionar</option><option>Femenino</option><option>Masculino</option><option>Otro / no especificado</option><option>No registrado</option></select></div><p className="clinical-note">Puedes revisar y corregir los puntos antes de finalizar el análisis.</p><button className="primary" disabled={finalized||!ageYears.trim()||!Number.isFinite(Number(ageYears))||Number(ageYears)<0||!sex||!imageSize||placed===0} onClick={()=>{setFinalized(true);setPlacing(false);setCalibrationMode(false);setError("");}}>Finalizar análisis ({placed}/{LANDMARKS.length} puntos)</button>{finalized&&<p className="clinical-note">Análisis finalizado. El trazado queda bloqueado.</p>}</div>
     <div className="workspace">
       <section className="panel photo-panel"><div className="panel-heading"><div><h2>Radiografía y trazado</h2><p>Sube una radiografía lateral, selecciona un punto y colócalo sobre la imagen.</p></div></div>
-        <label className="upload-control"><span>＋ Cargar radiografía lateral</span><input type="file" capture={Capacitor.isNativePlatform() ? "environment" : undefined} accept="image/*" onChange={loadImage}/></label>
+        <ImageIntake label="Radiografía lateral" onChange={loadImage} />
         {fileName&&imageSize&&<div className="file-meta"><strong>{fileName}</strong><span>{imageSize.width} × {imageSize.height} px</span></div>}
         {error&&<p className="error-text" role="alert">{error}</p>}
         {imageUrl&&imageSize?<><div className="zoom-row"><label htmlFor="ceph-zoom">Zoom</label><input id="ceph-zoom" type="range" min="0.2" max="3" step="0.05" value={zoom} onChange={e=>setZoom(Number(e.target.value))}/><span>{Math.round(zoom*100)} %</span><button className="small-button" onClick={()=>setZoom(.7)}>Restablecer</button></div><div className="image-viewport"><canvas ref={canvasRef} onClick={handleCanvasClick} style={{width:imageSize.width*zoom,height:imageSize.height*zoom,cursor:placing||calibrationMode?"crosshair":"default"}}/></div>

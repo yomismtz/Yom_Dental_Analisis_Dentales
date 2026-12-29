@@ -14,14 +14,15 @@ export function polylineLength(points) {
   return total;
 }
 
-export function littleIrregularityIndex(contactPairs) {
-  if (!Array.isArray(contactPairs) || contactPairs.length !== 5) return null;
-  const segments = contactPairs.map((pair) => {
-    if (!Array.isArray(pair) || pair.length !== 2) return null;
-    return distanceBetweenPoints(pair[0], pair[1]);
-  });
-  if (segments.some((v) => v === null)) return null;
-  return { segments, total: segments.reduce((sum, v) => sum + v, 0) };
+export function littleIrregularityIndex(orderedPoints) {
+  if (!Array.isArray(orderedPoints) || orderedPoints.length !== 6) return null;
+  const segments = [];
+  for (let index = 1; index < orderedPoints.length; index += 1) {
+    const distance = distanceBetweenPoints(orderedPoints[index - 1], orderedPoints[index]);
+    if (distance === null) return null;
+    segments.push(distance);
+  }
+  return { segments, total: segments.reduce((sum, value) => sum + value, 0) };
 }
 
 // 75th-percentile tables: 19.5–25.5 mm in 0.5 mm steps; separate sex and arch columns.

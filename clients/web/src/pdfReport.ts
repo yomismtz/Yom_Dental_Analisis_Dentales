@@ -14,6 +14,7 @@ export type PhotoReportInput = {
   photoDataUrl: string;
   photoWidth: number;
   photoHeight: number;
+  photos?: Array<{ label: string; fileName: string; dataUrl: string; width: number; height: number }>;
   horizontalGuides: boolean;
   points: Record<string, { x: number; y: number }>;
   results: ReportRow[];
@@ -245,215 +246,135 @@ function drawPageFrame(
 }
 
 function createPdf(input: PhotoReportInput): Uint8Array {
-  const photoBytes = base64ToBytes(input.photoDataUrl);
-  const logoBytes = input.logoDataUrl ? base64ToBytes(input.logoDataUrl) : null;
-  const clinicLogoBytes = input.clinicLogoDataUrl ? base64ToBytes(input.clinicLogoDataUrl) : null;
-  const birdBytes = input.birdIconDataUrl ? base64ToBytes(input.birdIconDataUrl) : null;
-  const watermarkBytes = input.birdWatermarkDataUrl ? base64ToBytes(input.birdWatermarkDataUrl) : null;
-  const clinicWatermarkBytes = input.clinicWatermarkDataUrl ? base64ToBytes(input.clinicWatermarkDataUrl) : null;
-  let nextImageObject = 10;
-  const logoObjectId = logoBytes ? nextImageObject++ : null;
-  const clinicLogoObjectId = clinicLogoBytes ? nextImageObject++ : null;
-  const birdObjectId = birdBytes ? nextImageObject++ : null;
-  const watermarkObjectId = watermarkBytes ? nextImageObject++ : null;
-  const clinicWatermarkObjectId = clinicWatermarkBytes ? nextImageObject++ : null;
-  const page1XObjects = [
-    "/Im1 7 0 R",
-    ...(logoObjectId ? [`/Logo ${logoObjectId} 0 R`] : []),
-    ...(clinicLogoObjectId ? [`/ClinicLogo ${clinicLogoObjectId} 0 R`] : []),
-    ...(birdObjectId ? [`/Bird ${birdObjectId} 0 R`] : []),
-    ...(watermarkObjectId ? [`/Watermark ${watermarkObjectId} 0 R`] : []),
-    ...(clinicWatermarkObjectId ? [`/ClinicWatermark ${clinicWatermarkObjectId} 0 R`] : []),
-  ].join(" ");
-  const page2XObjects = [
-    ...(logoObjectId ? [`/Logo ${logoObjectId} 0 R`] : []),
-    ...(clinicLogoObjectId ? [`/ClinicLogo ${clinicLogoObjectId} 0 R`] : []),
-    ...(birdObjectId ? [`/Bird ${birdObjectId} 0 R`] : []),
-    ...(watermarkObjectId ? [`/Watermark ${watermarkObjectId} 0 R`] : []),
-  ].join(" ");
-  const plum = toRgb(input.palette.plum);
-  const mint = toRgb(input.palette.mint);
-  const primary = toRgb(input.palette.primary);
-  const soft = toRgb(input.palette.soft);
-  const muted = toRgb(input.palette.muted);
-  const border = toRgb(input.palette.border);
+  const photos = input.photos?.length ? input.photos : [{
+    label: input.fileName || "Fotografía activa", fileName: input.fileName || "Fotografía activa",
+    dataUrl: input.photoDataUrl, width: input.photoWidth, height: input.photoHeight,
+  }];
+  const photoAssets = photos.map((photo, index) => ({
+    name: "Photo" + index, objectId: 5 + index, width: photo.width, height: photo.height,
+    bytes: base64ToBytes(photo.dataUrl),
+  }));
+  const plum = toRgb(input.palette.plum), mint = toRgb(input.palette.mint);
+  const primary = toRgb(input.palette.primary), soft = toRgb(input.palette.soft);
+  const muted = toRgb(input.palette.muted), border = toRgb(input.palette.border);
   const generatedAt = input.generatedAt.toLocaleString("es-MX", {
     year: "numeric", month: "long", day: "2-digit", hour: "2-digit", minute: "2-digit",
   });
-
-  // Página 1: fotografía anotada y conclusiones inmediatamente debajo.
-  let page1 = drawPageFrame("Imagen y trazado", 1, generatedAt, input.palette, input.reportLabel, Boolean(logoBytes), Boolean(clinicLogoBytes), Boolean(birdBytes), Boolean(watermarkBytes));
-  page1 += text(input.title, 48, 705, 10.5, "F2", primary);
-  page1 += text(input.horizontalGuides ? "Puntos anatómicos y líneas horizontales de referencia" : "Puntos anatómicos trazados sobre la fotografía", 48, 690, 8, "F1", muted);
-  page1 += text(`Imagen: ${input.fileName || "Fotografía cargada"} · ${input.photoWidth} × ${input.photoHeight} px`, 48, 676, 7.5, "F1", BLACK);
-
-  const photoBox = { x: 48, y: 300, width: PAGE_W - 96, height: 365 };
-  const scale = Math.min(
-    photoBox.width / input.photoWidth,
-    photoBox.height / input.photoHeight,
-  );
-  const drawWidth = input.photoWidth * scale;
-  const drawHeight = input.photoHeight * scale;
-  const drawX = photoBox.x + (photoBox.width - drawWidth) / 2;
-  const drawY = photoBox.y + (photoBox.height - drawHeight) / 2;
-  page1 += rectangle(photoBox.x, photoBox.y, photoBox.width, photoBox.height, [250, 249, 251], plum, 0.6);
-  page1 += `q ${drawWidth.toFixed(2)} 0 0 ${drawHeight.toFixed(2)} ${drawX.toFixed(2)} ${drawY.toFixed(2)} cm /Im1 Do Q\n`;
-  page1 += rectangle(drawX, drawY, drawWidth, drawHeight, null, plum, 0.4);
-
-  // Recuadro de conclusiones: fondo menta, borde y título ciruela, texto negro.
-  const boxX = 48;
-  const boxY = 65;
-  const boxW = PAGE_W - 96;
-  const boxH = 224;
-  page1 += rectangle(boxX, boxY, boxW, boxH, mint, plum, 1.2);
-  if (clinicWatermarkBytes) page1 += "q " + (boxW - 30).toFixed(2) + " 0 0 " + (boxH - 30).toFixed(2) + " " + (boxX + 15).toFixed(2) + " " + (boxY + 15).toFixed(2) + " cm /ClinicWatermark Do Q\n";
-  
-  page1 += text("CONCLUSIONES DEL REPORTE", boxX + 15, boxY + boxH - 23, 10, "F2", plum);
-  page1 += line(boxX + 15, boxY + boxH - 33, boxX + boxW - 15, boxY + boxH - 33, plum, 0.55);
-
-  const conclusionLines: string[] = [];
-  for (const conclusion of input.conclusions) {
-    const wrapped = wrapWords(conclusion, 112);
-    conclusionLines.push(...wrapped);
-    conclusionLines.push("");
-  }
-  if (!conclusionLines.length) conclusionLines.push("No hay conclusiones automáticas disponibles.");
-  const maxLines = 15;
-  const visibleLines = conclusionLines.slice(0, maxLines);
-  const fontSize = conclusionLines.length > maxLines ? 7.1 : 7.8;
-  let conclusionY = boxY + boxH - 49;
-  for (const value of visibleLines) {
-    if (value) {
-      page1 += text(value, boxX + 15, conclusionY, fontSize, "F1", BLACK);
+  const pages: string[] = [], resources: string[] = [];
+  const addPage = (content: string, resource: string) => { pages.push(content); resources.push(resource); };
+  photos.forEach((photo, index) => {
+    const asset = photoAssets[index];
+    let page = drawPageFrame("Registro fotográfico", pages.length + 1, generatedAt, input.palette, input.reportLabel);
+    page += text(input.title, 48, 704, 10.5, "F2", primary);
+    page += text(photo.label + " · " + photo.fileName, 48, 687, 8, "F2", BLACK);
+    page += text(photo.width + " × " + photo.height + " px", 48, 673, 7.5, "F1", muted);
+    const box = { x: 48, y: 105, width: PAGE_W - 96, height: 550 };
+    const scale = Math.min(box.width / photo.width, box.height / photo.height);
+    const width = photo.width * scale, height = photo.height * scale;
+    const x = box.x + (box.width - width) / 2, y = box.y + (box.height - height) / 2;
+    page += rectangle(box.x, box.y, box.width, box.height, [250, 249, 251], plum, 0.6);
+    page += "q " + width.toFixed(2) + " 0 0 " + height.toFixed(2) + " " + x.toFixed(2) + " " + y.toFixed(2) + " cm /" + asset.name + " Do Q\n";
+    page += rectangle(x, y, width, height, null, plum, 0.4);
+    if (index === 0) {
+      for (const [label, point] of Object.entries(input.points || {})) {
+        const px = x + point.x * scale, py = y + height - point.y * scale;
+        page += "q " + color(primary, true) + " 1.2 w " + px.toFixed(2) + " " + py.toFixed(2) + " 4 0 360 arc S Q\n";
+        page += text(label, px + 7, py + 5, 7, "F2", primary);
+      }
     }
-    conclusionY -= 10.1;
-  }
-  if (conclusionLines.length > maxLines) {
-    page1 += text("Las conclusiones restantes se incluyen en la página de resultados.", boxX + 15, boxY + 13, 7, "F1", BLACK);
-  }
+    page += text("Fotografía " + (index + 1) + " de " + photos.length, 48, 82, 7, "F1", muted);
+    addPage(page, "/" + asset.name + " " + asset.objectId + " 0 R");
+  });
 
-  // Página 2: tabla completa de mediciones y registro complementario.
-  let page2 = drawPageFrame("Resultados y mediciones", 2, generatedAt, input.palette, input.reportLabel, Boolean(logoBytes), Boolean(clinicLogoBytes), Boolean(birdBytes), Boolean(watermarkBytes));
-  page2 += text(input.title, 48, 704, 10, "F2", primary);
-  page2 += text(`Estado: ${input.status} · Unidad de distancia: píxeles relativos (px)`, 48, 688, 8, "F1", BLACK);
-  page2 += text("Las medidas fotográficas son relativas a la imagen y no equivalen a milímetros.", 48, 674, 7.5, "F1", muted);
-
-  const tableX = 48;
-  const tableW = PAGE_W - 96;
+  const tableX = 48, tableW = PAGE_W - 96;
   const columns = [tableX + 9, tableX + 177, tableX + 270];
   const maxChars = [31, 17, 51];
-  const widths = [160, 86, tableW - 246];
-  let y = 650;
-  page2 += rectangle(tableX, y - 22, tableW, 22, soft, plum, 0.75);
-  page2 += text("MEDICIÓN", columns[0], y - 14, 7.2, "F2", plum);
-  page2 += text("RESULTADO", columns[1], y - 14, 7.2, "F2", plum);
-  page2 += text("REFERENCIA / COMPARACIÓN", columns[2], y - 14, 7.2, "F2", plum);
-  y -= 22;
-
-  for (const row of input.results) {
-    const cells = [
-      wrapWords(row.label, maxChars[0]),
-      wrapWords(row.value, maxChars[1]),
-      wrapWords(row.reference || "—", maxChars[2]),
-    ];
-    const lineCount = Math.max(...cells.map((cell) => cell.length));
-    const rowHeight = Math.max(21, lineCount * 9 + 8);
-    if (y - rowHeight < 104) break;
-    page2 += line(tableX, y - rowHeight, tableX + tableW, y - rowHeight, border, 0.35);
-    cells.forEach((cellLines, columnIndex) => {
-      cellLines.forEach((lineValue, lineIndex) => {
-        page2 += text(
-          lineValue,
-          columns[columnIndex],
-          y - 12 - lineIndex * 9,
-          7.2,
-          columnIndex === 1 ? "F2" : "F1",
-          BLACK,
-        );
-      });
-    });
+  const rows = input.results.length ? input.results : [{ label: "Resultados", value: "Sin datos", reference: "No se registraron resultados." }];
+  let tablePage = "", y = 650;
+  const startTablePage = () => {
+    y = 650;
+    tablePage = drawPageFrame("Resultados y mediciones", pages.length + 1, generatedAt, input.palette, input.reportLabel);
+    tablePage += text(input.title, 48, 704, 10, "F2", primary);
+    tablePage += text("Estado: " + input.status + " · Fotografías incluidas: " + photos.length, 48, 688, 8, "F1", BLACK);
+    tablePage += text("Las medidas en píxeles no equivalen a milímetros.", 48, 674, 7.2, "F1", muted);
+    tablePage += rectangle(tableX, y - 22, tableW, 22, soft, plum, 0.75);
+    tablePage += text("MEDICIÓN", columns[0], y - 14, 7.2, "F2", plum);
+    tablePage += text("RESULTADO", columns[1], y - 14, 7.2, "F2", plum);
+    tablePage += text("REFERENCIA / COMPARACIÓN", columns[2], y - 14, 7.2, "F2", plum);
+    y -= 22;
+  };
+  const finishTablePage = () => {
+    tablePage += line(tableX, y, tableX + tableW, y, plum, 0.65);
+    addPage(tablePage, "");
+  };
+  startTablePage();
+  for (const row of rows) {
+    const cells = [wrapWords(row.label || "—", maxChars[0]), wrapWords(row.value || "—", maxChars[1]), wrapWords(row.reference || "—", maxChars[2])];
+    const rowHeight = Math.max(21, Math.max(...cells.map(cell => cell.length)) * 9 + 8);
+    if (y - rowHeight < 88) { finishTablePage(); startTablePage(); }
+    tablePage += line(tableX, y - rowHeight, tableX + tableW, y - rowHeight, border, 0.35);
+    cells.forEach((cellLines, columnIndex) => cellLines.forEach((value, lineIndex) => {
+      tablePage += text(value, columns[columnIndex], y - 12 - lineIndex * 9, 7.2, columnIndex === 1 ? "F2" : "F1", BLACK);
+    }));
     y -= rowHeight;
   }
-  page2 += line(tableX, y, tableX + tableW, y, plum, 0.65);
-  y -= 17;
+  finishTablePage();
 
-  const notes: Array<[string, string]> = [
-    ["Criterios visuales", Object.entries(input.visualAssessment)
-      .filter(([, value]) => value && value !== "Sin evaluar")
-      .map(([label, value]) => `${label}: ${value}`).join("; ")],
+  const notes = ([
+    ["Criterios visuales", Object.entries(input.visualAssessment).filter(([, value]) => value && value !== "Sin evaluar").map(([label, value]) => label + ": " + value).join("; ")],
+    ["Conclusiones", input.conclusions.join(" · ")],
     ["Observaciones", input.observations],
     ["Conclusión profesional", input.professionalConclusion],
-  ];
-  for (const [label, value] of notes) {
-    if (!value.trim() || y < 72) continue;
-    page2 += text(label.toUpperCase(), tableX, y, 7.8, "F2", plum);
-    y -= 12;
-    for (const lineValue of wrapWords(value, 112)) {
-      if (y < 58) break;
-      page2 += text(lineValue, tableX, y, 7.3, "F1", BLACK);
-      y -= 10;
+  ] as Array<[string, string]>).filter(([, value]) => Boolean(value?.trim()));
+  if (notes.length) {
+    let page = drawPageFrame("Notas y conclusiones", pages.length + 1, generatedAt, input.palette, input.reportLabel);
+    let noteY = 704;
+    page += text(input.title, 48, noteY, 10, "F2", primary); noteY -= 28;
+    for (const [label, value] of notes) {
+      const lines = wrapWords(value, 112), needed = 16 + lines.length * 10;
+      if (noteY - needed < 76) {
+        addPage(page, ""); page = drawPageFrame("Notas y conclusiones", pages.length + 1, generatedAt, input.palette, input.reportLabel); noteY = 704;
+      }
+      page += text(label.toUpperCase(), 48, noteY, 8, "F2", plum); noteY -= 14;
+      for (const lineValue of lines) { page += text(lineValue, 48, noteY, 7.4, "F1", BLACK); noteY -= 10; }
+      noteY -= 10;
     }
-    y -= 8;
+    addPage(page, "");
   }
 
-  const imageObject = concatBytes([
-    ascii(`7 0 obj\n<< /Type /XObject /Subtype /Image /Width ${input.photoWidth} /Height ${input.photoHeight} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${photoBytes.length} >>\nstream\n`),
-    photoBytes,
-    ascii("\nendstream\nendobj\n"),
-  ]);
   const pdfFonts: Record<string, [string, string]> = {
-    helvetica: ["/Helvetica", "/Helvetica-Bold"],
-    helveticaOblique: ["/Helvetica-Oblique", "/Helvetica-BoldOblique"],
-    times: ["/Times-Roman", "/Times-Bold"],
-    timesItalic: ["/Times-Italic", "/Times-BoldItalic"],
-    courier: ["/Courier", "/Courier-Bold"],
-    courierOblique: ["/Courier-Oblique", "/Courier-BoldOblique"],
-    helveticaBold: ["/Helvetica-Bold", "/Helvetica-Bold"],
-    timesBold: ["/Times-Bold", "/Times-Bold"],
-    courierBold: ["/Courier-Bold", "/Courier-Bold"],
-    helveticaBoldOblique: ["/Helvetica-BoldOblique", "/Helvetica-BoldOblique"],
+    helvetica: ["/Helvetica", "/Helvetica-Bold"], helveticaOblique: ["/Helvetica-Oblique", "/Helvetica-BoldOblique"],
+    times: ["/Times-Roman", "/Times-Bold"], timesItalic: ["/Times-Italic", "/Times-BoldItalic"],
+    courier: ["/Courier", "/Courier-Bold"], courierOblique: ["/Courier-Oblique", "/Courier-BoldOblique"],
+    helveticaBold: ["/Helvetica-Bold", "/Helvetica-Bold"], timesBold: ["/Times-Bold", "/Times-Bold"],
+    courierBold: ["/Courier-Bold", "/Courier-Bold"], helveticaBoldOblique: ["/Helvetica-BoldOblique", "/Helvetica-BoldOblique"],
   };
   const selectedFonts = pdfFonts[input.pdfTypeface ?? "helvetica"] ?? pdfFonts.helvetica;
+  const pageCount = pages.length;
+  const kids = Array.from({ length: pageCount }, (_, index) => (5 + photoAssets.length + index * 2) + " 0 R").join(" ");
   const objects: Uint8Array[] = [
     ascii("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n"),
-    ascii("2 0 obj\n<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>\nendobj\n"),
-    ascii("3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> /XObject << " + page1XObjects + " >> >> /Contents 8 0 R >>\nendobj\n"),
-    ascii("4 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> /XObject << " + page2XObjects + " >> >> /Contents 9 0 R >>\nendobj\n"),
-    ascii(`5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont ${selectedFonts[0]} /Encoding /WinAnsiEncoding >>\nendobj\n`),
-    ascii(`6 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont ${selectedFonts[1]} /Encoding /WinAnsiEncoding >>\nendobj\n`),
-    imageObject,
-    concatBytes([ascii(`8 0 obj\n<< /Length ${ascii(page1).length} >>\nstream\n`), ascii(page1), ascii("\nendstream\nendobj\n")]),
-    concatBytes([ascii(`9 0 obj\n<< /Length ${ascii(page2).length} >>\nstream\n`), ascii(page2), ascii("\nendstream\nendobj\n")]),
+    ascii("2 0 obj\n<< /Type /Pages /Kids [" + kids + "] /Count " + pageCount + " >>\nendobj\n"),
+    ascii("3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont " + selectedFonts[0] + " /Encoding /WinAnsiEncoding >>\nendobj\n"),
+    ascii("4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont " + selectedFonts[1] + " /Encoding /WinAnsiEncoding >>\nendobj\n"),
   ];
-
-  const appendImageObject = (objectId: number, width: number, height: number, bytes: Uint8Array) => {
-    objects.push(concatBytes([
-      ascii(`${objectId} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`),
-      bytes,
-      ascii("\nendstream\nendobj\n"),
-    ]));
-  };
-  
-  if (logoBytes && logoObjectId) appendImageObject(logoObjectId, 96, 96, logoBytes);
-  if (clinicLogoBytes && clinicLogoObjectId) appendImageObject(clinicLogoObjectId, 220, 220, clinicLogoBytes);
-  if (birdBytes && birdObjectId) appendImageObject(birdObjectId, 128, 128, birdBytes);
-  if (watermarkBytes && watermarkObjectId) appendImageObject(watermarkObjectId, 320, 320, watermarkBytes);
-  if (clinicWatermarkBytes && clinicWatermarkObjectId) appendImageObject(clinicWatermarkObjectId, 400, 400, clinicWatermarkBytes);
-
-  const chunks: Uint8Array[] = [ascii("%PDF-1.4\n")];
-  const offsets: number[] = [0];
-  let byteOffset = chunks[0].length;
-  objects.forEach((objectBytes) => {
-    offsets.push(byteOffset);
-    chunks.push(objectBytes);
-    byteOffset += objectBytes.length;
+  for (const asset of photoAssets) objects.push(concatBytes([
+    ascii(asset.objectId + " 0 obj\n<< /Type /XObject /Subtype /Image /Width " + asset.width + " /Height " + asset.height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + asset.bytes.length + " >>\nstream\n"),
+    asset.bytes, ascii("\nendstream\nendobj\n"),
+  ]));
+  pages.forEach((content, index) => {
+    const pageId = 5 + photoAssets.length + index * 2, contentId = pageId + 1;
+    objects.push(ascii(pageId + " 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << " + resources[index] + " >> >> /Contents " + contentId + " 0 R >>\nendobj\n"));
+    const bytes = ascii(content);
+    objects.push(concatBytes([ascii(contentId + " 0 obj\n<< /Length " + bytes.length + " >>\nstream\n"), bytes, ascii("\nendstream\nendobj\n")]));
   });
+  const chunks: Uint8Array[] = [ascii("%PDF-1.4\n")], offsets: number[] = [0];
+  let byteOffset = chunks[0].length;
+  objects.forEach(objectBytes => { offsets.push(byteOffset); chunks.push(objectBytes); byteOffset += objectBytes.length; });
   const xrefOffset = byteOffset;
-  let xref = `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
-  for (let index = 1; index < offsets.length; index += 1) {
-    xref += offsets[index].toString().padStart(10, "0") + " 00000 n \n";
-  }
-  xref += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+  let xref = "xref\n0 " + (objects.length + 1) + "\n0000000000 65535 f \n";
+  for (let index = 1; index < offsets.length; index += 1) xref += offsets[index].toString().padStart(10, "0") + " 00000 n \n";
+  xref += "trailer\n<< /Size " + (objects.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefOffset + "\n%%EOF";
   chunks.push(ascii(xref));
   return concatBytes(chunks);
 }
