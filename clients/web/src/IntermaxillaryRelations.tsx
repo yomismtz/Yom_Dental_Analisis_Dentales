@@ -512,8 +512,6 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
               <h3>5. Relación vertical</h3>
               <div className="form-field"><label htmlFor="vertical-classification">Clasificación clínica del solapamiento incisivo</label><select id="vertical-classification" value={verticalRelation} onChange={event => setVerticalRelation(event.target.value)}><option>Pendiente</option><option>Normal</option><option>Profunda</option><option>Abierta</option><option>No valorable</option></select></div>
               <p className="clinical-note">La clasificación se registra mediante valoración clínica, no mediante porcentajes calculados sobre fotografías con escalas potencialmente distintas. Confirma la relación vertical en la vista frontal en oclusión.</p>
-            </div>
-
               <div className="visual-grid">
                 <label className="visual-field"><span>Mordida abierta posterior derecha</span><select value={rightOpenBite} onChange={event => setRightOpenBite(event.target.value)}><option>Sí</option><option>No</option></select></label>
                 <label className="visual-field"><span>Mordida abierta posterior izquierda</span><select value={leftOpenBite} onChange={event => setLeftOpenBite(event.target.value)}><option>Sí</option><option>No</option></select></label>
