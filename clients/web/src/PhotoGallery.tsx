@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import ImageIntake from "./ImageIntake";
+import "./photo-gallery.css";
 
 type GalleryView = { key: string; label: string };
 type GalleryImage = { url: string; name: string; width: number; height: number; editedUrl?: string };
@@ -10,7 +11,7 @@ type Props = {
   onSaveEdit: (key: string, dataUrl: string) => void;
 };
 
-function loadImage(url: string): Promise<HTMLImageElement> {
+function canvasWidth(canvas: HTMLCanvasElement) { return canvas.width; }\nfunction canvasHeight(canvas: HTMLCanvasElement) { return canvas.height; }\n\nfunction loadImage(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);
@@ -54,8 +55,8 @@ export default function PhotoGallery({ views, images, onUpload, onSaveEdit }: Pr
         if (activeImage.editedUrl) {
           const edited = await loadImage(activeImage.editedUrl);
           if (cancelled) return;
-          editedContext.drawImage(edited, 0, 0, image.naturalWidth, image.naturalHeight);
-        } else editedContext.drawImage(image, 0, 0);
+          editedContext.drawImage(edited, 0, 0, canvasWidth(originalCanvas.current), canvasHeight(originalCanvas.current));
+        } else editedContext.drawImage(image, 0, 0, canvasWidth(originalCanvas.current), canvasHeight(originalCanvas.current));
       } catch (cause) {
         if (!cancelled) setError(cause instanceof Error ? cause.message : "Error al cargar la imagen.");
       }
@@ -70,7 +71,7 @@ export default function PhotoGallery({ views, images, onUpload, onSaveEdit }: Pr
     try {
       const ctx = canvas.getContext("2d", { willReadFrequently: true });
       if (!ctx) throw new Error("No se pudo procesar la fotografía.");
-      canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
+      const scale = Math.min(1, 2400 / Math.max(image.naturalWidth, image.naturalHeight));\n      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale)); canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
       ctx.drawImage(image, 0, 0);
       const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const { data } = frame, width = canvas.width, height = canvas.height;
@@ -114,7 +115,7 @@ export default function PhotoGallery({ views, images, onUpload, onSaveEdit }: Pr
     const {x,y}=pointerPosition(event);
     ctx.save(); ctx.beginPath(); ctx.arc(x,y,brushSize,0,Math.PI*2);
     if (brushMode==="erase") { ctx.globalCompositeOperation="destination-out"; ctx.fill(); }
-    else { ctx.clip(); ctx.globalCompositeOperation="source-over"; ctx.drawImage(image,0,0); }
+    else { ctx.clip(); ctx.globalCompositeOperation="source-over"; ctx.drawImage(image,0,0,canvas.width,canvas.height); }
     ctx.restore();
   }
   function startPaint(event: React.PointerEvent<HTMLCanvasElement>) {
@@ -124,7 +125,7 @@ export default function PhotoGallery({ views, images, onUpload, onSaveEdit }: Pr
 
   function restoreOriginal() {
     const image=sourceImage.current, canvas=editedCanvas.current, ctx=canvas?.getContext("2d");
-    if (image && canvas && ctx) { ctx.clearRect(0,0,canvas.width,canvas.height); ctx.drawImage(image,0,0); }
+    if (image && canvas && ctx) { ctx.clearRect(0,0,canvas.width,canvas.height); ctx.drawImage(image,0,0,canvas.width,canvas.height); }
   }
   function saveEdited() {
     if (!activeKey || !editedCanvas.current) return;
