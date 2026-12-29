@@ -1,0 +1,35 @@
+name: Validate Yom Dental web
+
+on:
+  push:
+    branches:
+      - fix/fase-10-responsive-ergonomia
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: clients/web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: clients/web/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Geometry tests
+        run: npm run test:geometry
+      - name: Model tests
+        run: npm run test:models
+      - name: Photo tests
+        run: npm run test:photo
