@@ -433,15 +433,15 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
       <PhotoGallery
         views={ALL_VIEWS}
         images={images}
-        onUpload={loadImage}
+        onUpload={(key, event) => loadImage(key as ViewKey, event)}
         onSaveEdit={(key, dataUrl) => setImages(previous => {
-          const current = previous[key];
+          const viewKey = key as ViewKey;\n          const current = previous[viewKey];
           if (!current) return previous;
           if (!dataUrl) {
             const { editedUrl: _editedUrl, ...original } = current;
-            return { ...previous, [key]: original };
+            return { ...previous, [viewKey]: original };
           }
-          return { ...previous, [key]: { ...current, editedUrl: dataUrl } };
+          return { ...previous, [viewKey]: { ...current, editedUrl: dataUrl } };
         })}
       />
 
