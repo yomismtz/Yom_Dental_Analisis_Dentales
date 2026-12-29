@@ -11,7 +11,10 @@ type Props = {
   onSaveEdit: (key: string, dataUrl: string) => void;
 };
 
-function canvasWidth(canvas: HTMLCanvasElement) { return canvas.width; }\nfunction canvasHeight(canvas: HTMLCanvasElement) { return canvas.height; }\n\nfunction loadImage(url: string): Promise<HTMLImageElement> {
+function canvasWidth(canvas: HTMLCanvasElement) { return canvas.width; }
+function canvasHeight(canvas: HTMLCanvasElement) { return canvas.height; }
+
+function loadImage(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);
@@ -71,7 +74,8 @@ export default function PhotoGallery({ views, images, onUpload, onSaveEdit }: Pr
     try {
       const ctx = canvas.getContext("2d", { willReadFrequently: true });
       if (!ctx) throw new Error("No se pudo procesar la fotografía.");
-      const scale = Math.min(1, 2400 / Math.max(image.naturalWidth, image.naturalHeight));\n      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale)); canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const scale = Math.min(1, 2400 / Math.max(image.naturalWidth, image.naturalHeight));
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale)); canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
       ctx.drawImage(image, 0, 0);
       const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const { data } = frame, width = canvas.width, height = canvas.height;
