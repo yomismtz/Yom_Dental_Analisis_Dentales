@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import ImageIntake from "./ImageIntake";
+import PhotoGallery from "./PhotoGallery";
 import { buildPhotoReportPdf, loadAvisLogoDataUrl, loadAvisBirdIconDataUrl, loadAvisBirdWatermarkDataUrl, loadYomDentalLogoDataUrl, loadYomDentalWatermarkDataUrl } from "./pdfReport";
 import { getAvisPalette } from "./themePalettes";
 
@@ -9,7 +9,7 @@ type ViewKey =
   | "occlusion_frontal" | "occlusion_right" | "occlusion_left"
   | "upper_occlusal" | "upper_frontal" | "upper_right" | "upper_left"
   | "lower_occlusal" | "lower_frontal" | "lower_right" | "lower_left";
-type ImageInfo = { url: string; name: string; width: number; height: number; fingerprints: string[] };
+type ImageInfo = { url: string; name: string; width: number; height: number; fingerprints: string[]; editedUrl?: string };
 function photoFingerprints(image: HTMLImageElement): string[] {
   const hashes: string[] = [];
   for (const angle of [0, 90, 180, 270]) {
@@ -182,6 +182,7 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0);
       const selected = points[activeView] || {};
       ctx.font = "bold " + Math.max(13, img.naturalWidth / 90) + "px system-ui";
@@ -198,7 +199,7 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
       }
     };
     img.onerror = () => setError("No fue posible preparar la fotografía seleccionada.");
-    img.src = image.url;
+    img.src = image.editedUrl || image.url;
     return () => { img.onload = null; img.onerror = null; img.src = ""; };
   }, [image, activeView, points, paletteId]);
 
@@ -339,11 +340,12 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
             raster.width = source.naturalWidth; raster.height = source.naturalHeight;
             const context = raster.getContext("2d");
             if (!context) { reject(new Error("No fue posible preparar la fotografía " + current.name)); return; }
+            context.fillStyle = "#FFFFFF"; context.fillRect(0, 0, raster.width, raster.height);
             context.drawImage(source, 0, 0);
             resolve(raster.toDataURL("image/jpeg", 0.92));
           };
           source.onerror = () => reject(new Error("No fue posible incorporar la fotografía " + current.name + " al PDF."));
-          source.src = current.url;
+          source.src = current.editedUrl || current.url;
         });
         return { label: ALL_VIEWS.find(view => view.key === key)!.label, fileName: current.name, dataUrl, width: current.width, height: current.height };
       }));
@@ -428,20 +430,20 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
         </select>
         <button className="secondary" onClick={() => resetStudy()}>Reiniciar selección</button>
       </div>
-      <section className="panel">
-        <div className="panel-heading"><div><h2>2. Fotografías disponibles</h2><p>Carga las vistas que tengas. Puedes iniciar el registro con una sola fotografía y completar las demás después.</p></div></div>
-        {VIEW_GROUPS.map(group => <div key={group.title} style={{ marginBottom: 18 }}>
-          <h3>{group.title}</h3>
-          <div className="visual-grid">
-            {group.items.map(view => <label className="visual-field" key={view.key}>
-              <span>{view.label}</span>
-              <ImageIntake label={view.label} onChange={event => loadImage(view.key, event)} />
-              <small className="clinical-note">{images[view.key] ? "✓ " + images[view.key]!.name + " · " + images[view.key]!.width + " × " + images[view.key]!.height + " px" : "Fotografía pendiente"}</small>
-            </label>)}
-          </div>
-        </div>)}
-        <div className="unit-notice">Vistas cargadas: {uploadedCount}/11. Pendientes: {pendingViews.length ? pendingViews.map(view => view.label).join(" · ") : "ninguna"}. No se exige completar las once para comenzar. Revisa orientación, perspectiva, nitidez y encuadre.</div>
-      </section>
+      <PhotoGallery
+        views={ALL_VIEWS}
+        images={images}
+        onUpload={loadImage}
+        onSaveEdit={(key, dataUrl) => setImages(previous => {
+          const current = previous[key];
+          if (!current) return previous;
+          if (!dataUrl) {
+            const { editedUrl: _editedUrl, ...original } = current;
+            return { ...previous, [key]: original };
+          }
+          return { ...previous, [key]: { ...current, editedUrl: dataUrl } };
+        })}
+      />
 
       <>
         <div className="guide"><strong>3. Registro de puntos</strong><p>Selecciona una fotografía, elige el punto y pulsa sobre la imagen. En las vistas laterales, conserva la orientación de la cara o configura hacia dónde apunta la región anterior.</p></div>
