@@ -79,7 +79,7 @@ export default function PhotoGallery({ views, images, onUpload, onSaveEdit }: Pr
       if (!ctx) throw new Error("No se pudo procesar la fotografía.");
       const scale = Math.min(1, 2400 / Math.max(image.naturalWidth, image.naturalHeight));
       canvas.width = Math.max(1, Math.round(image.naturalWidth * scale)); canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-      ctx.drawImage(image, 0, 0);
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
       const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const { data } = frame, width = canvas.width, height = canvas.height;
       const samplePoints = [[0,0],[width-1,0],[0,height-1],[width-1,height-1]];
