@@ -37,6 +37,19 @@ export default defineConfig({
               expiration: { maxEntries: 40, maxAgeSeconds: 60 * 60 * 24 * 30 },
             },
           },
+          {
+            // Cache the lazy bird-audio chunk and individual recordings after
+            // first use, without increasing the initial precache payload.
+            urlPattern: ({ url }) =>
+              url.origin === self.location.origin &&
+              (/\\/assets\\/birdAudio-[^/]+\\.js$/i.test(url.pathname) ||
+                /\\/audioParts\\/[^/]+\\.(?:mp3|m4a|wav|ogg|aac)$/i.test(url.pathname)),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'avis-bird-audio',
+              expiration: { maxEntries: 40, maxAgeSeconds: 60 * 60 * 24 * 30 },
+            },
+          },
         ],
       },
     }),
