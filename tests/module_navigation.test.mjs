@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 const source = await readFile(new URL("../clients/web/src/main.tsx", import.meta.url), "utf8");
 
 test("the six-module catalogue has unique destinations", () => {
-  const block = source.match(/const MODULES:[\\s\\S]*?= \\[([\\s\\S]*?)\\n\\];/);
+  const block = source.match(/const MODULES:[\s\S]*?= \[([\s\S]*?)\n\];/);
   assert.ok(block, "MODULES catalogue exists");
   const ids = [...block[1].matchAll(/id: "([^"]+)"/g)].map((match) => match[1]);
   assert.equal(ids.length, 6);
@@ -14,28 +14,27 @@ test("the six-module catalogue has unique destinations", () => {
 });
 
 test("home cards and module navigation use the same catalogue", () => {
-  assert.match(source, /MODULES\\.map\\(\\(\\{ id, label, number \\}\\)/);
-  assert.match(source, /MODULES\\.map\\(\\(module\\)/);
-  assert.match(source, /\\{MODULES\\.length\\} herramientas/);
+  assert.match(source, /MODULES\.map\(\(\{ id, label, number \}\)/);
+  assert.match(source, /MODULES\.map\(\(module\)/);
+  assert.match(source, /\{MODULES\.length\} herramientas/);
 });
 
 test("module navigation records every non-home destination, including photo", () => {
   assert.match(source, /type ModuleId = Exclude<Screen, "home">/);
-  assert.match(source, /setVisitedModules\\(\\(previous\\) => previous\\.has\\(next\\) \\? previous : new Set\\(previous\\)\\.add\\(next\\)\\)/);
-  assert.match(source, /visitedModules\\.has\\("photo"\\)/);
+  assert.match(source, /setVisitedModules\(\(previous\) => previous\.has\(next\) \? previous : new Set\(previous\)\.add\(next\)\)/);
+  assert.match(source, /visitedModules\.has\("photo"\)/);
 });
-
 
 test("heavy analysis modules are loaded on demand", () => {
   for (const moduleName of ["Cephalometry", "Panoramic", "ModelAnalysis", "DentalAge", "IntegratedReport"]) {
     assert.ok(source.includes('lazy(() => import("./' + moduleName + '"))'), moduleName + " uses lazy import");
     assert.ok(source.includes("<Suspense"), moduleName + " has a loading boundary");
   }
-  assert.doesNotMatch(source, /import\\s+(?:Cephalometry|Panoramic|ModelAnalysis|DentalAge|IntegratedReport)\\s+from/);
+  assert.doesNotMatch(source, /import\s+(?:Cephalometry|Panoramic|ModelAnalysis|DentalAge|IntegratedReport)\s+from/);
 });
 
 test("report-generation dependencies are deferred until export", () => {
   assert.ok(source.includes('import("./pdfReport")'));
   assert.ok(source.includes('import("./reportImage")'));
-  assert.doesNotMatch(source, /import\\s+\\{[^}]*buildPhotoReportPdf[^}]*\\}\\s+from\\s+["']\\.\\/pdfReport["']/);
+  assert.doesNotMatch(source, /import\s+\{[^}]*buildPhotoReportPdf[^}]*\}\s+from\s+["']\.\/pdfReport["']/);
 });
