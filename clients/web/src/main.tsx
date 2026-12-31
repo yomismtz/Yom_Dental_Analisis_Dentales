@@ -895,13 +895,14 @@ function App() {
           </section>
         </div>
       ), document.body)}
+      {learningGuideOpen && <LearningGuide onClose={() => setLearningGuideOpen(false)} initialTab={learningGuideTab} /> }
+      <footer className="yomdental-footer">
       <nav className="yd-resource-dock" aria-label="Recursos de Yom Dental">
         <button type="button" onClick={() => { setLearningGuideTab("learn"); setLearningGuideOpen(true); }}><span className="yd-resource-icon"><span aria-hidden="true">▤</span></span><span>Modo educativo</span></button>
         <button type="button" onClick={() => { setLearningGuideTab("calibration"); setLearningGuideOpen(true); }}><span className="yd-resource-icon"><span aria-hidden="true">↔</span></span><span>Guía de calibración</span></button>
         <button type="button" onClick={() => { setLearningGuideTab("help"); setLearningGuideOpen(true); }}><span className="yd-resource-icon"><span aria-hidden="true">☆</span></span><span>Ayúdame</span></button>
       </nav>
-      {learningGuideOpen && <LearningGuide onClose={() => setLearningGuideOpen(false)} initialTab={learningGuideTab} /> }
-      <footer className="yomdental-footer">
+
         <strong>YomDental</strong> · Este sistema fue generado por la Dra. Yomira Salgado Martínez
         <span>Cirujano Dentista · Especialidad en Ortodoncia · Maestría en Ciencias Odontológicas · Doctorado en Educación</span>
       </footer>
