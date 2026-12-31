@@ -28,6 +28,34 @@ import {
 } from "./photoAnalysis";
 
 const PHOTO_MODES = Object.keys(PHOTO_CONFIG) as PhotoMode[];
+const DENTIST_IMAGES_BY_PALETTE: Record<string, string> = {
+  avestruz: "Dentista abraza a un avestruz feliz.png",
+  buho_real: "Dentista con búho amigable.png",
+  buitre: "Dentista y buitre amistosos.png",
+  cardenal: "Dentista sonriente con cardenal y portapapeles.png",
+  cenzontle: "Odontóloga con pájaro y portapapeles.png",
+  cisne: "Dentista y Cisne Sonriente.png",
+  colibri: "Dentista y colibrí colorido.png",
+  condor: "Dentista y cóndor andino amigables.png",
+  faisan: "Dentista con faisán colorido y carpeta entocalizada.png",
+  flamenco: "Dentista sonriente con flamenco rosa.png",
+  gallo: "Dentista Sonriente con Gallo Colorido.png",
+  golondrina: "Dentista con portapapeles y golondrina (1).png",
+  guacamaya_roja: "Dentista sonriente con guacamayo y carpeta verde.png",
+  guacamayo_azul: "Dentista sonriente con guacamayo colorido.png",
+  loro_cabeza_amarilla: "Dentista con loro y carpeta coral.png",
+  ninfa: "Dentista Sonriente con Cacatúa.png",
+  pajaro_carpintero: "Dentista sonriente con pájaro carpintero (1).png",
+  paloma: "Dentista amable con paloma y portapapeles.png",
+  pato_anade: "Dentista abrazando un pato y portapapeles (1).png",
+  pavo_real: "Dentista sonriente junto a un pavo real (1).png",
+  pelicano: "Dentista y pelícano sonrientes (1).png",
+  quetzal: "Dentista con Quetzal y Portapapeles.png",
+  ruisenor: "Dentista sonriente con pajarito cantor (1).png",
+  tangara_paraiso: "Dentista sonriente con ave colorida (1).png",
+  urraca: "Dentista rubia con urraca iridiscente (1).png",
+};
+
 
 type Screen = "home" | "photo" | "cephalometry" | "panoramic" | "models" | "age" | "integration";
 type ModuleId = Exclude<Screen, "home">;
@@ -688,6 +716,14 @@ function App() {
             <img className="hero-logo" src={activePalette.clinicLogoImage} alt={`Yom Dental: Análisis Dentales · ${activePalette.name}`} />
             <h1 className="hero-slogan">Observa <span>·</span> Analiza <span>·</span> Integra</h1>
             <p className="hero-description">Herramientas de análisis odontológico en un solo entorno. Los estudios se procesan localmente en este navegador.</p>
+            {DENTIST_IMAGES_BY_PALETTE[activePalette.id] && (
+              <img
+                className="hero-dentist"
+                src={import.meta.env.BASE_URL + "dentistas/" + encodeURI(DENTIST_IMAGES_BY_PALETTE[activePalette.id])}
+                alt={`Dentista con ${activePalette.name}`}
+                aria-hidden="true"
+              />
+            )}
           </section>
           <section className="avis-about" aria-labelledby="avis-about-title">
             <div className="avis-about-bird">
