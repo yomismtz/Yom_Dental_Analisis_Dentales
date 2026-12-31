@@ -2,9 +2,12 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+const pagesBase = process.env.GITHUB_PAGES === 'true'
+  ? `/${(process.env.GITHUB_REPOSITORY?.split('/')[1] || 'Yom_Dental_Analisis_Dentales')}/`
+  : '/';
+
 export default defineConfig({
-  // GitHub Pages usa el nombre real del repositorio; Vercel conserva la raíz /.
-  base: process.env.GITHUB_PAGES === 'true' ? '/Yom_Dental_Analisis_Dentales/' : '/',
+  base: pagesBase,
   plugins: [
     react(),
     VitePWA({
@@ -21,8 +24,6 @@ export default defineConfig({
         icons: [{ src: 'Logotipo Yom Dental con Colibrí.png', sizes: 'any', type: 'image/png', purpose: 'any' }]
       },
       workbox: {
-        // Keep installation light: palette artwork and bird audio are
-        // fetched only when needed, then cached for subsequent offline use.
         globPatterns: ['**/*.{js,css,html,svg,woff2}'],
         globIgnores: ['**/birdAudio-*.js'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
@@ -38,8 +39,6 @@ export default defineConfig({
             },
           },
           {
-            // Cache the lazy bird-audio chunk and individual recordings after
-            // first use, without increasing the initial precache payload.
             urlPattern: ({ url }) =>
               url.origin === self.location.origin &&
               (/\/assets\/birdAudio-[^/]+\.js$/i.test(url.pathname) ||
