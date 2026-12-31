@@ -442,7 +442,7 @@ function App() {
         palette: activePalette.colors,
         pdfTypeface,
         paletteName: activePalette.name,
-        logoDataUrl: await pdfReport.loadAvisLogoDataUrl(activePalette.colors.background),
+        logoDataUrl: await pdfReport.loadAvisLogoDataUrl(activePalette.colors.background, activePalette.clinicLogoImage),
         clinicLogoDataUrl: await pdfReport.loadYomDentalLogoDataUrl(activePalette.colors, activePalette.clinicLogoImage),
         clinicWatermarkDataUrl: await pdfReport.loadYomDentalWatermarkDataUrl(activePalette.colors, activePalette.clinicLogoImage),
         birdIconDataUrl: await pdfReport.loadAvisBirdIconDataUrl(activePalette.birdImage, activePalette.colors.background),
