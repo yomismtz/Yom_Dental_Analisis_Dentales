@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 
-type Props = { onChange: (event: React.ChangeEvent<HTMLInputElement>) => void; label: string };
+type Props = { onChange: (event: React.ChangeEvent<HTMLInputElement>) => void; label: string; backgroundRemoval?: boolean };
 type Adjustments = { zoom: number; x: number; y: number; contrast: number; saturation: number; sharpness: number };
 
 const initial: Adjustments = { zoom: 1, x: 0, y: 0, contrast: 100, saturation: 100, sharpness: 0 };
 
-export default function ImageIntake({ onChange, label }: Props) {
+export default function ImageIntake({ onChange, label, backgroundRemoval = false }: Props) {
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -17,7 +17,7 @@ export default function ImageIntake({ onChange, label }: Props) {
   const [sourceUrl, setSourceUrl] = useState("");
   const [rotation, setRotation] = useState(0);
   const [adjust, setAdjust] = useState<Adjustments>(initial);
-  const [processing, setProcessing] = useState(false);
+  const [processing, setProcessing] = useState(false);\n  const [removeBackground, setRemoveBackground] = useState(backgroundRemoval);\n  const [backgroundMode, setBackgroundMode] = useState<"auto" | "color">("auto");\n  const [backgroundColor, setBackgroundColor] = useState("#ffffff");\n  const [backgroundTolerance, setBackgroundTolerance] = useState(48);\n  const [backgroundFeather, setBackgroundFeather] = useState(46);
 
   function stopCamera() {
     streamRef.current?.getTracks().forEach(track => track.stop());
@@ -166,9 +166,32 @@ export default function ImageIntake({ onChange, label }: Props) {
           ctx.putImageData(original, 0, 0);
         }
       }
-      const mime = pending.type === "image/png" ? "image/png" : "image/jpeg";
+      let mime = pending.type === "image/png" ? "image/png" : "image/jpeg";
+      if (backgroundRemoval && removeBackground) {
+        const imageData = ctx.getImageData(0, 0, output.width, output.height);
+        const data = imageData.data, w = output.width, h = output.height, count = w * h;
+        const target = backgroundMode === "color"
+          ? [parseInt(backgroundColor.slice(1,3),16), parseInt(backgroundColor.slice(3,5),16), parseInt(backgroundColor.slice(5,7),16)]
+          : (() => {
+              const samples: number[][] = [[],[],[]];
+              const stride = Math.max(1, Math.floor(Math.min(w,h) / 180));
+              for(let x=0;x<w;x+=stride) for(const y of [0,h-1]) {const i=(y*w+x)*4;for(let k=0;k<3;k++)samples[k].push(data[i+k]);}
+              for(let y=0;y<h;y+=stride) for(const x of [0,w-1]) {const i=(y*w+x)*4;for(let k=0;k<3;k++)samples[k].push(data[i+k]);}
+              return samples.map(a=>{a.sort((x,y)=>x-y);return a[Math.floor(a.length/2)]??255;});
+            })();
+        const tolerance=backgroundTolerance, feather=Math.max(1,backgroundFeather);
+        const eligible=new Uint8Array(count), visited=new Uint8Array(count), queue=new Int32Array(count);
+        for(let p=0;p<count;p++){const i=p*4,dr=data[i]-target[0],dg=data[i+1]-target[1],db=data[i+2]-target[2];if(Math.sqrt(dr*dr+dg*dg+db*db)<=tolerance+feather)eligible[p]=1;}
+        let head=0,tail=0;
+        const seed=(p:number)=>{if(eligible[p]&&!visited[p]){visited[p]=1;queue[tail++]=p;}};
+        for(let x=0;x<w;x++){seed(x);seed((h-1)*w+x);}
+        for(let y=1;y<h-1;y++){seed(y*w);seed(y*w+w-1);}
+        while(head<tail){const p=queue[head++],x=p%w,y=(p-x)/w;if(x>0)seed(p-1);if(x<w-1)seed(p+1);if(y>0)seed(p-w);if(y<h-1)seed(p+w);}
+        for(let p=0;p<count;p++)if(visited[p]){const i=p*4,dr=data[i]-target[0],dg=data[i+1]-target[1],db=data[i+2]-target[2],d=Math.sqrt(dr*dr+dg*dg+db*db);data[i+3]=Math.min(data[i+3],Math.max(0,Math.min(255,Math.round((d-tolerance)/feather*255))));}
+        ctx.putImageData(imageData,0,0);mime="image/png";
+      }
       const blob = await new Promise<Blob>((resolve, reject) => output.toBlob(value => value ? resolve(value) : reject(new Error("No se pudo guardar la imagen.")), mime, 0.96));
-      const edited = new File([blob], pending.name.replace(/\.[^.]+$/, "") + "_editada." + (mime === "image/png" ? "png" : "jpg"), { type: mime });
+      const edited = new File([blob], pending.name.replace(/\\.[^.]+$/, "") + (backgroundRemoval && removeBackground ? "_fondo_transparente.png" : "_editada." + (mime === "image/png" ? "png" : "jpg")), { type: mime });
       const input = { files: [edited], value: "" };
       onChange({ target: input, currentTarget: input } as unknown as React.ChangeEvent<HTMLInputElement>);
       closeEditor();
@@ -204,13 +227,23 @@ export default function ImageIntake({ onChange, label }: Props) {
       <div className="image-editor-dialog">
         <div className="panel-heading"><div><h2>Editar imagen antes de subir</h2><p>{pending?.name} · los cambios se aplican a una copia.</p></div></div>
         <div style={{overflow:"hidden",width:"100%",background:"#171923",borderRadius:12,display:"flex",alignItems:"center",justifyContent:"center"}}>
-          <canvas ref={previewCanvasRef} role="img" aria-label="Vista previa del recorte y los ajustes que se guardarán" style={{display:"block",width:"100%",maxHeight:420,objectFit:"contain",background:"#171923"}} />
+          <canvas ref={previewCanvasRef} role="img" aria-label="Vista previa del recorte y los ajustes que se guardarán" style={{display:"block",width:"100%",maxHeight:420,objectFit:"contain",backgroundColor:"#fff",backgroundImage:"linear-gradient(45deg,#d7d7d7 25%,transparent 25%),linear-gradient(-45deg,#d7d7d7 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#d7d7d7 75%),linear-gradient(-45deg,transparent 75%,#d7d7d7 75%)",backgroundSize:"20px 20px",backgroundPosition:"0 0,0 10px,10px -10px,-10px 0"}} />
         </div>
         <div className="point-actions">
           <button type="button" className="secondary" onClick={() => setRotation(v => (v + 270) % 360)}>↶ Girar -90°</button>
           <button type="button" className="secondary" onClick={() => setRotation(v => (v + 90) % 360)}>↷ Girar +90°</button>
           <button type="button" className="secondary" onClick={() => {setRotation(0);setAdjust(initial);}}>Restablecer</button>
         </div>
+        {backgroundRemoval && <div className="point-controls">
+          <label className="visual-field"><span><input type="checkbox" checked={removeBackground} onChange={e=>setRemoveBackground(e.target.checked)} /> Eliminar fondo y guardar transparencia</span></label>
+          {removeBackground && <>
+            <label className="visual-field"><span>Detección del fondo</span><select value={backgroundMode} onChange={e=>setBackgroundMode(e.target.value as "auto"|"color")}><option value="auto">Automática · analizar bordes y sombras</option><option value="color">Por color seleccionado</option></select></label>
+            {backgroundMode==="color" && <label className="visual-field"><span>Color que se eliminará</span><input type="color" value={backgroundColor} onChange={e=>setBackgroundColor(e.target.value)} /></label>}
+            <label className="visual-field"><span>Tolerancia de color: {backgroundTolerance}</span><input type="range" min="12" max="110" value={backgroundTolerance} onChange={e=>setBackgroundTolerance(Number(e.target.value))}/></label>
+            <label className="visual-field"><span>Suavizado de sombras y bordes: {backgroundFeather}</span><input type="range" min="8" max="100" value={backgroundFeather} onChange={e=>setBackgroundFeather(Number(e.target.value))}/></label>
+            <p className="clinical-note">Se eliminan zonas similares al fondo conectadas con los bordes, para ayudar a conservar las superficies claras interiores. Revisa la imagen antes de aplicarla.</p>
+          </>}
+        </div>}
         <div className="image-editor-controls">
           {([
             ["Recorte / zoom","zoom",1,3,.05],
