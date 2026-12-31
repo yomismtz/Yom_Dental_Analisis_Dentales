@@ -158,9 +158,11 @@ function App() {
     const handlePopState = (event: PopStateEvent) => {
       const candidate = event.state?.screen as Screen | undefined;
       const next: Screen =
-        candidate === "home" || MODULES.some((module) => module.id === candidate)
-          ? candidate
-          : "home";
+        candidate === "home"
+          ? "home"
+          : MODULES.some((module) => module.id === candidate)
+            ? (candidate as ModuleId)
+            : "home";
       setScreen(next);
       void import("./birdAudio").then(({ stopBirdCall }) => stopBirdCall());
     };
