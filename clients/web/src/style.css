@@ -2796,3 +2796,33 @@ textarea { width: 100%; }
   .topbar{margin-bottom:16px!important}
   .module-navigation{margin-top:10px!important}
 }
+
+/* Recursos discretos al pie de Yom Dental */
+.yd-resource-dock{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1050;display:flex;align-items:center;justify-content:center;gap:8px;width:max-content;max-width:calc(100vw - 24px);padding:8px 12px;border:1px solid var(--avis-border);border-radius:18px;background:color-mix(in srgb,var(--avis-surface) 94%,transparent);box-shadow:0 10px 34px rgba(25,40,50,.18);backdrop-filter:blur(14px)}
+.yd-resource-dock button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;background:transparent;color:var(--avis-plum);font-size:12px;font-weight:700;white-space:nowrap}
+.yd-resource-dock button:hover{background:var(--avis-soft)}
+.yd-resource-icon{display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--avis-border);border-radius:10px;background:var(--avis-soft);color:var(--avis-primary);font-size:20px}
+.yd-guide-backdrop{position:fixed;inset:0;z-index:2400;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(18,27,34,.58);backdrop-filter:blur(5px)}
+.yd-guide-dialog{position:relative;width:min(100%,900px);max-height:min(92dvh,900px);overflow:auto;padding:clamp(20px,3vw,34px);border:1px solid var(--avis-border);border-radius:22px;background:var(--avis-surface);color:var(--avis-plum);box-shadow:0 25px 90px rgba(0,0,0,.28)}
+.yd-guide-close{position:sticky;float:right;top:0;width:38px;height:38px;padding:0;border-radius:50%;background:var(--avis-soft);color:var(--avis-plum);font-size:25px}
+.yd-guide-kicker{margin:0 0 5px;color:var(--avis-primary);font-size:10px;font-weight:800;letter-spacing:.15em}
+.yd-guide-dialog>h2{margin:0 45px 16px 0;font-size:clamp(24px,4vw,32px);color:var(--avis-plum)}
+.yd-guide-tabs{display:flex;gap:7px;flex-wrap:wrap;padding:7px;border:1px solid var(--avis-border);border-radius:13px;background:var(--avis-background)}
+.yd-guide-tabs button{min-height:40px;background:transparent;color:var(--avis-muted);font-size:12px;font-weight:700}
+.yd-guide-tabs button.active{background:var(--avis-primary);color:white}
+.yd-guide-content{padding-top:18px;color:var(--avis-text);font-size:14px;line-height:1.7}
+.yd-guide-content h3{margin:22px 0 8px;color:var(--avis-plum);font-size:19px}
+.yd-guide-content h4{margin:0 0 6px;color:var(--avis-primary);font-size:14px}
+.yd-guide-content p{margin:7px 0}
+.yd-guide-intro{padding:13px 15px;border-left:4px solid var(--avis-primary);border-radius:9px;background:var(--avis-soft)}
+.yd-guide-select{display:flex;flex-direction:column;gap:6px;margin:13px 0;color:var(--avis-plum);font-size:12px;font-weight:750}
+.yd-guide-select select,.yd-guide-select input,.yd-guide-select textarea{width:100%;padding:11px 12px;border:1px solid var(--avis-border);border-radius:9px;background:var(--avis-background);color:var(--avis-plum);font:inherit;font-size:13px}
+.yd-guide-topic{margin:12px 0;padding:15px 16px;border:1px solid var(--avis-border);border-radius:12px;background:color-mix(in srgb,var(--avis-surface) 92%,var(--avis-soft))}
+.yd-guide-topic ul{margin:8px 0 0;padding-left:21px}
+.yd-guide-topic li{margin:5px 0}
+.yd-guide-caution{margin:14px 0;padding:12px 14px;border-left:3px solid var(--avis-accent);border-radius:8px;background:var(--avis-soft);font-size:12px}
+.yd-guide-references{padding-left:22px}
+.yd-guide-references li{margin:9px 0;font-size:12px;line-height:1.55}
+.yd-guide-submit{width:100%;margin-top:8px}
+@media(max-width:600px){.yd-resource-dock{bottom:max(8px,env(safe-area-inset-bottom));gap:0;width:calc(100vw - 16px);justify-content:space-around;padding:6px}.yd-resource-dock button{flex:1;flex-direction:column;gap:2px;min-width:0;padding:5px 3px;font-size:10px;white-space:normal}.yd-resource-icon{width:29px;height:29px;font-size:18px}.yd-guide-backdrop{padding:8px;align-items:flex-end}.yd-guide-dialog{max-height:94dvh;padding:19px 15px;border-radius:19px 19px 13px 13px}.yd-guide-tabs{gap:4px}.yd-guide-tabs button{flex:1;padding:7px 5px;font-size:11px}}
+@media print{.yd-resource-dock,.yd-guide-backdrop{display:none!important}}
