@@ -6,6 +6,8 @@ Aplicación educativa y de apoyo para organizar estudios odontológicos, registr
 
 La versión de prueba está disponible en [Yom Dental: Análisis Dentales](https://yom-dental-preview.vercel.app). Es una vista previa, no una versión clínica de producción. No introduzcas datos identificables de pacientes ni información clínica real.
 
+**[Abrir la guía paso a paso de uso de la web](docs/GUIA_USO_PASO_A_PASO_WEB.md)**. Incluye instrucciones para cada módulo, cómo colocar puntos, registrar clasificaciones, calibrar imágenes y exportar informes.
+
 ## Funciones disponibles en el cliente web
 
 - Análisis cefalométrico sobre radiografía lateral de cráneo, con colocación manual de puntos.
