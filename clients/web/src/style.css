@@ -2788,3 +2788,11 @@ textarea { width: 100%; }
 .integrated-upload-panel .integrated-upload:hover{border-color:var(--avis-accent);background:var(--avis-surface)}
 .integrated-upload-panel .integrated-upload strong{color:var(--avis-primary);font-size:1.1rem}
 .integrated-upload-panel .integrated-upload input{display:block;width:100%;max-width:100%;padding:10px;border:1px solid var(--avis-border);border-radius:10px;background:var(--avis-surface);color:var(--avis-text)}
+
+/* Separación visual entre el encabezado principal y la navegación de módulos */
+.topbar{margin-bottom:20px!important}
+.module-navigation{margin-top:12px!important}
+@media(max-width:720px){
+  .topbar{margin-bottom:16px!important}
+  .module-navigation{margin-top:10px!important}
+}
