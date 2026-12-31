@@ -447,10 +447,16 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
       />
 
       <>
-        <div className="guide"><strong>3. Registro de puntos</strong><p>Selecciona una fotografía, elige el punto y pulsa sobre la imagen. En las vistas laterales, conserva la orientación de la cara o configura hacia dónde apunta la región anterior.</p></div>
+        <div className="guide"><strong>Clasifica primero; los puntos son opcionales.</strong><p>Sube las fotografías disponibles y registra las relaciones sagitales, verticales y transversales. No necesitas completar las 11 vistas ni marcar puntos para realizar la clasificación clínica.</p></div>
         <div className="workspace">
           <section className="panel photo-panel">
-            <div className="panel-heading"><div><h2>Fotografía activa</h2><p>{ALL_VIEWS.find(view => view.key === activeView)?.label}</p></div></div>
+            <details className="relation-points-details">
+              <summary>
+                <strong>Registro de puntos anatómicos (opcional)</strong>
+                <span>Solo si necesitas documentar referencias sobre las fotografías · {Object.values(points).reduce((total, viewPoints) => total + Object.keys(viewPoints || {}).length, 0)} puntos marcados</span>
+              </summary>
+              <div className="relation-points-content">
+            <div className="panel-heading"><div><h2>Fotografía y puntos</h2><p>{ALL_VIEWS.find(view => view.key === activeView)?.label}</p></div></div>
             <div className="form-field">
               <label htmlFor="relations-view">Vista para colocar puntos</label>
               <select id="relations-view" value={activeView} onChange={event => chooseView(event.target.value as ViewKey)}>
@@ -492,11 +498,13 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
               <p className="clinical-note">Esta confirmación es manual. Yom Dental no puede determinar de forma fiable la lateralidad anatómica solo a partir de la imagen.</p>
             </div> : null}
             {error && <p className="error-text" role="alert">{error}</p>}
+              </div>
+            </details>
           </section>
 
           <aside className="panel results-panel">
-            <div className="panel-heading"><div><h2>4. Clasificación sagital</h2><p>Registra la valoración clínica por lado. Las coordenadas no asignan clases automáticamente.</p></div></div>
-            <div className="visual-box"><h3>4. Relación horizontal anterior</h3><p className="clinical-note">Selecciona la relación observada en oclusión. No se muestra una distancia en píxeles ni se infiere un diagnóstico a partir de los marcadores.</p><div className="visual-grid">{(["Derecha", "Izquierda"] as const).map(side => <label className="visual-field" key={side}><span>Relación horizontal · {side}</span><select value={horizontalRelation[side]} onChange={event => setHorizontalRelation(previous => ({ ...previous, [side]: event.target.value }))}><option>Pendiente</option><option>Positivo</option><option>Negativo</option><option>Borde a borde</option><option>No valorable</option></select></label>)}</div></div>
+            <div className="panel-heading"><div><h2>Clasificación clínica</h2><p>Completa los apartados por lado. Puedes dejar «No valorable» cuando la vista no permita evaluarlo.</p></div></div>
+            <div className="visual-box"><h3>1. Relación horizontal anterior</h3><p className="clinical-note">Selecciona la relación observada en oclusión. No se muestra una distancia en píxeles ni se infiere un diagnóstico a partir de los marcadores.</p><div className="visual-grid">{(["Derecha", "Izquierda"] as const).map(side => <label className="visual-field" key={side}><span>Relación horizontal · {side}</span><select value={horizontalRelation[side]} onChange={event => setHorizontalRelation(previous => ({ ...previous, [side]: event.target.value }))}><option>Pendiente</option><option>Positivo</option><option>Negativo</option><option>Borde a borde</option><option>No valorable</option></select></label>)}</div></div>
             {dentition === "temporal" ? <>
               <table><thead><tr><th>Lado</th><th>Plano terminal</th></tr></thead><tbody>{sides.map(side => <tr key={side.side}><td>{side.side}</td><td className="result-value">{relationStatus(side.terminal)}</td></tr>)}</tbody></table>
               <div className="visual-grid">{(["Derecha", "Izquierda"] as const).map(side => <label className="visual-field" key={side}><span>Plano terminal · {side}</span><select value={terminalRelation[side]} onChange={event => setTerminalRelation(previous => ({ ...previous, [side]: event.target.value }))}><option>Pendiente</option><option>Escalón recto</option><option>Escalón mesial</option><option>Escalón distal</option><option>No valorable</option></select></label>)}</div>
@@ -509,7 +517,7 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
             <p className="clinical-note">La orientación de la fotografía lateral puede documentarse, pero la clase molar, canina y el plano terminal deben confirmarse clínicamente. La posición de puntos en una imagen 2D no establece por sí sola una clase.</p>
 
             <div className="visual-box">
-              <h3>5. Relación vertical</h3>
+              <h3>2. Relación vertical</h3>
               <div className="form-field"><label htmlFor="vertical-classification">Clasificación clínica del solapamiento incisivo</label><select id="vertical-classification" value={verticalRelation} onChange={event => setVerticalRelation(event.target.value)}><option>Pendiente</option><option>Normal</option><option>Profunda</option><option>Abierta</option><option>No valorable</option></select></div>
               <p className="clinical-note">La clasificación se registra mediante valoración clínica, no mediante porcentajes calculados sobre fotografías con escalas potencialmente distintas. Confirma la relación vertical en la vista frontal en oclusión.</p>
               <div className="visual-grid">
@@ -519,7 +527,7 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
             </div>
 
             <div className="visual-box">
-              <h3>6. Análisis transversal</h3>
+              <h3>3. Relación transversal</h3>
               <div className="form-field"><label htmlFor="posterior-crossbite">Mordida cruzada posterior</label><select id="posterior-crossbite" value={posteriorCrossbite} onChange={event => setPosteriorCrossbite(event.target.value)}><option>No valorable</option><option>No presenta</option><option>Derecha</option><option>Izquierda</option><option>Bilateral</option></select></div>
               <div className="form-field"><label htmlFor="anterior-crossbite">Mordida cruzada anterior</label><select id="anterior-crossbite" value={anteriorCrossbite} onChange={event => setAnteriorCrossbite(event.target.value)}><option>No valorable</option><option>Sí</option><option>No</option></select></div>
               <div className="form-field"><label htmlFor="scissor-bite">Mordida en tijera posterior</label><select id="scissor-bite" value={scissorBite} onChange={event => setScissorBite(event.target.value)}><option>No valorable</option><option>No presenta</option><option>Derecha</option><option>Izquierda</option><option>Bilateral</option></select></div>
