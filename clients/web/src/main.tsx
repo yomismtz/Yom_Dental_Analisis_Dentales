@@ -29,6 +29,11 @@ import {
 
 const PHOTO_MODES = Object.keys(PHOTO_CONFIG) as PhotoMode[];
 const DENTIST_IMAGES_BY_PALETTE: Record<string, string> = {
+  agapornis: "Agaporni.png",
+  tucan: "tucan.png",
+  colorin_siete_colores: "colorin.png",
+  cuervo: "cuervo.png",
+  chachalaca: "Chachalaca.png",
   avestruz: "Dentista abraza a un avestruz feliz.png",
   buho_real: "Dentista con búho amigable.png",
   buitre: "Dentista y buitre amistosos.png",
