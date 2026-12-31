@@ -170,7 +170,7 @@ export default function Panoramic({ onBack, paletteId = "colibri", pdfTypeface =
         generatedAt: new Date(),
         palette,
         paletteName: activePalette.name,
-        logoDataUrl: await loadAvisLogoDataUrl(activePalette.colors.background),clinicLogoDataUrl:await loadYomDentalLogoDataUrl(activePalette.colors, activePalette.clinicLogoImage),clinicWatermarkDataUrl:await loadYomDentalWatermarkDataUrl(activePalette.colors, activePalette.clinicLogoImage),
+        logoDataUrl: await loadAvisLogoDataUrl(activePalette.colors.background, activePalette.clinicLogoImage),clinicLogoDataUrl:await loadYomDentalLogoDataUrl(activePalette.colors, activePalette.clinicLogoImage),clinicWatermarkDataUrl:await loadYomDentalWatermarkDataUrl(activePalette.colors, activePalette.clinicLogoImage),
         birdIconDataUrl: await loadAvisBirdIconDataUrl(activePalette.birdImage, activePalette.colors.background),
         birdWatermarkDataUrl: await loadAvisBirdWatermarkDataUrl(activePalette.birdImage, activePalette.colors.background),
         reportLabel: "Reporte panorámico",
