@@ -6,6 +6,7 @@ import { downloadFile } from "./downloadFile";
 import { AVIS_PALETTES, applyAvisPalette, getAvisPalette } from "./themePalettes";
 import { BIRD_PROFILES } from "./birdProfiles";
 import ImageIntake from "./ImageIntake";
+import LearningGuide from "./LearningGuide";
 
 // Los módulos pesados se descargan solo al abrir cada análisis.
 const Cephalometry = lazy(() => import("./Cephalometry"));
@@ -88,6 +89,7 @@ function App() {
   const [birdInfoOpen, setBirdInfoOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [shareNotice, setShareNotice] = useState("");
+  const [learningGuideOpen, setLearningGuideOpen] = useState(false);
   const [paletteId, setPaletteId] = useState("colibri");
   const [fontSize, setFontSize] = useState(16);
   const [fontChoice, setFontChoice] = useState("inter");
@@ -892,6 +894,12 @@ function App() {
           </section>
         </div>
       ), document.body)}
+      <nav className="yd-resource-dock" aria-label="Recursos de Yom Dental">
+        <button type="button" onClick={() => setLearningGuideOpen(true)}><span className="yd-resource-icon"><span aria-hidden="true">▤</span></span><span>Modo educativo</span></button>
+        <button type="button" onClick={() => { setLearningGuideOpen(true); }}><span className="yd-resource-icon"><span aria-hidden="true">↔</span></span><span>Guía de calibración</span></button>
+        <button type="button" onClick={() => setLearningGuideOpen(true)}><span className="yd-resource-icon"><span aria-hidden="true">☆</span></span><span>Ayúdame</span></button>
+      </nav>
+      {learningGuideOpen && <LearningGuide onClose={() => setLearningGuideOpen(false)} />}
       <footer className="yomdental-footer">
         <strong>YomDental</strong> · Este sistema fue generado por la Dra. Yomira Salgado Martínez
         <span>Cirujano Dentista · Especialidad en Ortodoncia · Maestría en Ciencias Odontológicas · Doctorado en Educación</span>
