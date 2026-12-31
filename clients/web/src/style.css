@@ -2798,8 +2798,8 @@ textarea { width: 100%; }
 }
 
 /* Recursos discretos al pie de Yom Dental */
-.yd-resource-dock{position:static;transform:none;z-index:auto;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:100%;margin:0 auto 16px;padding:12px 10px;border:0;border-top:1px solid var(--avis-border);border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none}
-.yd-resource-dock button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border-radius:10px;background:transparent;color:var(--avis-plum);font-size:12px;font-weight:700;white-space:nowrap}
+.yd-resource-dock{position:static;flex-wrap:wrap;transform:none;z-index:auto;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:100%;margin:0 auto 16px;padding:12px 10px;border:0;border-top:1px solid var(--avis-border);border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none}
+.yd-resource-dock button{display:flex;flex:0 1 auto;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border-radius:10px;background:transparent;color:var(--avis-plum);font-size:12px;font-weight:700;white-space:nowrap}
 .yd-resource-dock button:hover{background:var(--avis-soft)}
 .yd-resource-icon{display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--avis-border);border-radius:10px;background:var(--avis-soft);color:var(--avis-primary);font-size:20px}
 .yd-guide-backdrop{position:fixed;inset:0;z-index:2400;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(18,27,34,.58);backdrop-filter:blur(5px)}
@@ -2824,5 +2824,5 @@ textarea { width: 100%; }
 .yd-guide-references{padding-left:22px}
 .yd-guide-references li{margin:9px 0;font-size:12px;line-height:1.55}
 .yd-guide-submit{width:100%;margin-top:8px}
-@media(max-width:600px){.yd-resource-dock{gap:4px;width:100%;justify-content:center;padding:10px 4px;margin-bottom:12px}.yd-resource-dock button{flex:1;flex-direction:column;gap:2px;min-width:0;padding:5px 3px;font-size:10px;white-space:normal}.yd-resource-icon{width:29px;height:29px;font-size:18px}.yd-guide-backdrop{padding:8px;align-items:flex-end}.yd-guide-dialog{max-height:94dvh;padding:19px 15px;border-radius:19px 19px 13px 13px}.yd-guide-tabs{gap:4px}.yd-guide-tabs button{flex:1;padding:7px 5px;font-size:11px}}
+@media(max-width:600px){.yd-resource-dock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%;justify-content:center;padding:10px 4px;margin-bottom:12px}.yd-resource-dock button{flex:1;flex-direction:column;gap:2px;min-width:0;padding:5px 3px;font-size:10px;white-space:normal}.yd-resource-icon{width:29px;height:29px;font-size:18px}.yd-guide-backdrop{padding:8px;align-items:flex-end}.yd-guide-dialog{max-height:94dvh;padding:19px 15px;border-radius:19px 19px 13px 13px}.yd-guide-tabs{gap:4px}.yd-guide-tabs button{flex:1;padding:7px 5px;font-size:11px}}
 @media print{.yd-resource-dock,.yd-guide-backdrop{display:none!important}}
