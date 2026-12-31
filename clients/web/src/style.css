@@ -2781,3 +2781,10 @@ textarea { width: 100%; }
   .modules-section-heading{align-items:center;flex-direction:column;text-align:center}
   .modules-count{align-self:center}
 }
+
+/* Área principal de carga del expediente: visible antes de los datos opcionales */
+.integrated-upload-panel{margin:18px 0 22px;border:1px solid var(--avis-border);border-left:4px solid var(--avis-primary);scroll-margin-top:20px}
+.integrated-upload-panel .integrated-upload{min-height:170px;border-color:var(--avis-primary);background:var(--avis-soft);color:var(--avis-text);transition:border-color .18s ease,background .18s ease}
+.integrated-upload-panel .integrated-upload:hover{border-color:var(--avis-accent);background:var(--avis-surface)}
+.integrated-upload-panel .integrated-upload strong{color:var(--avis-primary);font-size:1.1rem}
+.integrated-upload-panel .integrated-upload input{display:block;width:100%;max-width:100%;padding:10px;border:1px solid var(--avis-border);border-radius:10px;background:var(--avis-surface);color:var(--avis-text)}
