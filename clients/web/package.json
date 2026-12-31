@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test:geometry": "node --test ../../tests/web_geometry.test.mjs ../../tests/cephalometry_calculations.test.mjs",
     "test:models": "node --test ../../tests/model_geometry.test.mjs",
-    "test:photo": "node --test ../../tests/photo_geometry.test.mjs"
+    "test:photo": "node --test ../../tests/photo_geometry.test.mjs",
+    "test:navigation": "node --test ../../tests/module_navigation.test.mjs"
   },
   "dependencies": {
     "@capacitor/core": "7.6.10",
