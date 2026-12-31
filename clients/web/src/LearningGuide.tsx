@@ -49,8 +49,8 @@ const refs = [
  "Fishman LS. Radiographic evaluation of skeletal maturation. A clinically oriented method based on hand-wrist films. Angle Orthod. 1982;52(2):88-112.",
  "Greulich WW, Pyle SI. Radiographic atlas of skeletal development of the hand and wrist. 2nd ed. Stanford: Stanford University Press; 1959."
 ];
-export default function LearningGuide({onClose}:{onClose:()=>void}) {
- const [tab,setTab]=useState<GuideKind>("learn");
+export default function LearningGuide({onClose,initialTab="learn"}:{onClose:()=>void;initialTab?:GuideKind}) {
+ const [tab,setTab]=useState<GuideKind>(initialTab);
  const [moduleId,setModuleId]=useState("ceph");
  const [kind,setKind]=useState("Sugerencia");
  const [where,setWhere]=useState("");
