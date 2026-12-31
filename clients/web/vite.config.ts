@@ -42,8 +42,8 @@ export default defineConfig({
             // first use, without increasing the initial precache payload.
             urlPattern: ({ url }) =>
               url.origin === self.location.origin &&
-              (/\\/assets\\/birdAudio-[^/]+\\.js$/i.test(url.pathname) ||
-                /\\/assets\\/[^/]+\\.(?:mp3|m4a|wav|ogg|aac)$/i.test(url.pathname)),
+              (/\/assets\/birdAudio-[^/]+\.js$/i.test(url.pathname) ||
+                /\/assets\/[^/]+\.(?:mp3|m4a|wav|ogg|aac)$/i.test(url.pathname)),
             handler: 'CacheFirst',
             options: {
               cacheName: 'avis-bird-audio',
