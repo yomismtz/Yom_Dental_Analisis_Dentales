@@ -125,7 +125,7 @@ function normalizedGain(buffer: AudioBuffer, start = 0, duration = buffer.durati
     for (let i = from; i < to; i += 1) {
       const value = Math.abs(samples[i]);
       if (value > peak) peak = value;
-      if (value >= 0.012) {
+      if (value >= 0.004) {
         sumSquares += value * value;
         activeSamples += 1;
       }
@@ -133,12 +133,11 @@ function normalizedGain(buffer: AudioBuffer, start = 0, duration = buffer.durati
   }
   if (!activeSamples || !peak) return 1;
   const rms = Math.sqrt(sumSquares / activeSamples);
-  // Match the active-signal RMS of every bird call to the same target
-  // (-20 dBFS). Peak control is handled by the shared compressor below.
-  const targetRms = 0.1;
+  // Raise quiet recordings to a clear common active-signal level (-13 dBFS).
+  // The shared compressor catches transients after gain is applied.
+  const targetRms = 0.224;
   const rmsGain = targetRms / rms;
-  // Keep silent/noisy source files from receiving unbounded amplification.
-  return Math.max(0.05, Math.min(rmsGain, 24));
+  return Math.max(0.05, Math.min(rmsGain, 40));
 }
 
 function playBuffer(context: AudioContext, buffer: AudioBuffer, start: number, duration: number, gainValue: number): void {
@@ -148,11 +147,11 @@ function playBuffer(context: AudioContext, buffer: AudioBuffer, start: number, d
   source.buffer = buffer;
   gain.gain.value = gainValue;
   // Shared peak control prevents louder transients from clipping after RMS matching.
-  limiter.threshold.value = -20;
-  limiter.knee.value = 8;
-  limiter.ratio.value = 12;
-  limiter.attack.value = 0.003;
-  limiter.release.value = 0.25;
+  limiter.threshold.value = -6;
+  limiter.knee.value = 4;
+  limiter.ratio.value = 20;
+  limiter.attack.value = 0.002;
+  limiter.release.value = 0.22;
   source.connect(gain);
   gain.connect(limiter);
   limiter.connect(context.destination);
