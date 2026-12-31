@@ -17,7 +17,12 @@ export default function ImageIntake({ onChange, label, backgroundRemoval = false
   const [sourceUrl, setSourceUrl] = useState("");
   const [rotation, setRotation] = useState(0);
   const [adjust, setAdjust] = useState<Adjustments>(initial);
-  const [processing, setProcessing] = useState(false);\n  const [removeBackground, setRemoveBackground] = useState(backgroundRemoval);\n  const [backgroundMode, setBackgroundMode] = useState<"auto" | "color">("auto");\n  const [backgroundColor, setBackgroundColor] = useState("#ffffff");\n  const [backgroundTolerance, setBackgroundTolerance] = useState(48);\n  const [backgroundFeather, setBackgroundFeather] = useState(46);
+  const [processing, setProcessing] = useState(false);
+  const [removeBackground, setRemoveBackground] = useState(backgroundRemoval);
+  const [backgroundMode, setBackgroundMode] = useState<"auto" | "color">("auto");
+  const [backgroundColor, setBackgroundColor] = useState("#ffffff");
+  const [backgroundTolerance, setBackgroundTolerance] = useState(48);
+  const [backgroundFeather, setBackgroundFeather] = useState(46);
 
   function stopCamera() {
     streamRef.current?.getTracks().forEach(track => track.stop());
