@@ -71,7 +71,7 @@ export default function Panoramic({ onBack, paletteId = "colibri", pdfTypeface =
     return [`${item.title}: ${answer}.${details[item.id] ? " " + details[item.id] : ""}`];
   }), [answers, details]);
 
-  if (analysisType === "levandoski") return <Levandoski onBack={() => resetAnalysis("select")} />;
+  if (analysisType === "levandoski") return <Levandoski onBack={() => resetAnalysis("select")} paletteId={paletteId} />;
   if (analysisType === "select") return <section className="analysis-page">
     <div className="analysis-heading"><div><button className="text-button" onClick={onBack}>← Volver al inicio</button><p className="eyebrow">YOM DENTAL · ANÁLISIS PANORÁMICO</p><h1>Radiografía panorámica</h1><p>Selecciona el tipo de análisis que deseas realizar.</p></div></div>
     <div className="workspace">
