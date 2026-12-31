@@ -55,14 +55,14 @@ const PAIRS=[
  {id:"ramusWidth",axis:"horizontal",label:"Anchura de rama mandibular",r:["RamAntR","RamPostR"],l:["RamAntL","RamPostL"]},
 ] as const;
 const dist=(a:XY,b:XY)=>Math.hypot(a.x-b.x,a.y-b.y);
-export default function Levandoski({onBack}:{onBack:()=>void}){
+export default function Levandoski({onBack,paletteId="colibri"}:{onBack:()=>void;paletteId?:string}){
  const [fileName,setFileName]=useState("");const [imageUrl,setImageUrl]=useState("");const [size,setSize]=useState<{width:number;height:number}|null>(null);
  const [points,setPoints]=useState<Partial<Record<Code,XY>>>({});const [selected,setSelected]=useState<Code>("MxMid");const [placing,setPlacing]=useState(false);
  const [ageYears,setAgeYears]=useState("");const [sex,setSex]=useState("");const [finalized,setFinalized]=useState(false);
 
  const [error,setError]=useState("");const canvasRef=useRef<HTMLCanvasElement>(null);const imageRef=useRef<HTMLImageElement|null>(null);const urlRef=useRef("");const pendingUrlRef=useRef("");const loadGeneration=useRef(0);
  const selectedGuide=LANDMARK_GUIDES[selected];
- const activePalette=getAvisPalette((()=>{try{return window.localStorage.getItem("avis.palette")??"colibri";}catch{return "colibri";}})());
+ const activePalette=getAvisPalette(paletteId);
  const values=useMemo(()=>PAIRS.map(pair=>{const get=(keys:readonly [string,string])=>{const p=points[keys[0] as Code],q=points[keys[1] as Code];return p&&q?dist(p,q):null;};const right=get(pair.r),left=get(pair.l);const percent=right!==null&&left!==null&&right+left>0?Math.abs(right-left)/((right+left)/2)*100:null;const signed=right!==null&&left!==null&&right+left>0?(right-left)/((right+left)/2)*100:null;return {...pair,right,left,percent,signed,larger:right===null||left===null?"Pendiente":Math.abs(right-left)<1e-6?"Iguales":right>left?"Derecha":"Izquierda"};}),[points]);
  const summaries=useMemo(()=>{const summarize=(axis:"vertical"|"horizontal")=>{const rows=values.filter(v=>v.axis===axis&&v.signed!==null);if(!rows.length)return {side:"Pendiente",percent:null as number|null};const mean=rows.reduce((s,v)=>s+(v.signed??0),0)/rows.length;return {side:Math.abs(mean)<=1?"Compensado":mean>0?"Derecha":"Izquierda",percent:Math.abs(mean)};};return {vertical:summarize("vertical"),horizontal:summarize("horizontal")};},[values]);
  useEffect(()=>{const canvas=canvasRef.current,img=imageRef.current;if(!canvas||!img||!size)return;canvas.width=size.width;canvas.height=size.height;const ctx=canvas.getContext("2d");if(!ctx)return;ctx.drawImage(img,0,0);ctx.font=`bold ${Math.max(12,size.width/95)}px system-ui`;ctx.lineWidth=Math.max(2,size.width/1200);
