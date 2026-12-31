@@ -26,6 +26,18 @@ import {
 
 const PHOTO_MODES = Object.keys(PHOTO_CONFIG) as PhotoMode[];
 
+type Screen = "home" | "photo" | "cephalometry" | "panoramic" | "models" | "age" | "integration";
+type ModuleId = Exclude<Screen, "home">;
+
+const MODULES: Array<{ id: ModuleId; number: string; label: string; title: string; description: string; action: string; symbol: string; featured?: boolean }> = [
+  { id: "cephalometry", number: "01", label: "Cefalometría", title: "Radiografía lateral", description: "Trazado de Steiner, puntos anatómicos, mediciones angulares y calibración para SL y SE.", action: "Abrir análisis lateral", symbol: "⌖", featured: true },
+  { id: "photo", number: "02", label: "Fotográfico", title: "Análisis fotográfico", description: "Nueve modalidades con carga de fotografía, colocación de puntos, mediciones y criterios visuales.", action: "Abrir análisis fotográfico", symbol: "◎", featured: true },
+  { id: "panoramic", number: "03", label: "Panorámica", title: "Panorámica", description: "Formulario sistemático y trazado de Levandoski para la valoración radiográfica.", action: "Abrir análisis panorámico", symbol: "▤" },
+  { id: "models", number: "04", label: "Modelos", title: "Modelos dentales", description: "Little, Moyers, Tanaka-Johnston, Carey y relaciones intermaxilares. Carga de vistas disponibles y reportes.", action: "Abrir análisis de modelos", symbol: "◇", featured: true },
+  { id: "age", number: "05", label: "Edad dental", title: "Edad dental", description: "Registro de maduración mediante Nolla, Demirjian, CVM, Greulich y Pyle, y Fishman.", action: "Abrir análisis de edad", symbol: "◷", featured: true },
+  { id: "integration", number: "06", label: "Integrar", title: "Integrar análisis", description: "Combina los estudios disponibles desde sus archivos JSON y genera un expediente académico con índice y conclusión integral.", action: "Crear expediente integral", symbol: "▧", featured: true },
+];
+
 const FONT_FAMILIES = [
   { id: "inter", label: "Inter", stack: "Inter, system-ui, sans-serif" },
   { id: "arial", label: "Arial", stack: "Arial, Helvetica, sans-serif" },
@@ -55,8 +67,8 @@ const FONT_FAMILIES = [
 ] as const;
 
 function App() {
-  const [screen, setScreen] = useState<"home" | "photo" | "cephalometry" | "panoramic" | "models" | "age" | "integration">("home");
-  const [visitedModules, setVisitedModules] = useState<Set<"cephalometry" | "panoramic" | "models" | "age" | "integration">>(() => new Set());
+  const [screen, setScreen] = useState<Screen>("home");
+  const [visitedModules, setVisitedModules] = useState<Set<ModuleId>>(() => new Set());
   const [mode, setMode] = useState<PhotoMode>("facial_frontal");
   const [imageUrl, setImageUrl] = useState("");
   const [fileName, setFileName] = useState("");
@@ -458,10 +470,10 @@ function App() {
     downloadFile(blob, `YomDental_${mode}_resultados.json`);
   }
 
-  function navigateModule(next: typeof screen) {
+  function navigateModule(next: Screen) {
     if (next === screen) return;
-    if (next === "cephalometry" || next === "panoramic" || next === "models" || next === "age" || next === "integration") {
-      setVisitedModules((previous) => new Set(previous).add(next));
+    if (next !== "home") {
+      setVisitedModules((previous) => previous.has(next) ? previous : new Set(previous).add(next));
     }
     void import("./birdAudio").then(({ stopBirdCall }) => stopBirdCall());
     setScreen(next);
@@ -591,14 +603,7 @@ function App() {
       {screen !== "home" && (
         <nav className="module-navigation" aria-label="Navegación entre módulos">
           <span className="module-navigation-label">Módulos</span>
-          {([
-            ["photo", "Fotográfico", "01"],
-            ["cephalometry", "Cefalometría", "02"],
-            ["panoramic", "Panorámica", "03"],
-            ["models", "Modelos", "04"],
-            ["age", "Edad dental", "05"],
-            ["integration", "Integrar", "06"],
-          ] as const).map(([id, label, number]) => (
+          {MODULES.map(({ id, label, number }) => (
             <button
               key={id}
               type="button"
@@ -639,45 +644,22 @@ function App() {
                 <h2 id="modules-title">Selecciona un análisis</h2>
                 <p>Herramientas organizadas para trabajar con claridad, paso a paso.</p>
               </div>
-              <span className="modules-count">05 herramientas</span>
+              <span className="modules-count">{MODULES.length} herramientas</span>
             </div>
             <div className="grid">
-              <article className="module-card module-card-active">
-                <div className="module-card-top"><span className="module-symbol" aria-hidden="true">⌖</span><span className="module-number">01</span></div>
-                <h2>Radiografía lateral</h2>
-                <p>Trazado de Steiner, puntos anatómicos, mediciones angulares y calibración para SL y SE.</p>
-                <button className="primary" onClick={() => navigateModule("cephalometry")}>Abrir análisis lateral <span aria-hidden="true">→</span></button>
-              </article>
-              <article className="module-card module-card-active">
-                <div className="module-card-top"><span className="module-symbol" aria-hidden="true">◎</span><span className="module-number">02</span></div>
-                <h2>Análisis fotográfico</h2>
-                <p>Nueve modalidades con carga de fotografía, colocación de puntos, mediciones y criterios visuales.</p>
-                <button className="primary" onClick={() => openPhotoAnalysis()}>Abrir análisis fotográfico <span aria-hidden="true">→</span></button>
-              </article>
-              <article className="module-card">
-                <div className="module-card-top"><span className="module-symbol" aria-hidden="true">▤</span><span className="module-number">03</span></div>
-                <h2>Panorámica</h2>
-                <p>Formulario sistemático y trazado de Levandoski para la valoración radiográfica.</p>
-                <button className="primary" onClick={() => navigateModule("panoramic")}>Abrir análisis panorámico <span aria-hidden="true">→</span></button>
-              </article>
-              <article className="module-card module-card-active">
-                <div className="module-card-top"><span className="module-symbol" aria-hidden="true">◇</span><span className="module-number">04</span></div>
-                <h2>Modelos dentales</h2>
-                <p>Little, Moyers, Tanaka-Johnston, Carey y relaciones intermaxilares. Carga de las 11 vistas y reportes.</p>
-                <button className="primary" onClick={() => navigateModule("models")}>Abrir análisis de modelos <span aria-hidden="true">→</span></button>
-              </article>
-              <article className="module-card module-card-active">
-                <div className="module-card-top"><span className="module-symbol" aria-hidden="true">◷</span><span className="module-number">05</span></div>
-                <h2>Edad dental</h2>
-                <p>Registro de maduración dental mediante los métodos de Nolla y Demirjian.</p>
-                <button className="primary" onClick={() => navigateModule("age")}>Abrir análisis de edad <span aria-hidden="true">→</span></button>
-              </article>
-              <article className="module-card module-card-active">
-                <div className="module-card-top"><span className="module-symbol" aria-hidden="true">▧</span><span className="module-number">06</span></div>
-                <h2>Integrar análisis</h2>
-                <p>Combina los estudios disponibles desde sus archivos JSON y genera un expediente académico con índice y conclusión integral.</p>
-                <button className="primary" onClick={() => navigateModule("integration")}>Crear expediente integral <span aria-hidden="true">→</span></button>
-              </article>
+              {MODULES.map((module) => (
+                <article className={module.featured ? "module-card module-card-active" : "module-card"} key={module.id}>
+                  <div className="module-card-top">
+                    <span className="module-symbol" aria-hidden="true">{module.symbol}</span>
+                    <span className="module-number">{module.number}</span>
+                  </div>
+                  <h2>{module.title}</h2>
+                  <p>{module.description}</p>
+                  <button className="primary" onClick={() => module.id === "photo" ? openPhotoAnalysis() : navigateModule(module.id)}>
+                    {module.action} <span aria-hidden="true">→</span>
+                  </button>
+                </article>
+              ))}
             </div>
           </section>
           <footer className="home-footer">Versión web de prueba. Utiliza fotografías ficticias o desidentificadas.</footer>
