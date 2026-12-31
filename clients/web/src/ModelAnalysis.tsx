@@ -103,6 +103,7 @@ export default function ModelAnalysis({onBack,paletteId,pdfTypeface="helvetica"}
  const options=pointOptions(method,view);
  const selectedPointGuide=modelPointGuide(method,view,selected);
  const activeTraceGuide=traceMode?modelTraceGuide(method,view,traceMode):null;
+ const activePalette=getAvisPalette(paletteId);
  const [observations,setObservations]=useState("");
  const [conclusion,setConclusion]=useState("");
  useEffect(()=>()=>{loadGeneration.current+=1;objectUrls.current.forEach(url=>URL.revokeObjectURL(url));objectUrls.current.clear();const canvas=canvasRef.current;if(canvas){const ctx=canvas.getContext("2d");ctx?.clearRect(0,0,canvas.width,canvas.height);canvas.width=0;canvas.height=0;}},[]);
@@ -114,10 +115,10 @@ export default function ModelAnalysis({onBack,paletteId,pdfTypeface="helvetica"}
    const ctx=canvas.getContext("2d");if(!ctx)return;
    ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0);
    const current=points[view];const currentTraces=traces[view];
-   ctx.lineWidth=Math.max(2,img.naturalWidth/1000);ctx.strokeStyle="#22B8B0";
+   ctx.lineWidth=Math.max(2,img.naturalWidth/1000);ctx.strokeStyle=activePalette.colors.primary;
    const drawPath=(items:XY[],color:string)=>{if(items.length<2)return;ctx.beginPath();ctx.strokeStyle=color;ctx.moveTo(items[0].x,items[0].y);items.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));ctx.stroke();};
-   if(method==="carey")drawPath(currentTraces.perimeter??[],"#F4C95D");
-   else {drawPath(currentTraces.Derecho??[],"#22B8B0");drawPath(currentTraces.Izquierdo??[],"#22B8B0");}
+   if(method==="carey")drawPath(currentTraces.perimeter??[],activePalette.colors.accent);
+   else {drawPath(currentTraces.Derecho??[],activePalette.colors.primary);drawPath(currentTraces.Izquierdo??[],"#22B8B0");}
    if(method==="little"){for(const segment of LITTLE_SEGMENTS){const a=current[segment.from],b=current[segment.to];if(a&&b){ctx.beginPath();ctx.strokeStyle="#22B8B0";ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}}
    if(method==="carey"){for(const tooth of CAREY_TEETH[view==="upper"?"upper":"lower"]){const a=current[tooth+"_M"],b=current[tooth+"_D"];if(a&&b){ctx.beginPath();ctx.strokeStyle="#22B8B0";ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}}
    if(method==="moyers"||method==="tanaka"){
@@ -125,16 +126,16 @@ export default function ModelAnalysis({onBack,paletteId,pdfTypeface="helvetica"}
     for(const [a,b] of pairs){const p=current[a],q=current[b];if(p&&q){ctx.beginPath();ctx.strokeStyle="#F4C95D";ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}}
     for(const side of ["Derecho","Izquierdo"]){const start=current[side==="Derecho"?"lat_R":"lat_L"],end=current[side==="Derecho"?"mol_R":"mol_L"];const path=currentTraces[side]??[];if(start&&end)drawPath([start,...path,end],"#22B8B0");}
    }
-   for(const [key,p] of Object.entries(current)){const r=Math.max(3,img.naturalWidth/600);ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();ctx.strokeStyle="#6D45A6";ctx.lineWidth=Math.max(1,img.naturalWidth/1500);ctx.stroke();ctx.fillStyle="#48263F";ctx.font=`bold ${Math.max(12,img.naturalWidth/100)}px system-ui`;ctx.fillText(key,p.x+r+3,p.y-r-3);}
+   for(const [key,p] of Object.entries(current)){const r=Math.max(3,img.naturalWidth/600);ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();ctx.strokeStyle=activePalette.colors.plum;ctx.lineWidth=Math.max(1,img.naturalWidth/1500);ctx.stroke();ctx.fillStyle=activePalette.colors.text;ctx.font=`bold ${Math.max(12,img.naturalWidth/100)}px system-ui`;ctx.fillText(key,p.x+r+3,p.y-r-3);}
    for(const list of Object.values(currentTraces))for(const p of list){ctx.beginPath();ctx.arc(p.x,p.y,Math.max(2,img.naturalWidth/900),0,Math.PI*2);ctx.fillStyle="#F4C95D";ctx.fill();}
    const calibrationLine=calibration[view]?.points??calibrationPoints;
-   if(calibrationLine.length===1){ctx.beginPath();ctx.arc(calibrationLine[0].x,calibrationLine[0].y,Math.max(4,img.naturalWidth/500),0,Math.PI*2);ctx.fillStyle="#E07A5F";ctx.fill();}
+   if(calibrationLine.length===1){ctx.beginPath();ctx.arc(calibrationLine[0].x,calibrationLine[0].y,Math.max(4,img.naturalWidth/500),0,Math.PI*2);ctx.fillStyle=activePalette.colors.soft;ctx.fill();}
    if(calibrationLine.length===2){ctx.beginPath();ctx.moveTo(calibrationLine[0].x,calibrationLine[0].y);ctx.lineTo(calibrationLine[1].x,calibrationLine[1].y);ctx.strokeStyle="#E07A5F";ctx.lineWidth=Math.max(2,img.naturalWidth/800);ctx.stroke();}
   };
   img.onerror=()=>setError("No fue posible preparar la vista de la imagen.");
   img.src=image.url;
   return ()=>{img.onload=null;img.onerror=null;img.src="";};
- },[image,view,method,points,traces,calibration,calibrationPoints]);
+ },[image,view,method,points,traces,calibration,calibrationPoints,activePalette.id]);
  function resetModelData(){
   loadGeneration.current+=1;objectUrls.current.forEach(url=>URL.revokeObjectURL(url));objectUrls.current.clear();
   setImages({});setPoints(EMPTY_POINTS);setTraces(EMPTY_TRACES);setCalibration({});setCalibrationPoints([]);
@@ -232,7 +233,6 @@ export default function ModelAnalysis({onBack,paletteId,pdfTypeface="helvetica"}
    {label:r.arch+" · "+r.side+" · espacio requerido",value:r.required?.[0].toFixed(2)??"Pendiente",reference:(method==="moyers"?"Moyers 75 %":"Tanaka-Johnston")+" · mm"},
    {label:r.arch+" · "+r.side+" · discrepancia",value:r.available&&r.required&&r.unit==="mm"?(r.available[0]-r.required[0]).toFixed(2):"Pendiente",reference:r.unit==="mm"?"mm; positivo = espacio, negativo = apiñamiento":"No calculada: falta calibración de la arcada para comparar unidades"}
   ]);
-  const activePalette=getAvisPalette(paletteId);
   const input={title:"Análisis de modelos dentales · "+(method==="carey"&&view==="upper"?"Perímetro de arcada superior":method),mode:"models",fileName:image.name,status:"En proceso",photoDataUrl:canvas.toDataURL("image/jpeg",.92),photoWidth:image.width,photoHeight:image.height,horizontalGuides:false,points:activePoints,results:rows,conclusions:["Resultado de apoyo académico; verificar las referencias y la calidad del modelo.",observations,conclusion].filter(Boolean),visualAssessment:{},observations,professionalConclusion:calibration[view]?"Las mediciones de esta vista se convierten a milímetros mediante calibración física.":"Vista sin calibrar: las distancias se expresan en píxeles relativos y no representan milímetros ni permiten comparación dimensional con otras fotografías.",generatedAt:new Date(),palette:activePalette.colors,paletteName:activePalette.name,logoDataUrl:await loadAvisLogoDataUrl(activePalette.colors.background),clinicLogoDataUrl:await loadYomDentalLogoDataUrl(activePalette.colors,activePalette.clinicLogoImage),clinicWatermarkDataUrl:await loadYomDentalWatermarkDataUrl(activePalette.colors,activePalette.clinicLogoImage),birdIconDataUrl:await loadAvisBirdIconDataUrl(activePalette.birdImage,activePalette.colors.background),birdWatermarkDataUrl:await loadAvisBirdWatermarkDataUrl(activePalette.birdImage,activePalette.colors.background),reportLabel:"Reporte de modelos dentales",pdfTypeface};
   const blob=reportFormat==="pdf"?new Blob([new Uint8Array(buildPhotoReportPdf(input)).buffer as ArrayBuffer],{type:"application/pdf"}):await renderPhotoReportImage(input,reportFormat);
   downloadFile(blob,`YomDental_Analisis_Modelos.${reportFormat==="jpeg"?"jpg":reportFormat}`);
