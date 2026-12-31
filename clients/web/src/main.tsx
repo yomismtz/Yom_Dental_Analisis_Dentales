@@ -612,11 +612,6 @@ function App() {
                 <option key={palette.id} value={palette.id}>{palette.name}</option>
               ))}
             </select>
-            <span className="palette-swatches" aria-label="Colores de la paleta activa">
-              {activePalette.swatches.map((value, index) => (
-                <i key={`${activePalette.id}-${index}`} style={{ backgroundColor: value }} />
-              ))}
-            </span>
             {birdInfoOpen && (
               <div className="palette-bird-popover" id="palette-bird-popover" role="dialog" aria-label={`Información del ave ${activePalette.name}`}>
                 <button type="button" className="palette-bird-close" onClick={() => setBirdInfoOpen(false)} aria-label="Cerrar información del ave">×</button>
