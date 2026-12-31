@@ -43,6 +43,11 @@ const FILE_AUDIO: Partial<Record<PaletteId, string>> = {
   pato_anade: "Pato anade.mp3",
   pelicano: "pelicano.m4a",
   pajaro_carpintero: "Pajaro carpintero.m4a",
+  cenzontle: "palette-sounds/Cenzontle (mp3cut.net).mp3",
+  chachalaca: "palette-sounds/Chachalaca.mp3",
+  golondrina: "palette-sounds/Golondrina.mp3",
+  ruisenor: "palette-sounds/Ruiseñor.mp3",
+  urraca: "palette-sounds/Urraca.m4a",
   faisan: "faisan.mp3",
   ninfa: "ninfa.mp3",
   pavo_real: "pavo real.mp3",
@@ -91,7 +96,10 @@ function getSpriteBuffer(context: AudioContext): Promise<AudioBuffer> {
 function getFileBuffer(context: AudioContext, file: string): Promise<AudioBuffer> {
   const cached = fileBuffers.get(file);
   if (cached) return cached;
-  const pending = fetch(new URL(`./audioParts/${file}`, import.meta.url))
+  const audioUrl = file.startsWith("palette-sounds/")
+    ? `${import.meta.env.BASE_URL}${file}`
+    : new URL(`./audioParts/${file}`, import.meta.url);
+  const pending = fetch(audioUrl)
     .then((response) => {
       if (!response.ok) throw new Error(`No se pudo cargar el audio: ${file}`);
       return response.arrayBuffer();
