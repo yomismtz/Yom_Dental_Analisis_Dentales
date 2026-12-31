@@ -144,6 +144,29 @@ function App() {
   useEffect(() => {
     applyAvisPalette(activePalette);
   }, [activePalette]);
+
+  // Mantiene el historial del navegador sincronizado con las pantallas SPA.
+  // En Android, el botón/gesto Atrás debe volver al módulo anterior y no cerrar la web.
+  useEffect(() => {
+    if (!window.history.state?.yomDentalNavigation) {
+      window.history.replaceState(
+        { yomDentalNavigation: true, screen: "home" },
+        "",
+        window.location.href,
+      );
+    }
+    const handlePopState = (event: PopStateEvent) => {
+      const candidate = event.state?.screen as Screen | undefined;
+      const next: Screen =
+        candidate === "home" || MODULES.some((module) => module.id === candidate)
+          ? candidate
+          : "home";
+      setScreen(next);
+      void import("./birdAudio").then(({ stopBirdCall }) => stopBirdCall());
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
   useEffect(() => {
     const root = document.documentElement;
     const selectedFont = FONT_FAMILIES.find((font) => font.id === fontChoice) ?? FONT_FAMILIES[0];
@@ -478,13 +501,17 @@ function App() {
     if (next !== "home") {
       setVisitedModules((previous) => previous.has(next) ? previous : new Set(previous).add(next));
     }
+    window.history.pushState(
+      { yomDentalNavigation: true, screen: next },
+      "",
+      window.location.href,
+    );
     void import("./birdAudio").then(({ stopBirdCall }) => stopBirdCall());
     setScreen(next);
   }
 
   function returnHome() {
-    void import("./birdAudio").then(({ stopBirdCall }) => stopBirdCall());
-    setScreen("home");
+    navigateModule("home");
   }
 
   return (
