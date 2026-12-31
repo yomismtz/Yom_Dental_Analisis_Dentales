@@ -7,6 +7,7 @@ import { AVIS_PALETTES, applyAvisPalette, getAvisPalette } from "./themePalettes
 import { BIRD_PROFILES } from "./birdProfiles";
 import ImageIntake from "./ImageIntake";
 import LearningGuide from "./LearningGuide";
+import PolicyTerms from "./PolicyTerms";
 
 // Los módulos pesados se descargan solo al abrir cada análisis.
 const Cephalometry = lazy(() => import("./Cephalometry"));
@@ -90,6 +91,7 @@ function App() {
   const [shareOpen, setShareOpen] = useState(false);
   const [shareNotice, setShareNotice] = useState("");
   const [learningGuideOpen, setLearningGuideOpen] = useState(false);
+  const [policyTermsOpen, setPolicyTermsOpen] = useState(false);
   const [learningGuideTab, setLearningGuideTab] = useState<"learn" | "calibration" | "help">("learn");
   const [paletteId, setPaletteId] = useState("colibri");
   const [fontSize, setFontSize] = useState(16);
@@ -896,11 +898,13 @@ function App() {
         </div>
       ), document.body)}
       {learningGuideOpen && <LearningGuide onClose={() => setLearningGuideOpen(false)} initialTab={learningGuideTab} /> }
+      {policyTermsOpen && <PolicyTerms onClose={() => setPolicyTermsOpen(false)} /> }
       <footer className="yomdental-footer">
       <nav className="yd-resource-dock" aria-label="Recursos de Yom Dental">
         <button type="button" onClick={() => { setLearningGuideTab("learn"); setLearningGuideOpen(true); }}><span className="yd-resource-icon"><span aria-hidden="true">▤</span></span><span>Modo educativo</span></button>
         <button type="button" onClick={() => { setLearningGuideTab("calibration"); setLearningGuideOpen(true); }}><span className="yd-resource-icon"><span aria-hidden="true">↔</span></span><span>Guía de calibración</span></button>
         <button type="button" onClick={() => { setLearningGuideTab("help"); setLearningGuideOpen(true); }}><span className="yd-resource-icon"><span aria-hidden="true">☆</span></span><span>Ayúdame</span></button>
+        <button type="button" onClick={() => setPolicyTermsOpen(true)}><span className="yd-resource-icon"><span aria-hidden="true">⚖</span></span><span>Políticas y términos de uso</span></button>
       </nav>
 
         <strong>YomDental</strong> · Este sistema fue generado por la Dra. Yomira Salgado Martínez
