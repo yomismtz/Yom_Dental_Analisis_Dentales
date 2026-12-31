@@ -9,6 +9,7 @@ export default function ImageIntake({ onChange, label }: Props) {
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const previewCanvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [cameraError, setCameraError] = useState("");
@@ -75,6 +76,43 @@ export default function ImageIntake({ onChange, label }: Props) {
       openEditor(new File([blob], `YomDental_${Date.now()}.jpg`, { type: "image/jpeg" }));
     }, "image/jpeg", 0.96);
   }
+
+  useEffect(() => {
+    if (!sourceUrl) return;
+    let cancelled = false;
+    const image = new Image();
+    image.onload = () => {
+      if (cancelled || !previewCanvasRef.current) return;
+      const quarterTurn = Math.abs(rotation % 180) === 90;
+      const rotatedWidth = quarterTurn ? image.naturalHeight : image.naturalWidth;
+      const rotatedHeight = quarterTurn ? image.naturalWidth : image.naturalHeight;
+      const scale = Math.min(1, 3000 / Math.max(rotatedWidth, rotatedHeight));
+      const width = Math.max(1, Math.round(rotatedWidth * scale));
+      const height = Math.max(1, Math.round(rotatedHeight * scale));
+      const base = document.createElement("canvas");
+      base.width = width; base.height = height;
+      const baseContext = base.getContext("2d");
+      if (!baseContext) return;
+      baseContext.translate(width / 2, height / 2);
+      baseContext.rotate(rotation * Math.PI / 180);
+      baseContext.drawImage(image, -image.naturalWidth * scale / 2, -image.naturalHeight * scale / 2, image.naturalWidth * scale, image.naturalHeight * scale);
+      const cropWidth = width / adjust.zoom;
+      const cropHeight = height / adjust.zoom;
+      const maxX = Math.max(0, (width - cropWidth) / 2);
+      const maxY = Math.max(0, (height - cropHeight) / 2);
+      const sx = Math.max(0, Math.min(width - cropWidth, (width - cropWidth) / 2 + adjust.x / 100 * maxX));
+      const sy = Math.max(0, Math.min(height - cropHeight, (height - cropHeight) / 2 + adjust.y / 100 * maxY));
+      const canvas = previewCanvasRef.current;
+      canvas.width = Math.max(1, Math.round(cropWidth));
+      canvas.height = Math.max(1, Math.round(cropHeight));
+      const context = canvas.getContext("2d");
+      if (!context) return;
+      context.filter = `contrast(${adjust.contrast}%) saturate(${adjust.saturation}%)`;
+      context.drawImage(base, sx, sy, cropWidth, cropHeight, 0, 0, canvas.width, canvas.height);
+    };
+    image.src = sourceUrl;
+    return () => { cancelled = true; };
+  }, [sourceUrl, rotation, adjust]);
 
   async function applyAndUpload() {
     if (!sourceUrl || !pending) return;
@@ -146,12 +184,6 @@ export default function ImageIntake({ onChange, label }: Props) {
     setSourceUrl(""); setPending(null); setAdjust(initial); setRotation(0); setCameraError("");
   }
 
-  const previewStyle: React.CSSProperties = {
-    width: "100%", height: 230, objectFit: "cover", objectPosition: `${50 + adjust.x / 2}% ${50 + adjust.y / 2}%`, background: "#171923",
-    transform: `rotate(${rotation}deg) scale(${adjust.zoom})`,
-    filter: `contrast(${adjust.contrast}%) saturate(${adjust.saturation}%)`,
-  };
-
   return <>
     <div className="image-intake-actions">
       <button type="button" className="primary" aria-label={`Tomar fotografía para ${label}`} onClick={openCamera}>📷 Tomar fotografía</button>
@@ -172,7 +204,7 @@ export default function ImageIntake({ onChange, label }: Props) {
       <div className="image-editor-dialog">
         <div className="panel-heading"><div><h2>Editar imagen antes de subir</h2><p>{pending?.name} · los cambios se aplican a una copia.</p></div></div>
         <div style={{overflow:"hidden",width:"100%",background:"#171923",borderRadius:12,display:"flex",alignItems:"center",justifyContent:"center"}}>
-          <img src={sourceUrl} alt="Vista previa de imagen" style={previewStyle}/>
+          <canvas ref={previewCanvasRef} role="img" aria-label="Vista previa del recorte y los ajustes que se guardarán" style={{display:"block",width:"100%",maxHeight:420,objectFit:"contain",background:"#171923"}} />
         </div>
         <div className="point-actions">
           <button type="button" className="secondary" onClick={() => setRotation(v => (v + 270) % 360)}>↶ Girar -90°</button>
