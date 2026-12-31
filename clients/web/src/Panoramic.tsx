@@ -71,9 +71,16 @@ export default function Panoramic({ onBack, paletteId = "colibri", pdfTypeface =
     return [`${item.title}: ${answer}.${details[item.id] ? " " + details[item.id] : ""}`];
   }), [answers, details]);
 
-  if (analysisType === "levandoski") return <Levandoski onBack={() => resetAnalysis("select")} />;
+  if (analysisType === "levandoski") return <Levandoski onBack={() => resetAnalysis("select")} paletteId={paletteId} />;
   if (analysisType === "select") return <section className="analysis-page">
     <div className="analysis-heading"><div><button className="text-button" onClick={onBack}>← Volver al inicio</button><p className="eyebrow">YOM DENTAL · ANÁLISIS PANORÁMICO</p><h1>Radiografía panorámica</h1><p>Selecciona el tipo de análisis que deseas realizar.</p></div></div>
+    <details className="guide"><summary><strong>Ayuda: ¿cómo debe ser la radiografía panorámica y qué estructuras deben verse?</strong></summary>
+      <p>El paciente debe estar centrado y erguido, con plano medio sagital vertical y sin rotación; plano de Frankfurt horizontal según las referencias del equipo, mordida en la ranura del posicionador y lengua apoyada contra el paladar durante la exposición. Mantén hombros abajo y columna recta para evitar una banda radiopaca sobre los ápices.</p>
+      <p>El posicionador debe incluir apoyos temporales/auriculares simétricos y mordedor incisivo desechable, correctamente colocado. Alinea las luces guía del equipo (línea media, plano de Frankfurt y caninos/capa focal) según el fabricante. Retira objetos metálicos removibles y verifica que no haya movimiento.</p>
+      <p>La imagen debe mostrar ambos cóndilos y ramas mandibulares, bordes inferiores mandibulares, cuerpo y sínfisis, maxilar y procesos alveolares, senos maxilares, cavidad nasal, tabique y piso nasal, arcos cigomáticos, tuberosidades, dentición completa y regiones retromolares. Deben apreciarse los terceros molares si están incluidos en el campo. Comprueba simetría, nitidez, ausencia de artefactos y que no se corten cóndilos ni ápices.</p>
+      <p className="clinical-note">La panorámica tiene magnificación y distorsión variables; no es una imagen métrica fiable para medidas lineales sin método validado. Sigue el protocolo del fabricante y la indicación clínica.</p>
+    </details>
+
     <div className="workspace">
       <button className="panel" style={{textAlign:"left",cursor:"pointer",minHeight:180}} onClick={() => resetAnalysis("systematic")}><h2>Análisis sistemático</h2><p>Revisión estructurada en 16 fases: calidad técnica, orientación, anatomía, dentición, soporte óseo y hallazgos.</p><strong>Iniciar revisión sistemática →</strong></button>
       <button className="panel" style={{textAlign:"left",cursor:"pointer",minHeight:180}} onClick={() => resetAnalysis("levandoski")}><h2>Análisis de Levandoski</h2><p>Colocación de puntos anatómicos, trazado de líneas, mediciones bilaterales y cálculo de discrepancias derecha-izquierda.</p><strong>Iniciar análisis de Levandoski →</strong></button>
@@ -163,7 +170,7 @@ export default function Panoramic({ onBack, paletteId = "colibri", pdfTypeface =
         generatedAt: new Date(),
         palette,
         paletteName: activePalette.name,
-        logoDataUrl: await loadAvisLogoDataUrl(activePalette.colors.background),clinicLogoDataUrl:await loadYomDentalLogoDataUrl(activePalette.colors, activePalette.clinicLogoImage),clinicWatermarkDataUrl:await loadYomDentalWatermarkDataUrl(activePalette.colors, activePalette.clinicLogoImage),
+        logoDataUrl: await loadAvisLogoDataUrl(activePalette.colors.background, activePalette.clinicLogoImage),clinicLogoDataUrl:await loadYomDentalLogoDataUrl(activePalette.colors, activePalette.clinicLogoImage),clinicWatermarkDataUrl:await loadYomDentalWatermarkDataUrl(activePalette.colors, activePalette.clinicLogoImage),
         birdIconDataUrl: await loadAvisBirdIconDataUrl(activePalette.birdImage, activePalette.colors.background),
         birdWatermarkDataUrl: await loadAvisBirdWatermarkDataUrl(activePalette.birdImage, activePalette.colors.background),
         reportLabel: "Reporte panorámico",

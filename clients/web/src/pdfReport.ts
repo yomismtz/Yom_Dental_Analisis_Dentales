@@ -132,7 +132,7 @@ function base64ToBytes(dataUrl: string): Uint8Array {
 }
 
 
-export async function loadAvisLogoDataUrl(background = "#F4F9F7"): Promise<string> {
+export async function loadAvisLogoDataUrl(background = "#F4F9F7", source = "/Logotipo Yom Dental con Colibrí.png"): Promise<string> {
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => {
@@ -149,7 +149,7 @@ export async function loadAvisLogoDataUrl(background = "#F4F9F7"): Promise<strin
       resolve(canvas.toDataURL("image/jpeg", 0.94));
     };
     image.onerror = () => reject(new Error("No fue posible cargar el logotipo de Yom Dental."));
-    image.src = "/Logotipo Yom Dental con Colibrí.png";
+    image.src = source;
   });
 }
 
@@ -230,13 +230,14 @@ function drawPageFrame(
   // Encabezado: icono oficial de la aplicación y nombre de la marca.
   output += rectangle(27, 27, PAGE_W - 54, PAGE_H - 54, null, plum, 1.15);
   if (hasLogo) output += "q 42 0 0 42 43 773 cm /Logo Do Q\n";
+  if (hasPaletteIcon) output += "q 38 0 0 38 510 772 cm /Bird Do Q\n";
   output += text("YOM DENTAL", hasLogo ? 94 : 48, 795, 17, "F2", primary);
   output += text("ANÁLISIS DENTALES", hasLogo ? 94 : 48, 779, 7.5, "F2", plum);
   output += text("Fecha: " + generatedAt, 320, 785, 5.8, "F1", muted);
   // Logotipo clínico de la paleta activa en el pie derecho.
   if (hasClinicLogo) output += "q 42 0 0 42 505 35 cm /ClinicLogo Do Q\n";
   // Marca de agua del ave, discreta y detrás del contenido de ambas páginas.
-  if (hasBirdWatermark) output += "q 230 0 0 230 182 305 cm /Watermark Do Q\n";
+  if (hasBirdWatermark) output += "q 230 0 0 230 182 305 cm /BirdWatermark Do Q\n";
   output += text(pageTitle.toUpperCase(), 48, 738, 12, "F2", primary);
   output += line(48, 725, PAGE_W - 48, 725, accent, 1.25);
   output += text(`Yom Dental · ${reportLabel} · Página ${pageNumber}`, 48, 58, 7, "F1", muted);
@@ -254,6 +255,21 @@ function createPdf(input: PhotoReportInput): Uint8Array {
     name: "Photo" + index, objectId: 5 + index, width: photo.width, height: photo.height,
     bytes: base64ToBytes(photo.dataUrl),
   }));
+  const reportAssets = [
+    { name: "Logo", dataUrl: input.logoDataUrl, width: 96, height: 96 },
+    { name: "ClinicLogo", dataUrl: input.clinicLogoDataUrl, width: 220, height: 220 },
+    { name: "ClinicWatermark", dataUrl: input.clinicWatermarkDataUrl, width: 400, height: 400 },
+    { name: "Bird", dataUrl: input.birdIconDataUrl, width: 128, height: 128 },
+    { name: "BirdWatermark", dataUrl: input.birdWatermarkDataUrl, width: 320, height: 320 },
+  ].filter((asset): asset is { name: string; dataUrl: string; width: number; height: number } => Boolean(asset.dataUrl))
+    .map((asset, index) => ({ ...asset, objectId: 5 + photoAssets.length + index, bytes: base64ToBytes(asset.dataUrl) }));
+  const sharedResources = reportAssets.map(asset => "/" + asset.name + " " + asset.objectId + " 0 R").join(" ");
+  const pageResources = (photo?: { name: string; objectId: number }) =>
+    [photo ? "/" + photo.name + " " + photo.objectId + " 0 R" : "", sharedResources].filter(Boolean).join(" ");
+  const drawFrame = (title: string, pageNumber: number, date: string) =>
+    drawPageFrame(title, pageNumber, date, input.palette, input.reportLabel,
+      Boolean(input.logoDataUrl), Boolean(input.clinicLogoDataUrl),
+      Boolean(input.birdIconDataUrl), Boolean(input.birdWatermarkDataUrl));
   const plum = toRgb(input.palette.plum), mint = toRgb(input.palette.mint);
   const primary = toRgb(input.palette.primary), soft = toRgb(input.palette.soft);
   const muted = toRgb(input.palette.muted), border = toRgb(input.palette.border);
@@ -264,7 +280,7 @@ function createPdf(input: PhotoReportInput): Uint8Array {
   const addPage = (content: string, resource: string) => { pages.push(content); resources.push(resource); };
   photos.forEach((photo, index) => {
     const asset = photoAssets[index];
-    let page = drawPageFrame("Registro fotográfico", pages.length + 1, generatedAt, input.palette, input.reportLabel);
+    let page = drawFrame("Registro fotográfico", pages.length + 1, generatedAt);
     page += text(input.title, 48, 704, 10.5, "F2", primary);
     page += text(photo.label + " · " + photo.fileName, 48, 687, 8, "F2", BLACK);
     page += text(photo.width + " × " + photo.height + " px", 48, 673, 7.5, "F1", muted);
@@ -283,7 +299,7 @@ function createPdf(input: PhotoReportInput): Uint8Array {
       }
     }
     page += text("Fotografía " + (index + 1) + " de " + photos.length, 48, 82, 7, "F1", muted);
-    addPage(page, "/" + asset.name + " " + asset.objectId + " 0 R");
+    addPage(page, pageResources(asset));
   });
 
   const tableX = 48, tableW = PAGE_W - 96;
@@ -293,7 +309,7 @@ function createPdf(input: PhotoReportInput): Uint8Array {
   let tablePage = "", y = 650;
   const startTablePage = () => {
     y = 650;
-    tablePage = drawPageFrame("Resultados y mediciones", pages.length + 1, generatedAt, input.palette, input.reportLabel);
+    tablePage = drawFrame("Resultados y mediciones", pages.length + 1, generatedAt);
     tablePage += text(input.title, 48, 704, 10, "F2", primary);
     tablePage += text("Estado: " + input.status + " · Fotografías incluidas: " + photos.length, 48, 688, 8, "F1", BLACK);
     tablePage += text("Las medidas en píxeles no equivalen a milímetros.", 48, 674, 7.2, "F1", muted);
@@ -305,7 +321,7 @@ function createPdf(input: PhotoReportInput): Uint8Array {
   };
   const finishTablePage = () => {
     tablePage += line(tableX, y, tableX + tableW, y, plum, 0.65);
-    addPage(tablePage, "");
+    addPage(tablePage, sharedResources);
   };
   startTablePage();
   for (const row of rows) {
@@ -327,19 +343,19 @@ function createPdf(input: PhotoReportInput): Uint8Array {
     ["Conclusión profesional", input.professionalConclusion],
   ] as Array<[string, string]>).filter(([, value]) => Boolean(value?.trim()));
   if (notes.length) {
-    let page = drawPageFrame("Notas y conclusiones", pages.length + 1, generatedAt, input.palette, input.reportLabel);
+    let page = drawFrame("Notas y conclusiones", pages.length + 1, generatedAt);
     let noteY = 704;
     page += text(input.title, 48, noteY, 10, "F2", primary); noteY -= 28;
     for (const [label, value] of notes) {
       const lines = wrapWords(value, 112), needed = 16 + lines.length * 10;
       if (noteY - needed < 76) {
-        addPage(page, ""); page = drawPageFrame("Notas y conclusiones", pages.length + 1, generatedAt, input.palette, input.reportLabel); noteY = 704;
+        addPage(page, sharedResources); page = drawFrame("Notas y conclusiones", pages.length + 1, generatedAt); noteY = 704;
       }
       page += text(label.toUpperCase(), 48, noteY, 8, "F2", plum); noteY -= 14;
       for (const lineValue of lines) { page += text(lineValue, 48, noteY, 7.4, "F1", BLACK); noteY -= 10; }
       noteY -= 10;
     }
-    addPage(page, "");
+    addPage(page, sharedResources);
   }
 
   const pdfFonts: Record<string, [string, string]> = {
@@ -351,7 +367,8 @@ function createPdf(input: PhotoReportInput): Uint8Array {
   };
   const selectedFonts = pdfFonts[input.pdfTypeface ?? "helvetica"] ?? pdfFonts.helvetica;
   const pageCount = pages.length;
-  const kids = Array.from({ length: pageCount }, (_, index) => (5 + photoAssets.length + index * 2) + " 0 R").join(" ");
+  const pageObjectBase = 5 + photoAssets.length + reportAssets.length;
+  const kids = Array.from({ length: pageCount }, (_, index) => (pageObjectBase + index * 2) + " 0 R").join(" ");
   const objects: Uint8Array[] = [
     ascii("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n"),
     ascii("2 0 obj\n<< /Type /Pages /Kids [" + kids + "] /Count " + pageCount + " >>\nendobj\n"),
@@ -362,8 +379,12 @@ function createPdf(input: PhotoReportInput): Uint8Array {
     ascii(asset.objectId + " 0 obj\n<< /Type /XObject /Subtype /Image /Width " + asset.width + " /Height " + asset.height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + asset.bytes.length + " >>\nstream\n"),
     asset.bytes, ascii("\nendstream\nendobj\n"),
   ]));
+  for (const asset of reportAssets) objects.push(concatBytes([
+    ascii(asset.objectId + " 0 obj\n<< /Type /XObject /Subtype /Image /Width " + asset.width + " /Height " + asset.height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + asset.bytes.length + " >>\nstream\n"),
+    asset.bytes, ascii("\nendstream\nendobj\n"),
+  ]));
   pages.forEach((content, index) => {
-    const pageId = 5 + photoAssets.length + index * 2, contentId = pageId + 1;
+    const pageId = pageObjectBase + index * 2, contentId = pageId + 1;
     objects.push(ascii(pageId + " 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << " + resources[index] + " >> >> /Contents " + contentId + " 0 R >>\nendobj\n"));
     const bytes = ascii(content);
     objects.push(concatBytes([ascii(contentId + " 0 obj\n<< /Length " + bytes.length + " >>\nstream\n"), bytes, ascii("\nendstream\nendobj\n")]));

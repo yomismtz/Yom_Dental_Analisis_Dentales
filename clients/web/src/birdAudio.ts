@@ -43,6 +43,11 @@ const FILE_AUDIO: Partial<Record<PaletteId, string>> = {
   pato_anade: "Pato anade.mp3",
   pelicano: "pelicano.m4a",
   pajaro_carpintero: "Pajaro carpintero.m4a",
+  cenzontle: "palette-sounds/Cenzontle (mp3cut.net).mp3",
+  chachalaca: "palette-sounds/Chachalaca.mp3",
+  golondrina: "palette-sounds/Golondrina.mp3",
+  ruisenor: "palette-sounds/Ruiseñor.mp3",
+  urraca: "palette-sounds/Urraca.m4a",
   faisan: "faisan.mp3",
   ninfa: "ninfa.mp3",
   pavo_real: "pavo real.mp3",
@@ -91,7 +96,10 @@ function getSpriteBuffer(context: AudioContext): Promise<AudioBuffer> {
 function getFileBuffer(context: AudioContext, file: string): Promise<AudioBuffer> {
   const cached = fileBuffers.get(file);
   if (cached) return cached;
-  const pending = fetch(new URL(`./audioParts/${file}`, import.meta.url))
+  const audioUrl = file.startsWith("palette-sounds/")
+    ? `${import.meta.env.BASE_URL}${file}`
+    : new URL(`./audioParts/${file}`, import.meta.url);
+  const pending = fetch(audioUrl)
     .then((response) => {
       if (!response.ok) throw new Error(`No se pudo cargar el audio: ${file}`);
       return response.arrayBuffer();
@@ -117,7 +125,7 @@ function normalizedGain(buffer: AudioBuffer, start = 0, duration = buffer.durati
     for (let i = from; i < to; i += 1) {
       const value = Math.abs(samples[i]);
       if (value > peak) peak = value;
-      if (value >= 0.012) {
+      if (value >= 0.004) {
         sumSquares += value * value;
         activeSamples += 1;
       }
@@ -125,11 +133,11 @@ function normalizedGain(buffer: AudioBuffer, start = 0, duration = buffer.durati
   }
   if (!activeSamples || !peak) return 1;
   const rms = Math.sqrt(sumSquares / activeSamples);
-  const targetRms = 0.1585; // approximately -16 dBFS
+  // Raise quiet recordings to a clear common active-signal level (-13 dBFS).
+  // The shared compressor catches transients after gain is applied.
+  const targetRms = 0.224;
   const rmsGain = targetRms / rms;
-  const peakCeilingGain = 0.89 / peak;
-  // Avoid excessive amplification of recordings whose source is mostly noise.
-  return Math.max(0.25, Math.min(rmsGain, peakCeilingGain, 10));
+  return Math.max(0.05, Math.min(rmsGain, 40));
 }
 
 function playBuffer(context: AudioContext, buffer: AudioBuffer, start: number, duration: number, gainValue: number): void {
@@ -138,11 +146,12 @@ function playBuffer(context: AudioContext, buffer: AudioBuffer, start: number, d
   const limiter = context.createDynamicsCompressor();
   source.buffer = buffer;
   gain.gain.value = gainValue;
-  limiter.threshold.value = -2;
-  limiter.knee.value = 2;
-  limiter.ratio.value = 16;
+  // Shared peak control prevents louder transients from clipping after RMS matching.
+  limiter.threshold.value = -6;
+  limiter.knee.value = 4;
+  limiter.ratio.value = 20;
   limiter.attack.value = 0.002;
-  limiter.release.value = 0.18;
+  limiter.release.value = 0.22;
   source.connect(gain);
   gain.connect(limiter);
   limiter.connect(context.destination);

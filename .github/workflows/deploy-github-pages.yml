@@ -1,0 +1,75 @@
+name: Publish Yom Dental web to GitHub Pages
+
+on:
+  push:
+    branches:
+      - fix/audit-stabilization-2026-12
+    paths:
+      - "clients/web/**"
+      - "tests/**"
+      - ".github/workflows/deploy-github-pages.yml"
+      - "docs/**"
+      - "README.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+    defaults:
+      run:
+        working-directory: clients/web
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: clients/web/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Test cephalometric geometry
+        run: npm run test:geometry
+      - name: Test model calculations
+        run: npm run test:models
+      - name: Test photo geometry
+        run: npm run test:photo
+      - name: Test module navigation
+        run: npm run test:navigation
+      - name: Test offline cache and audio behavior
+        run: npm run test:offline
+      - name: Build web app for GitHub Pages
+        run: npm run build
+        env:
+          GITHUB_PAGES: "true"
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: clients/web/dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      actions: read
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

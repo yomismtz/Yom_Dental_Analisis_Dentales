@@ -1,19 +1,21 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import "./style.css";
-import { buildPhotoReportPdf, loadAvisLogoDataUrl, loadAvisBirdIconDataUrl, loadAvisBirdWatermarkDataUrl, loadYomDentalLogoDataUrl, loadYomDentalWatermarkDataUrl } from "./pdfReport";
-import { renderPhotoReportImage } from "./reportImage";
 import { downloadFile } from "./downloadFile";
 import { AVIS_PALETTES, applyAvisPalette, getAvisPalette } from "./themePalettes";
 import { BIRD_PROFILES } from "./birdProfiles";
-import { playBirdCall } from "./birdAudio";
-import Cephalometry from "./Cephalometry";
-import Panoramic from "./Panoramic";
-import ModelAnalysis from "./ModelAnalysis";
 import ImageIntake from "./ImageIntake";
-import DentalAge from "./DentalAge";
-import IntegratedReport from "./IntegratedReport";
+import LearningGuide from "./LearningGuide";
+import PolicyTerms from "./PolicyTerms";
+
+// Los módulos pesados se descargan solo al abrir cada análisis.
+const Cephalometry = lazy(() => import("./Cephalometry"));
+const Panoramic = lazy(() => import("./Panoramic"));
+const ModelAnalysis = lazy(() => import("./ModelAnalysis"));
+const DentalAge = lazy(() => import("./DentalAge"));
+const IntegratedReport = lazy(() => import("./IntegratedReport"));
+
 import {
   calculatePhotoResults,
   PHOTO_CONFIG,
@@ -26,6 +28,18 @@ import {
 } from "./photoAnalysis";
 
 const PHOTO_MODES = Object.keys(PHOTO_CONFIG) as PhotoMode[];
+
+type Screen = "home" | "photo" | "cephalometry" | "panoramic" | "models" | "age" | "integration";
+type ModuleId = Exclude<Screen, "home">;
+
+const MODULES: Array<{ id: ModuleId; number: string; label: string; title: string; description: string; action: string; symbol: string; featured?: boolean }> = [
+  { id: "cephalometry", number: "01", label: "Cefalometría", title: "Radiografía lateral", description: "Trazado de Steiner, puntos anatómicos, mediciones angulares y calibración para SL y SE.", action: "Abrir análisis lateral", symbol: "⌖", featured: true },
+  { id: "photo", number: "02", label: "Fotográfico", title: "Análisis fotográfico", description: "Nueve modalidades con carga de fotografía, colocación de puntos, mediciones y criterios visuales.", action: "Abrir análisis fotográfico", symbol: "◎", featured: true },
+  { id: "panoramic", number: "03", label: "Panorámica", title: "Panorámica", description: "Formulario sistemático y trazado de Levandoski para la valoración radiográfica.", action: "Abrir análisis panorámico", symbol: "▤" },
+  { id: "models", number: "04", label: "Modelos", title: "Modelos dentales", description: "Little, Moyers, Tanaka-Johnston, Carey y relaciones intermaxilares. Carga de vistas disponibles y reportes.", action: "Abrir análisis de modelos", symbol: "◇", featured: true },
+  { id: "age", number: "05", label: "Edad dental", title: "Edad dental", description: "Registro de maduración mediante Nolla, Demirjian, CVM, Greulich y Pyle, y Fishman.", action: "Abrir análisis de edad", symbol: "◷", featured: true },
+  { id: "integration", number: "06", label: "Integrar", title: "Integrar análisis", description: "Combina los estudios disponibles desde sus archivos JSON y genera un expediente académico con índice y conclusión integral.", action: "Crear expediente integral", symbol: "▧", featured: true },
+];
 
 const FONT_FAMILIES = [
   { id: "inter", label: "Inter", stack: "Inter, system-ui, sans-serif" },
@@ -56,8 +70,8 @@ const FONT_FAMILIES = [
 ] as const;
 
 function App() {
-  const [screen, setScreen] = useState<"home" | "photo" | "cephalometry" | "panoramic" | "models" | "age" | "integration">("home");
-  const [visitedModules, setVisitedModules] = useState<Set<"cephalometry" | "panoramic" | "models" | "age" | "integration">>(() => new Set());
+  const [screen, setScreen] = useState<Screen>("home");
+  const [visitedModules, setVisitedModules] = useState<Set<ModuleId>>(() => new Set());
   const [mode, setMode] = useState<PhotoMode>("facial_frontal");
   const [imageUrl, setImageUrl] = useState("");
   const [fileName, setFileName] = useState("");
@@ -74,6 +88,11 @@ function App() {
   const [reportFormat, setReportFormat] = useState<"pdf" | "png" | "jpeg">("pdf");
   const [paletteAudioNotice, setPaletteAudioNotice] = useState("");
   const [birdInfoOpen, setBirdInfoOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareNotice, setShareNotice] = useState("");
+  const [learningGuideOpen, setLearningGuideOpen] = useState(false);
+  const [policyTermsOpen, setPolicyTermsOpen] = useState(false);
+  const [learningGuideTab, setLearningGuideTab] = useState<"learn" | "calibration" | "help">("learn");
   const [paletteId, setPaletteId] = useState("colibri");
   const [fontSize, setFontSize] = useState(16);
   const [fontChoice, setFontChoice] = useState("inter");
@@ -95,7 +114,7 @@ function App() {
     const nextPalette = getAvisPalette(nextId);
     setPaletteId(nextPalette.id);
     setPaletteAudioNotice("");
-    void playBirdCall(nextPalette.id).catch(() => {
+    void import("./birdAudio").then(({ playBirdCall }) => playBirdCall(nextPalette.id)).catch(() => {
         setPaletteAudioNotice("No fue posible reproducir el canto. Activa el sonido del dispositivo y vuelve a seleccionar la paleta.");
       });
   }
@@ -132,6 +151,31 @@ function App() {
   useEffect(() => {
     applyAvisPalette(activePalette);
   }, [activePalette]);
+
+  // Mantiene el historial del navegador sincronizado con las pantallas SPA.
+  // En Android, el botón/gesto Atrás debe volver al módulo anterior y no cerrar la web.
+  useEffect(() => {
+    if (!window.history.state?.yomDentalNavigation) {
+      window.history.replaceState(
+        { yomDentalNavigation: true, screen: "home" },
+        "",
+        window.location.href,
+      );
+    }
+    const handlePopState = (event: PopStateEvent) => {
+      const candidate = event.state?.screen as Screen | undefined;
+      const next: Screen =
+        candidate === "home"
+          ? "home"
+          : MODULES.some((module) => module.id === candidate)
+            ? (candidate as ModuleId)
+            : "home";
+      setScreen(next);
+      void import("./birdAudio").then(({ stopBirdCall }) => stopBirdCall());
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
   useEffect(() => {
     const root = document.documentElement;
     const selectedFont = FONT_FAMILIES.find((font) => font.id === fontChoice) ?? FONT_FAMILIES[0];
@@ -383,6 +427,8 @@ function App() {
       return;
     }
     try {
+      // Las dependencias de exportación se descargan solo al solicitar un reporte.
+      const [pdfReport, reportImage] = await Promise.all([import("./pdfReport"), import("./reportImage")]);
       const photo = createAnnotatedPhoto();
       const input = {
         title: config.title,
@@ -403,17 +449,17 @@ function App() {
         palette: activePalette.colors,
         pdfTypeface,
         paletteName: activePalette.name,
-        logoDataUrl: await loadAvisLogoDataUrl(activePalette.colors.background),
-        clinicLogoDataUrl: await loadYomDentalLogoDataUrl(activePalette.colors, activePalette.clinicLogoImage),
-        clinicWatermarkDataUrl: await loadYomDentalWatermarkDataUrl(activePalette.colors, activePalette.clinicLogoImage),
-        birdIconDataUrl: await loadAvisBirdIconDataUrl(activePalette.birdImage, activePalette.colors.background),
-        birdWatermarkDataUrl: await loadAvisBirdWatermarkDataUrl(activePalette.birdImage, activePalette.colors.background),
+        logoDataUrl: await pdfReport.loadAvisLogoDataUrl(activePalette.colors.background, activePalette.clinicLogoImage),
+        clinicLogoDataUrl: await pdfReport.loadYomDentalLogoDataUrl(activePalette.colors, activePalette.clinicLogoImage),
+        clinicWatermarkDataUrl: await pdfReport.loadYomDentalWatermarkDataUrl(activePalette.colors, activePalette.clinicLogoImage),
+        birdIconDataUrl: await pdfReport.loadAvisBirdIconDataUrl(activePalette.birdImage, activePalette.colors.background),
+        birdWatermarkDataUrl: await pdfReport.loadAvisBirdWatermarkDataUrl(activePalette.birdImage, activePalette.colors.background),
       };
 
       let blob: Blob;
       let extension: string;
       if (reportFormat === "pdf") {
-        const pdfBytes = buildPhotoReportPdf(input);
+        const pdfBytes = pdfReport.buildPhotoReportPdf(input);
         const pdfBuffer = pdfBytes.buffer.slice(
           pdfBytes.byteOffset,
           pdfBytes.byteOffset + pdfBytes.byteLength,
@@ -421,7 +467,7 @@ function App() {
         blob = new Blob([pdfBuffer], { type: "application/pdf" });
         extension = "pdf";
       } else {
-        blob = await renderPhotoReportImage(input, reportFormat);
+        blob = await reportImage.renderPhotoReportImage(input, reportFormat);
         extension = reportFormat === "jpeg" ? "jpg" : "png";
       }
 
@@ -459,18 +505,51 @@ function App() {
     downloadFile(blob, `YomDental_${mode}_resultados.json`);
   }
 
-  function navigateModule(next: typeof screen) {
+  function navigateModule(next: Screen) {
     if (next === screen) return;
-    if (next === "cephalometry" || next === "panoramic" || next === "models" || next === "age" || next === "integration") {
-      setVisitedModules((previous) => new Set(previous).add(next));
+    if (next !== "home") {
+      setVisitedModules((previous) => previous.has(next) ? previous : new Set(previous).add(next));
     }
+    window.history.pushState(
+      { yomDentalNavigation: true, screen: next },
+      "",
+      window.location.href,
+    );
     void import("./birdAudio").then(({ stopBirdCall }) => stopBirdCall());
     setScreen(next);
   }
 
   function returnHome() {
-    void import("./birdAudio").then(({ stopBirdCall }) => stopBirdCall());
-    setScreen("home");
+    navigateModule("home");
+  }
+
+  const shareUrl = "https://yom-dental-analisis-dentales.vercel.app";
+  const shareText = "Yom Dental · Análisis Dentales. Entorno académico de apoyo para explorar análisis fotográfico, cefalométrico, panorámico, de modelos y de edad/maduración, además de integrar informes. Los resultados requieren revisión profesional y no sustituyen el diagnóstico clínico.";
+
+  async function shareApplication() {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "Yom Dental · Análisis Dentales", text: shareText, url: shareUrl });
+        setShareNotice("Se abrió el menú para compartir.");
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+        setShareNotice("Enlace copiado. Ya puedes enviarlo a tus alumnos.");
+      } else {
+        setShareNotice("Copia el enlace que aparece abajo para compartirlo.");
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") return;
+      setShareNotice("No se pudo compartir automáticamente. Copia el enlace manualmente.");
+    }
+  }
+
+  async function copyShareLink() {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setShareNotice("Enlace copiado al portapapeles.");
+    } catch {
+      setShareNotice("Selecciona y copia el enlace mostrado.");
+    }
   }
 
   return (
@@ -569,11 +648,6 @@ function App() {
                 <option key={palette.id} value={palette.id}>{palette.name}</option>
               ))}
             </select>
-            <span className="palette-swatches" aria-label="Colores de la paleta activa">
-              {activePalette.swatches.map((value, index) => (
-                <i key={`${activePalette.id}-${index}`} style={{ backgroundColor: value }} />
-              ))}
-            </span>
             {birdInfoOpen && (
               <div className="palette-bird-popover" id="palette-bird-popover" role="dialog" aria-label={`Información del ave ${activePalette.name}`}>
                 <button type="button" className="palette-bird-close" onClick={() => setBirdInfoOpen(false)} aria-label="Cerrar información del ave">×</button>
@@ -592,14 +666,7 @@ function App() {
       {screen !== "home" && (
         <nav className="module-navigation" aria-label="Navegación entre módulos">
           <span className="module-navigation-label">Módulos</span>
-          {([
-            ["photo", "Fotográfico", "01"],
-            ["cephalometry", "Cefalometría", "02"],
-            ["panoramic", "Panorámica", "03"],
-            ["models", "Modelos", "04"],
-            ["age", "Edad dental", "05"],
-            ["integration", "Integrar", "06"],
-          ] as const).map(([id, label, number]) => (
+          {MODULES.map(({ id, label, number }) => (
             <button
               key={id}
               type="button"
@@ -618,7 +685,7 @@ function App() {
       {screen === "home" && (
         <>
           <section className="hero">
-            <img className="hero-logo" src="/Logotipo Yom Dental con Colibrí.png" alt="Yom Dental: Análisis Dentales" />
+            <img className="hero-logo" src={activePalette.clinicLogoImage} alt={`Yom Dental: Análisis Dentales · ${activePalette.name}`} />
             <h1 className="hero-slogan">Observa <span>·</span> Analiza <span>·</span> Integra</h1>
             <p className="hero-description">Herramientas de análisis odontológico en un solo entorno. Los estudios se procesan localmente en este navegador.</p>
           </section>
@@ -640,72 +707,49 @@ function App() {
                 <h2 id="modules-title">Selecciona un análisis</h2>
                 <p>Herramientas organizadas para trabajar con claridad, paso a paso.</p>
               </div>
-              <span className="modules-count">05 herramientas</span>
+              <span className="modules-count">{MODULES.length} herramientas</span>
             </div>
             <div className="grid">
-              <article className="module-card module-card-active">
-                <div className="module-card-top"><span className="module-symbol" aria-hidden="true">⌖</span><span className="module-number">01</span></div>
-                <h2>Radiografía lateral</h2>
-                <p>Trazado de Steiner, puntos anatómicos, mediciones angulares y calibración para SL y SE.</p>
-                <button className="primary" onClick={() => navigateModule("cephalometry")}>Abrir análisis lateral <span aria-hidden="true">→</span></button>
-              </article>
-              <article className="module-card module-card-active">
-                <div className="module-card-top"><span className="module-symbol" aria-hidden="true">◎</span><span className="module-number">02</span></div>
-                <h2>Análisis fotográfico</h2>
-                <p>Nueve modalidades con carga de fotografía, colocación de puntos, mediciones y criterios visuales.</p>
-                <button className="primary" onClick={() => openPhotoAnalysis()}>Abrir análisis fotográfico <span aria-hidden="true">→</span></button>
-              </article>
-              <article className="module-card">
-                <div className="module-card-top"><span className="module-symbol" aria-hidden="true">▤</span><span className="module-number">03</span></div>
-                <h2>Panorámica</h2>
-                <p>Formulario sistemático y trazado de Levandoski para la valoración radiográfica.</p>
-                <button className="primary" onClick={() => navigateModule("panoramic")}>Abrir análisis panorámico <span aria-hidden="true">→</span></button>
-              </article>
-              <article className="module-card module-card-active">
-                <div className="module-card-top"><span className="module-symbol" aria-hidden="true">◇</span><span className="module-number">04</span></div>
-                <h2>Modelos dentales</h2>
-                <p>Little, Moyers, Tanaka-Johnston, Carey y relaciones intermaxilares. Carga de las 11 vistas y reportes.</p>
-                <button className="primary" onClick={() => navigateModule("models")}>Abrir análisis de modelos <span aria-hidden="true">→</span></button>
-              </article>
-              <article className="module-card module-card-active">
-                <div className="module-card-top"><span className="module-symbol" aria-hidden="true">◷</span><span className="module-number">05</span></div>
-                <h2>Edad dental</h2>
-                <p>Registro de maduración dental mediante los métodos de Nolla y Demirjian.</p>
-                <button className="primary" onClick={() => navigateModule("age")}>Abrir análisis de edad <span aria-hidden="true">→</span></button>
-              </article>
-              <article className="module-card module-card-active">
-                <div className="module-card-top"><span className="module-symbol" aria-hidden="true">▧</span><span className="module-number">06</span></div>
-                <h2>Integrar análisis</h2>
-                <p>Combina los estudios disponibles desde sus archivos JSON y genera un expediente académico con índice y conclusión integral.</p>
-                <button className="primary" onClick={() => navigateModule("integration")}>Crear expediente integral <span aria-hidden="true">→</span></button>
-              </article>
+              {MODULES.map((module) => (
+                <article className={module.featured ? "module-card module-card-active" : "module-card"} key={module.id}>
+                  <div className="module-card-top">
+                    <span className="module-symbol" aria-hidden="true">{module.symbol}</span>
+                    <span className="module-number">{module.number}</span>
+                  </div>
+                  <h2>{module.title}</h2>
+                  <p>{module.description}</p>
+                  <button className="primary" onClick={() => module.id === "photo" ? openPhotoAnalysis() : navigateModule(module.id)}>
+                    {module.action} <span aria-hidden="true">→</span>
+                  </button>
+                </article>
+              ))}
             </div>
           </section>
-          <footer className="home-footer">Versión web de prueba. Utiliza fotografías ficticias o desidentificadas.</footer>
+          <footer className="home-footer">Versión web de prueba. Utiliza fotografías ficticias o desidentificadas. <a href="https://github.com/yomismtz/Yom_Dental_Analisis_Dentales/blob/fix/audit-stabilization-2026-12/docs/GUIA_USO_PASO_A_PASO_WEB.md" target="_blank" rel="noreferrer">Consultar manual paso a paso</a>.</footer>
         </>)}
       {visitedModules.has("cephalometry") && (
         <div hidden={screen !== "cephalometry"}>
-          <Cephalometry onBack={returnHome} paletteId={paletteId} pdfTypeface={pdfTypeface} />
+          <Suspense fallback={<p className="guide" role="status">Cargando cefalometría…</p>}><Cephalometry onBack={returnHome} paletteId={paletteId} pdfTypeface={pdfTypeface} /></Suspense>
         </div>
       )}
       {visitedModules.has("panoramic") && (
         <div hidden={screen !== "panoramic"}>
-          <Panoramic onBack={returnHome} paletteId={paletteId} pdfTypeface={pdfTypeface} />
+          <Suspense fallback={<p className="guide" role="status">Cargando panorámica…</p>}><Panoramic onBack={returnHome} paletteId={paletteId} pdfTypeface={pdfTypeface} /></Suspense>
         </div>
       )}
       {visitedModules.has("models") && (
         <div hidden={screen !== "models"}>
-          <ModelAnalysis onBack={returnHome} paletteId={paletteId} pdfTypeface={pdfTypeface} />
+          <Suspense fallback={<p className="guide" role="status">Cargando análisis de modelos…</p>}><ModelAnalysis onBack={returnHome} paletteId={paletteId} pdfTypeface={pdfTypeface} /></Suspense>
         </div>
       )}
       {visitedModules.has("integration") && (
         <div hidden={screen !== "integration"}>
-          <IntegratedReport onBack={returnHome} palette={activePalette.colors} appLogo={activePalette.clinicLogoImage} />
+          <Suspense fallback={<p className="guide" role="status">Cargando expediente integral…</p>}><IntegratedReport onBack={returnHome} palette={activePalette.colors} appLogo={activePalette.clinicLogoImage} birdImage={activePalette.birdImage} paletteName={activePalette.name} swatches={activePalette.swatches} /></Suspense>
         </div>
       )}
       {visitedModules.has("age") && (
         <div hidden={screen !== "age"}>
-          <DentalAge onBack={returnHome} paletteId={paletteId} />
+          <Suspense fallback={<p className="guide" role="status">Cargando edad dental…</p>}><DentalAge onBack={returnHome} paletteId={paletteId} /></Suspense>
         </div>
       )}
       <div hidden={screen !== "photo"}>
@@ -832,7 +876,37 @@ function App() {
           </div>
         </section>
       </div>
+      <button type="button" className="floating-share-button" aria-label="Compartir Yom Dental" title="Compartir Yom Dental" onClick={() => { setShareNotice(""); setShareOpen(true); }}>
+        <span aria-hidden="true">↗</span>
+      </button>
+      {shareOpen && createPortal((
+        <div className="share-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShareOpen(false); }}>
+          <section className="share-dialog" role="dialog" aria-modal="true" aria-labelledby="share-dialog-title">
+            <button type="button" className="share-close" aria-label="Cerrar ventana de compartir" onClick={() => setShareOpen(false)}>×</button>
+            <p className="share-eyebrow">RECURSO ACADÉMICO</p>
+            <h2 id="share-dialog-title">Comparte Yom Dental</h2>
+            <p>Yom Dental · Análisis Dentales es una plataforma web de apoyo académico que reúne herramientas para el análisis fotográfico, cefalométrico, panorámico, de modelos dentales y de edad y maduración. Permite organizar observaciones, revisar mediciones y generar informes con una identidad visual adaptable.</p>
+            <p className="share-disclaimer">Está diseñada para actividades de enseñanza y aprendizaje. Los resultados deben ser revisados por el profesional responsable; la aplicación no sustituye el diagnóstico ni el criterio clínico. Para proteger la privacidad, utiliza imágenes ficticias o desidentificadas.</p>
+            <label className="share-link-label" htmlFor="yomdental-share-link">Enlace para compartir</label>
+            <input id="yomdental-share-link" className="share-link-input" readOnly value={shareUrl} onFocus={(event) => event.currentTarget.select()} />
+            <div className="share-actions">
+              <button type="button" className="primary" onClick={shareApplication}>Compartir enlace</button>
+              <button type="button" className="secondary" onClick={copyShareLink}>Copiar enlace</button>
+            </div>
+            {shareNotice && <p className="share-status" role="status">{shareNotice}</p>}
+          </section>
+        </div>
+      ), document.body)}
+      {learningGuideOpen && <LearningGuide onClose={() => setLearningGuideOpen(false)} initialTab={learningGuideTab} /> }
+      {policyTermsOpen && <PolicyTerms onClose={() => setPolicyTermsOpen(false)} /> }
       <footer className="yomdental-footer">
+      <nav className="yd-resource-dock" aria-label="Recursos de Yom Dental">
+        <button type="button" onClick={() => { setLearningGuideTab("learn"); setLearningGuideOpen(true); }}><span className="yd-resource-icon"><span aria-hidden="true">▤</span></span><span>Modo educativo</span></button>
+        <button type="button" onClick={() => { setLearningGuideTab("calibration"); setLearningGuideOpen(true); }}><span className="yd-resource-icon"><span aria-hidden="true">↔</span></span><span>Guía de calibración</span></button>
+        <button type="button" onClick={() => { setLearningGuideTab("help"); setLearningGuideOpen(true); }}><span className="yd-resource-icon"><span aria-hidden="true">☆</span></span><span>Ayúdame</span></button>
+        <button type="button" onClick={() => setPolicyTermsOpen(true)}><span className="yd-resource-icon"><span aria-hidden="true">⚖</span></span><span>Políticas y términos de uso</span></button>
+      </nav>
+
         <strong>YomDental</strong> · Este sistema fue generado por la Dra. Yomira Salgado Martínez
         <span>Cirujano Dentista · Especialidad en Ortodoncia · Maestría en Ciencias Odontológicas · Doctorado en Educación</span>
       </footer>
