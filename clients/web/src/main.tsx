@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import "./style.css";
@@ -7,12 +7,15 @@ import { renderPhotoReportImage } from "./reportImage";
 import { downloadFile } from "./downloadFile";
 import { AVIS_PALETTES, applyAvisPalette, getAvisPalette } from "./themePalettes";
 import { BIRD_PROFILES } from "./birdProfiles";
-import Cephalometry from "./Cephalometry";
-import Panoramic from "./Panoramic";
-import ModelAnalysis from "./ModelAnalysis";
 import ImageIntake from "./ImageIntake";
-import DentalAge from "./DentalAge";
-import IntegratedReport from "./IntegratedReport";
+
+// Los módulos pesados se descargan solo al abrir cada análisis.
+const Cephalometry = lazy(() => import("./Cephalometry"));
+const Panoramic = lazy(() => import("./Panoramic"));
+const ModelAnalysis = lazy(() => import("./ModelAnalysis"));
+const DentalAge = lazy(() => import("./DentalAge"));
+const IntegratedReport = lazy(() => import("./IntegratedReport"));
+
 import {
   calculatePhotoResults,
   PHOTO_CONFIG,
@@ -666,27 +669,27 @@ function App() {
         </>)}
       {visitedModules.has("cephalometry") && (
         <div hidden={screen !== "cephalometry"}>
-          <Cephalometry onBack={returnHome} paletteId={paletteId} pdfTypeface={pdfTypeface} />
+          <Suspense fallback={<p className="guide" role="status">Cargando cefalometría…</p>}><Cephalometry onBack={returnHome} paletteId={paletteId} pdfTypeface={pdfTypeface} /></Suspense>
         </div>
       )}
       {visitedModules.has("panoramic") && (
         <div hidden={screen !== "panoramic"}>
-          <Panoramic onBack={returnHome} paletteId={paletteId} pdfTypeface={pdfTypeface} />
+          <Suspense fallback={<p className="guide" role="status">Cargando panorámica…</p>}><Panoramic onBack={returnHome} paletteId={paletteId} pdfTypeface={pdfTypeface} /></Suspense>
         </div>
       )}
       {visitedModules.has("models") && (
         <div hidden={screen !== "models"}>
-          <ModelAnalysis onBack={returnHome} paletteId={paletteId} pdfTypeface={pdfTypeface} />
+          <Suspense fallback={<p className="guide" role="status">Cargando análisis de modelos…</p>}><ModelAnalysis onBack={returnHome} paletteId={paletteId} pdfTypeface={pdfTypeface} /></Suspense>
         </div>
       )}
       {visitedModules.has("integration") && (
         <div hidden={screen !== "integration"}>
-          <IntegratedReport onBack={returnHome} palette={activePalette.colors} appLogo={activePalette.clinicLogoImage} />
+          <Suspense fallback={<p className="guide" role="status">Cargando expediente integral…</p>}><IntegratedReport onBack={returnHome} palette={activePalette.colors} appLogo={activePalette.clinicLogoImage} /></Suspense>
         </div>
       )}
       {visitedModules.has("age") && (
         <div hidden={screen !== "age"}>
-          <DentalAge onBack={returnHome} paletteId={paletteId} />
+          <Suspense fallback={<p className="guide" role="status">Cargando edad dental…</p>}><DentalAge onBack={returnHome} paletteId={paletteId} /></Suspense>
         </div>
       )}
       <div hidden={screen !== "photo"}>
