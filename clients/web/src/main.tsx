@@ -90,6 +90,7 @@ function App() {
   const [shareOpen, setShareOpen] = useState(false);
   const [shareNotice, setShareNotice] = useState("");
   const [learningGuideOpen, setLearningGuideOpen] = useState(false);
+  const [learningGuideTab, setLearningGuideTab] = useState<"learn" | "calibration" | "help">("learn");
   const [paletteId, setPaletteId] = useState("colibri");
   const [fontSize, setFontSize] = useState(16);
   const [fontChoice, setFontChoice] = useState("inter");
@@ -895,11 +896,11 @@ function App() {
         </div>
       ), document.body)}
       <nav className="yd-resource-dock" aria-label="Recursos de Yom Dental">
-        <button type="button" onClick={() => setLearningGuideOpen(true)}><span className="yd-resource-icon"><span aria-hidden="true">▤</span></span><span>Modo educativo</span></button>
-        <button type="button" onClick={() => { setLearningGuideOpen(true); }}><span className="yd-resource-icon"><span aria-hidden="true">↔</span></span><span>Guía de calibración</span></button>
-        <button type="button" onClick={() => setLearningGuideOpen(true)}><span className="yd-resource-icon"><span aria-hidden="true">☆</span></span><span>Ayúdame</span></button>
+        <button type="button" onClick={() => { setLearningGuideTab("learn"); setLearningGuideOpen(true); }}><span className="yd-resource-icon"><span aria-hidden="true">▤</span></span><span>Modo educativo</span></button>
+        <button type="button" onClick={() => { setLearningGuideTab("calibration"); setLearningGuideOpen(true); }}><span className="yd-resource-icon"><span aria-hidden="true">↔</span></span><span>Guía de calibración</span></button>
+        <button type="button" onClick={() => { setLearningGuideTab("help"); setLearningGuideOpen(true); }}><span className="yd-resource-icon"><span aria-hidden="true">☆</span></span><span>Ayúdame</span></button>
       </nav>
-      {learningGuideOpen && <LearningGuide onClose={() => setLearningGuideOpen(false)} initialTab="learn" /> }
+      {learningGuideOpen && <LearningGuide onClose={() => setLearningGuideOpen(false)} initialTab={learningGuideTab} /> }
       <footer className="yomdental-footer">
         <strong>YomDental</strong> · Este sistema fue generado por la Dra. Yomira Salgado Martínez
         <span>Cirujano Dentista · Especialidad en Ortodoncia · Maestría en Ciencias Odontológicas · Doctorado en Educación</span>
