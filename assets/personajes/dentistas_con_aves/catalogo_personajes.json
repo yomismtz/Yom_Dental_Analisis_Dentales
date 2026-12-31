@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "description": "Catálogo inicial de 30 aves. Los campos dentist_image son ilustraciones asociadas cuando se encontró una coincidencia clara por nombre o por el mismo archivo duplicado; null indica que no se identificó una ilustración de dentista correspondiente. No se eliminó ningún original.",
+  "characters": [
+    {
+      "id": "01",
+      "name": "Agaporni",
+      "bird_image": "assets/personajes/dentistas_con_aves/Agaporni.png",
+      "dentist_image": null
+    },
+    {
+      "id": "02",
+      "name": "Chachalaca",
+      "bird_image": "assets/personajes/dentistas_con_aves/Chachalaca.png",
+      "dentist_image": null
+    },
+    {
+      "id": "03",
+      "name": "Gallo",
+      "bird_image": "assets/personajes/dentistas_con_aves/Gallo.png",
+      "dentist_image": "assets/personajes/dentistas_con_aves/Dentista Sonriente con Gallo Colorido.png"
+    },
+    {
+      "id": "04",
+      "name": "Pato",
+      "bird_image": "assets/personajes/dentistas_con_aves/Pato.png",
+      "dentist_image": "assets/personajes/dentistas_con_aves/Dentista abrazando un pato y portapapeles (1).png"
+    },
+    {
+      "id": "05",
+      "name": "Pavo real",
+      "bird_image": "assets/personajes/dentistas_con_aves/Pavoreal.png",
+      "dentist_image": "assets/personajes/dentistas_con_aves/Dentista sonriente junto a un pavo real (1).png"
+    },
+    {
+      "id": "06",
+      "name": "Pelícano",
+      "bird_image": "assets/personajes/dentistas_con_aves/Pelicano.png",
+      "dentist_image": "assets/personajes/dentistas_con_aves/Dentista y pelícano sonrientes (1).png"
+    },
+    {
+      "id": "07",
+      "name": "Quetzal",
+      "bird_image": "assets/personajes/dentistas_con_aves/Quetzal.png",
+      "dentist_image": "assets/personajes/dentistas_con_aves/Dentista con Quetzal y Portapapeles.png"
+    },
+    {
+      "id": "08",
+      "name": "Ruiseñor",
+      "bird_image": "assets/personajes/dentistas_con_aves/Ruiseñor.png",
+      "dentist_image": "assets/personajes/dentistas_con_aves/Dentista sonriente con pajarito cantor (1).png"
+    },
+    {
+      "id": "09",
+      "name": "Tangara siete colores",
+      "bird_image": "assets/personajes/dentistas_con_aves/Tangara 7 colores.png",
+      "dentist_image": "assets/personajes/dentistas_con_aves/Dentista sonriente con ave colorida (1).png"
+    },
+    {
+      "id": "10",
+      "name": "Urraca",
+      "bird_image": "assets/personajes/dentistas_con_aves/Urraca.png",
+      "dentist_image": "assets/personajes/dentistas_con_aves/Dentista rubia con urraca iridiscente (1).png"
+    },
+    {
+      "id": "11",
+      "name": "Avestruz",
+      "bird_image": "assets/personajes/dentistas_con_aves/avestruz.png",
+      "dentist_image": "assets/personajes/dentistas_con_aves/Dentista abraza a un avestruz feliz.png"
+    },
+    {
+      "id": "12",
+      "name": "Búho",
+      "bird_image": "assets/personajes/dentistas_con_aves/buho.png",
+      "dentist_image": "assets/personajes/dentistas_con_aves/Dentista con búho amigable.png"
+    },
+    {
+      "id": "13",
+      "name": "Buitre",
+      "bird_image": "assets/personajes/dentistas_con_aves/buitre.png",
+      "dentist_image": "assets/personajes/dentistas_con_aves/Dentista y buitre amistosos.png"
+    },
+    {
+      "id": "14",
+      "name": "Cacatúa / ninfa",
+      "bird_image": "assets/personajes/dentistas_con_aves/cacaua o ninfa.png",
+      "dentist_image": "assets/personajes/dentistas_con_aves/Dentista Sonriente con Cacatúa.png"
+    },
+    {
+      "id": "15",
+      "name": "Cardenal",
+      "bird_image": "assets/personajes/dentistas_con_aves/cardenal.png",
+      "dentist_image": "assets/personajes/dentistas_con_aves/Dentista sonriente con cardenal y portapapeles.png"
+    },
+    {
+      "id": "16",
+      "name": "Cenzontle",
+      "bird_image": "assets/personajes/dentistas_con_aves/cenzontle.png",
+      "dentist_image": "assets/personajes/dentistas_con_aves/Odontóloga con pájaro y portapapeles.png"
+    },
+    {
+      "id": "17",
+      "name": "Cisne",
+      "bird_image": "assets/personajes/dentistas_con_aves/cisne.png",
+      "dentist_image": "assets/personajes/dentistas_con_aves/Dentista y Cisne Sonriente.png"
+    },
+    {
+      "id": "18",
+      "name": "Colibrí",
+      "bird_image": "assets/personajes/dentistas_con_aves/colibri.png",
+      "dentist_image": "assets/personajes/dentistas_con_aves/Dentista y colibrí colorido.png"
+    },
+    {
+      "id": "19",
+      "name": "Colorín",
+      "bird_image": "assets/personajes/dentistas_con_aves/colorin.png",
+      "dentist_image": null
+    },
+    {
+      "id": "20",
+      "name": "Cóndor",
+      "bird_image": "assets/personajes/dentistas_con_aves/condor.png",
+      "dentist_image": "assets/personajes/dentistas_con_aves/Dentista y cóndor andino amigables.png"
+    },
+    {
+      "id": "21",
+      "name": "Cuervo",
+      "bird_image": "assets/personajes/dentistas_con_aves/cuervo.png",
+      "dentist_image": null
+    },
+    {
+      "id": "22",
+      "name": "Faisán",
+      "bird_image": "assets/personajes/dentistas_con_aves/faisan.png",
+      "dentist_image": "assets/personajes/dentistas_con_aves/Dentista con faisán colorido y carpeta entocalizada.png"
+    },
+    {
+      "id": "23",
+      "name": "Flamenco",
+      "bird_image": "assets/personajes/dentistas_con_aves/flamenco.png",
+      "dentist_image": "assets/personajes/dentistas_con_aves/Dentista sonriente con flamenco rosa.png"
+    },
+    {
+      "id": "24",
+      "name": "Golondrina",
+      "bird_image": "assets/personajes/dentistas_con_aves/golondrina.png",
+      "dentist_image": "assets/personajes/dentistas_con_aves/Dentista con portapapeles y golondrina (1).png"
+    },
+    {
+      "id": "25",
+      "name": "Guacamayo azul",
+      "bird_image": "assets/personajes/dentistas_con_aves/guacamayo azul.png",
+      "dentist_image": "assets/personajes/dentistas_con_aves/Dentista sonriente con guacamayo colorido.png"
+    },
+    {
+      "id": "26",
+      "name": "Guacamayo rojo",
+      "bird_image": "assets/personajes/dentistas_con_aves/guacamayo rojo.png",
+      "dentist_image": "assets/personajes/dentistas_con_aves/Dentista sonriente con guacamayo y carpeta verde.png"
+    },
+    {
+      "id": "27",
+      "name": "Loro cabeza amarilla",
+      "bird_image": "assets/personajes/dentistas_con_aves/loro cabeza amarila.png",
+      "dentist_image": "assets/personajes/dentistas_con_aves/Dentista con loro y carpeta coral.png"
+    },
+    {
+      "id": "28",
+      "name": "Pájaro carpintero",
+      "bird_image": "assets/personajes/dentistas_con_aves/pajaro carpintero.png",
+      "dentist_image": "assets/personajes/dentistas_con_aves/Dentista sonriente con pájaro carpintero (1).png"
+    },
+    {
+      "id": "29",
+      "name": "Paloma",
+      "bird_image": "assets/personajes/dentistas_con_aves/paloma.png",
+      "dentist_image": "assets/personajes/dentistas_con_aves/Dentista amable con paloma y portapapeles.png"
+    },
+    {
+      "id": "30",
+      "name": "Tucán",
+      "bird_image": "assets/personajes/dentistas_con_aves/tucan.png",
+      "dentist_image": null
+    }
+  ]
+}
