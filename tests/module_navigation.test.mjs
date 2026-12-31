@@ -24,3 +24,18 @@ test("module navigation records every non-home destination, including photo", ()
   assert.match(source, /setVisitedModules\\(\\(previous\\) => previous\\.has\\(next\\) \\? previous : new Set\\(previous\\)\\.add\\(next\\)\\)/);
   assert.match(source, /visitedModules\\.has\\("photo"\\)/);
 });
+
+
+test("heavy analysis modules are loaded on demand", () => {
+  for (const moduleName of ["Cephalometry", "Panoramic", "ModelAnalysis", "DentalAge", "IntegratedReport"]) {
+    assert.ok(source.includes('lazy(() => import("./' + moduleName + '"))'), moduleName + " uses lazy import");
+    assert.ok(source.includes("<Suspense"), moduleName + " has a loading boundary");
+  }
+  assert.doesNotMatch(source, /import\\s+(?:Cephalometry|Panoramic|ModelAnalysis|DentalAge|IntegratedReport)\\s+from/);
+});
+
+test("report-generation dependencies are deferred until export", () => {
+  assert.ok(source.includes('import("./pdfReport")'));
+  assert.ok(source.includes('import("./reportImage")'));
+  assert.doesNotMatch(source, /import\\s+\\{[^}]*buildPhotoReportPdf[^}]*\\}\\s+from\\s+["']\\.\\/pdfReport["']/);
+});
