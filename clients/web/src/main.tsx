@@ -2,8 +2,6 @@ import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "rea
 import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import "./style.css";
-import { buildPhotoReportPdf, loadAvisLogoDataUrl, loadAvisBirdIconDataUrl, loadAvisBirdWatermarkDataUrl, loadYomDentalLogoDataUrl, loadYomDentalWatermarkDataUrl } from "./pdfReport";
-import { renderPhotoReportImage } from "./reportImage";
 import { downloadFile } from "./downloadFile";
 import { AVIS_PALETTES, applyAvisPalette, getAvisPalette } from "./themePalettes";
 import { BIRD_PROFILES } from "./birdProfiles";
@@ -397,6 +395,8 @@ function App() {
       return;
     }
     try {
+      // Las dependencias de exportación se descargan solo al solicitar un reporte.
+      const [pdfReport, reportImage] = await Promise.all([import("./pdfReport"), import("./reportImage")]);
       const photo = createAnnotatedPhoto();
       const input = {
         title: config.title,
@@ -417,17 +417,17 @@ function App() {
         palette: activePalette.colors,
         pdfTypeface,
         paletteName: activePalette.name,
-        logoDataUrl: await loadAvisLogoDataUrl(activePalette.colors.background),
-        clinicLogoDataUrl: await loadYomDentalLogoDataUrl(activePalette.colors, activePalette.clinicLogoImage),
-        clinicWatermarkDataUrl: await loadYomDentalWatermarkDataUrl(activePalette.colors, activePalette.clinicLogoImage),
-        birdIconDataUrl: await loadAvisBirdIconDataUrl(activePalette.birdImage, activePalette.colors.background),
-        birdWatermarkDataUrl: await loadAvisBirdWatermarkDataUrl(activePalette.birdImage, activePalette.colors.background),
+        logoDataUrl: await pdfReport.loadAvisLogoDataUrl(activePalette.colors.background),
+        clinicLogoDataUrl: await pdfReport.loadYomDentalLogoDataUrl(activePalette.colors, activePalette.clinicLogoImage),
+        clinicWatermarkDataUrl: await pdfReport.loadYomDentalWatermarkDataUrl(activePalette.colors, activePalette.clinicLogoImage),
+        birdIconDataUrl: await pdfReport.loadAvisBirdIconDataUrl(activePalette.birdImage, activePalette.colors.background),
+        birdWatermarkDataUrl: await pdfReport.loadAvisBirdWatermarkDataUrl(activePalette.birdImage, activePalette.colors.background),
       };
 
       let blob: Blob;
       let extension: string;
       if (reportFormat === "pdf") {
-        const pdfBytes = buildPhotoReportPdf(input);
+        const pdfBytes = pdfReport.buildPhotoReportPdf(input);
         const pdfBuffer = pdfBytes.buffer.slice(
           pdfBytes.byteOffset,
           pdfBytes.byteOffset + pdfBytes.byteLength,
@@ -435,7 +435,7 @@ function App() {
         blob = new Blob([pdfBuffer], { type: "application/pdf" });
         extension = "pdf";
       } else {
-        blob = await renderPhotoReportImage(input, reportFormat);
+        blob = await reportImage.renderPhotoReportImage(input, reportFormat);
         extension = reportFormat === "jpeg" ? "jpg" : "png";
       }
 
