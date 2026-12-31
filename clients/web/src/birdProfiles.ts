@@ -108,4 +108,24 @@ export const BIRD_PROFILES: Record<PaletteId, BirdProfile> = {
     scientificName: "Picidae · pájaros carpinteros",
     description: "Sus patas y cola rígida le ayudan a sujetarse a los troncos mientras busca alimento. El cráneo y otras estructuras están adaptados para soportar la actividad repetida de picoteo. Esta especialización permite conversar sobre adaptación y biomecánica; en ortodoncia, las fuerzas y su dirección son relevantes para comprender la respuesta de los tejidos.",
   },
+  cenzontle: {
+    scientificName: "Mimus polyglottos · cenzontle norteño",
+    description: "Es conocido por su capacidad para imitar cantos de otras aves y sonidos del entorno. Su repertorio vocal es amplio y variable. Esta diversidad permite recordar que la evaluación clínica integra múltiples hallazgos y que ningún dato aislado debe interpretarse fuera de contexto.",
+  },
+  chachalaca: {
+    scientificName: "Ortalis · chachalacas",
+    description: "Son aves de zonas tropicales y subtropicales; suelen desplazarse entre ramas y emitir llamados fuertes y característicos. Su adaptación al hábitat permite introducir la relación entre estructura y función, un principio importante al analizar el sistema estomatognático.",
+  },
+  golondrina: {
+    scientificName: "Hirundinidae · golondrinas",
+    description: "Tienen alas largas y puntiagudas y están adaptadas para capturar insectos durante el vuelo. Su forma corporal se relaciona con una función muy específica. En ortodoncia, la morfología y la función también deben estudiarse de manera conjunta.",
+  },
+  ruisenor: {
+    scientificName: "Luscinia megarhynchos · ruiseñor común",
+    description: "Es reconocido por su canto complejo, que puede escucharse incluso durante la noche en época reproductiva. La variedad de sus vocalizaciones sirve para hablar de coordinación funcional; en clínica, músculos, articulaciones, dientes y tejidos blandos participan de forma integrada.",
+  },
+  urraca: {
+    scientificName: "Pica pica · urraca común",
+    description: "Es un córvido de plumaje contrastante, con zonas oscuras y reflejos iridiscentes. Puede adaptarse a distintos ambientes y muestra conductas exploratorias. Su variabilidad recuerda que cada paciente debe analizarse de forma individual y no solo compararse con valores promedio.",
+  },
 };
