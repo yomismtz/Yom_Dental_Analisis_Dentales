@@ -654,7 +654,7 @@ function App() {
       {screen === "home" && (
         <>
           <section className="hero">
-            <img className="hero-logo" src="/Logotipo Yom Dental con Colibrí.png" alt="Yom Dental: Análisis Dentales" />
+            <img className="hero-logo" src={activePalette.clinicLogoImage} alt={`Yom Dental: Análisis Dentales · ${activePalette.name}`} />
             <h1 className="hero-slogan">Observa <span>·</span> Analiza <span>·</span> Integra</h1>
             <p className="hero-description">Herramientas de análisis odontológico en un solo entorno. Los estudios se procesan localmente en este navegador.</p>
           </section>
@@ -713,7 +713,7 @@ function App() {
       )}
       {visitedModules.has("integration") && (
         <div hidden={screen !== "integration"}>
-          <Suspense fallback={<p className="guide" role="status">Cargando expediente integral…</p>}><IntegratedReport onBack={returnHome} palette={activePalette.colors} appLogo={activePalette.clinicLogoImage} /></Suspense>
+          <Suspense fallback={<p className="guide" role="status">Cargando expediente integral…</p>}><IntegratedReport onBack={returnHome} palette={activePalette.colors} appLogo={activePalette.clinicLogoImage} birdImage={activePalette.birdImage} paletteName={activePalette.name} swatches={activePalette.swatches} /></Suspense>
         </div>
       )}
       {visitedModules.has("age") && (
