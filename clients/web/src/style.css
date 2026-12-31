@@ -2826,3 +2826,16 @@ textarea { width: 100%; }
 .yd-guide-submit{width:100%;margin-top:8px}
 @media(max-width:600px){.yd-resource-dock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%;justify-content:center;padding:10px 4px;margin-bottom:12px}.yd-resource-dock button{flex:1;flex-direction:column;gap:2px;min-width:0;padding:5px 3px;font-size:10px;white-space:normal}.yd-resource-icon{width:29px;height:29px;font-size:18px}.yd-guide-backdrop{padding:8px;align-items:flex-end}.yd-guide-dialog{max-height:94dvh;padding:19px 15px;border-radius:19px 19px 13px 13px}.yd-guide-tabs{gap:4px}.yd-guide-tabs button{flex:1;padding:7px 5px;font-size:11px}}
 @media print{.yd-resource-dock,.yd-guide-backdrop{display:none!important}}
+
+
+/* Dentista decorativo dentro del encabezado original: no altera la estructura de módulos. */
+.hero{position:relative;overflow:visible;padding-left:clamp(120px,16vw,195px);padding-right:clamp(120px,16vw,195px)}
+.hero-dentist{
+  position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  width:clamp(145px,17vw,205px);max-height:82%;height:auto;object-fit:contain;
+  object-position:center;z-index:2;pointer-events:none;filter:drop-shadow(0 8px 13px rgba(38,60,80,.10))
+}
+@media(max-width:700px){
+  .hero{padding-left:6px;padding-right:6px}
+  .hero-dentist{position:relative;display:block;right:auto;top:auto;transform:none;width:min(150px,42vw);max-height:155px;margin:14px auto 0}
+}
