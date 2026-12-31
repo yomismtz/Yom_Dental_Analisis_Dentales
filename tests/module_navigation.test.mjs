@@ -19,10 +19,11 @@ test("home cards and module navigation use the same catalogue", () => {
   assert.match(source, /\{MODULES\.length\} herramientas/);
 });
 
-test("module navigation records every non-home destination, including photo", () => {
+test("module navigation records every non-home destination and photo has a screen", () => {
   assert.match(source, /type ModuleId = Exclude<Screen, "home">/);
   assert.match(source, /setVisitedModules\(\(previous\) => previous\.has\(next\) \? previous : new Set\(previous\)\.add\(next\)\)/);
-  assert.match(source, /visitedModules\.has\("photo"\)/);
+  assert.match(source, /navigateModule\("photo"\)/);
+  assert.match(source, /hidden=\{screen !== "photo"\}/);
 });
 
 test("heavy analysis modules are loaded on demand", () => {
