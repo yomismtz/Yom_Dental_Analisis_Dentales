@@ -1,38 +1,35 @@
 # Aviso de privacidad — YOM DENTAL · Análisis Dentales
 
-**Última actualización: 2 de diciembre de 2026**
+**Versión de prueba. Última actualización: 31 de diciembre de 2026.**
 
-Este aviso describe, de forma general, el tratamiento de información al utilizar la versión de prueba de YOM DENTAL · Análisis Dentales. Debe revisarse y completarse con los datos de identidad y contacto de la persona responsable antes de usar la Aplicación con información personal real.
+Este aviso describe el tratamiento de información en la versión web de prueba de Yom Dental. No constituye una garantía de cumplimiento ni sustituye la revisión jurídica de la persona responsable.
 
-## 1. Responsable
-Responsable del tratamiento: **YOM DENTAL / responsable del proyecto**.  
-Domicilio y medio de contacto para solicitudes de privacidad: **deben incorporarse antes de la publicación para uso con datos reales**.
+## 1. Responsable y contacto
+Proyecto: **Yom Dental · Análisis Dentales**. Correo de contacto para consultas sobre esta versión: **yomdental@gmail.com**. Antes de tratar datos personales en producción, la responsable deberá incorporar su identidad legal completa, domicilio y demás datos de contacto exigibles.
 
-## 2. Datos que podrías introducir
-Según el módulo y el uso, puedes introducir imágenes odontológicas o radiográficas, puntos y mediciones, observaciones, conclusiones y otros datos incluidos en los informes. No introduzcas nombres, identificadores, datos de contacto ni información clínica identificable en la vista previa pública.
-
-La Aplicación también puede guardar preferencias de interfaz en el navegador, como la paleta seleccionada. Los datos que se descarguen o guarden en el dispositivo quedan sujetos a la configuración y seguridad de ese dispositivo.
+## 2. Información que puede introducirse
+Según las funciones utilizadas, el usuario puede seleccionar imágenes odontológicas o radiográficas, puntos anatómicos, mediciones, observaciones, conclusiones, datos escritos en informes y archivos exportados. La aplicación puede conservar preferencias de interfaz en el almacenamiento local del navegador. Los archivos descargados quedan bajo el control y la seguridad del dispositivo o ubicación elegida por el usuario.
 
 ## 3. Finalidades
-Los datos introducidos se utilizan para permitir el funcionamiento de las herramientas, mostrar cálculos y generar informes o archivos solicitados por el usuario. No se declara aquí ningún uso publicitario, venta de datos ni entrenamiento de modelos.
+La información se procesa para ejecutar las funciones solicitadas, mostrar cálculos y generar informes o archivos. El usuario debe evitar incluir identificadores personales en la versión pública de prueba. No se declara un uso publicitario ni venta de datos en este aviso.
 
-## 4. Almacenamiento y transmisión
-La arquitectura y el almacenamiento pueden variar según el cliente y la versión. La documentación del proyecto indica que los clientes son independientes y que no existe sincronización entre ellos. No asumas que todos los datos permanecen exclusivamente en el dispositivo: verifica el comportamiento de la versión antes de cargar información. La vista previa puede utilizar infraestructura de alojamiento para entregar la aplicación.
+## 4. Alojamiento, almacenamiento y transmisión
+La aplicación web se entrega mediante infraestructura de alojamiento, incluidos GitHub Pages o Vercel según la dirección utilizada. La aplicación no debe considerarse un expediente clínico con almacenamiento seguro. No se debe asumir que los archivos están cifrados, respaldados, sincronizados o sujetos a eliminación remota. Los archivos exportados deben protegerse en el dispositivo y ubicación de destino.
 
-## 5. Datos de menores y datos sensibles
-Las imágenes odontológicas y la información de salud pueden ser datos personales sensibles. No cargues información de menores o pacientes reales en la versión de prueba. Para cualquier uso autorizado, la persona o institución responsable debe determinar la base legal, obtener los consentimientos necesarios y aplicar las medidas de seguridad correspondientes.
+## 5. Datos sensibles y menores
+La información de salud y las imágenes que identifiquen a una persona pueden constituir datos personales sensibles. **No cargues información identificable de pacientes ni datos de menores en esta versión pública de prueba.** Para un uso autorizado, la institución o responsable deberá determinar la base legal, obtener los consentimientos aplicables y establecer controles de acceso y seguridad.
 
 ## 6. Conservación y eliminación
-Los archivos exportados y los datos guardados localmente deben ser gestionados y eliminados por el usuario en el dispositivo o ubicación donde se hayan guardado. Este aviso no garantiza recuperación, respaldo ni eliminación remota de datos. Antes de utilizar datos reales, debe establecerse un procedimiento documentado de conservación y eliminación.
+Los archivos exportados y guardados localmente deben ser gestionados por el usuario. Esta versión no garantiza recuperación, respaldo ni eliminación remota. Antes de cualquier uso con datos personales reales, deberá definirse una política documentada de conservación, bloqueo y eliminación.
 
 ## 7. Derechos y solicitudes
-Para ejercer derechos de acceso, rectificación, cancelación, oposición u otros que correspondan, contacta a la persona responsable mediante el medio que se publique en esta sección. Los datos de contacto del responsable deben completarse antes del uso con información personal real.
+Para consultas o solicitudes relacionadas con privacidad, escribe a **yomdental@gmail.com**. No incluyas información clínica ni identificadores de pacientes en el correo. Los procedimientos, plazos y datos de la persona responsable deberán completarse y revisarse antes del uso en producción.
 
-## 8. Seguridad
-La versión de prueba no debe considerarse un sistema clínico de producción. Utiliza únicamente datos ficticios, anonimizados o autorizados; protege los dispositivos y archivos descargados, y evita compartir informes públicamente.
+## 8. Seguridad y limitaciones
+La versión de prueba no debe considerarse un sistema clínico de producción. No ofrece por sí sola cifrado de aplicación, autenticación clínica, roles ni bitácora inmutable. Utiliza datos ficticios o desidentificados, protege los dispositivos y revisa los archivos antes de compartirlos.
 
 ## 9. Cambios
-Este aviso puede actualizarse al cambiar la Aplicación o sus prácticas de tratamiento. La versión vigente se publicará en el repositorio.
+Este aviso puede actualizarse cuando cambien la aplicación o sus prácticas. La fecha de actualización identifica la versión publicada.
 
-## Nota
-Este documento es un borrador informativo y no constituye asesoría jurídica. Antes de publicar la Aplicación para uso real en México, la responsable debe completar sus datos de identificación y contacto y revisar el aviso conforme a la legislación aplicable, incluida la normativa de protección de datos personales.
+## Nota legal
+Antes de publicar para uso real en México, la responsable debe completar su identidad y domicilio, revisar este aviso conforme a la legislación mexicana vigente en materia de protección de datos personales y establecer los procedimientos y medidas correspondientes. Este documento es un borrador informativo, no asesoría jurídica.
