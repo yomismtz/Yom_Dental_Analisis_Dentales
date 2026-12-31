@@ -665,7 +665,7 @@ function App() {
               ))}
             </div>
           </section>
-          <footer className="home-footer">Versión web de prueba. Utiliza fotografías ficticias o desidentificadas.</footer>
+          <footer className="home-footer">Versión web de prueba. Utiliza fotografías ficticias o desidentificadas. <a href="https://github.com/yomismtz/Yom_Dental_Analisis_Dentales/blob/fix/audit-stabilization-2026-12/docs/GUIA_USO_PASO_A_PASO_WEB.md" target="_blank" rel="noreferrer">Consultar manual paso a paso</a>.</footer>
         </>)}
       {visitedModules.has("cephalometry") && (
         <div hidden={screen !== "cephalometry"}>
