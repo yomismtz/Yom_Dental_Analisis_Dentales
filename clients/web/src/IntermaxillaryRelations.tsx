@@ -379,9 +379,9 @@ export default function IntermaxillaryRelations({ onBack, paletteId }: { onBack:
         generatedAt: new Date(),
         palette: activePalette.colors,
         paletteName: activePalette.name,
-        logoDataUrl: await loadAvisLogoDataUrl(),clinicLogoDataUrl:await loadYomDentalLogoDataUrl(activePalette.colors),clinicWatermarkDataUrl:await loadYomDentalWatermarkDataUrl(activePalette.colors),
-        birdIconDataUrl: await loadAvisBirdIconDataUrl(activePalette.birdImage),
-        birdWatermarkDataUrl: await loadAvisBirdWatermarkDataUrl(activePalette.birdImage),
+        logoDataUrl: await loadAvisLogoDataUrl(activePalette.colors.background, activePalette.clinicLogoImage),clinicLogoDataUrl:await loadYomDentalLogoDataUrl(activePalette.colors, activePalette.clinicLogoImage),clinicWatermarkDataUrl:await loadYomDentalWatermarkDataUrl(activePalette.colors, activePalette.clinicLogoImage),
+        birdIconDataUrl: await loadAvisBirdIconDataUrl(activePalette.birdImage, activePalette.colors.background),
+        birdWatermarkDataUrl: await loadAvisBirdWatermarkDataUrl(activePalette.birdImage, activePalette.colors.background),
         reportLabel: "Relaciones intermaxilares",
       });
       const blob = new Blob([new Uint8Array(pdf).buffer as ArrayBuffer], { type: "application/pdf" });
