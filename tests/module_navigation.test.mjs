@@ -1,0 +1,26 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const source = await readFile(new URL("../clients/web/src/main.tsx", import.meta.url), "utf8");
+
+test("the six-module catalogue has unique destinations", () => {
+  const block = source.match(/const MODULES:[\\s\\S]*?= \\[([\\s\\S]*?)\\n\\];/);
+  assert.ok(block, "MODULES catalogue exists");
+  const ids = [...block[1].matchAll(/id: "([^"]+)"/g)].map((match) => match[1]);
+  assert.equal(ids.length, 6);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.deepEqual(ids, ["cephalometry", "photo", "panoramic", "models", "age", "integration"]);
+});
+
+test("home cards and module navigation use the same catalogue", () => {
+  assert.match(source, /MODULES\\.map\\(\\(\\{ id, label, number \\}\\)/);
+  assert.match(source, /MODULES\\.map\\(\\(module\\)/);
+  assert.match(source, /\\{MODULES\\.length\\} herramientas/);
+});
+
+test("module navigation records every non-home destination, including photo", () => {
+  assert.match(source, /type ModuleId = Exclude<Screen, "home">/);
+  assert.match(source, /setVisitedModules\\(\\(previous\\) => previous\\.has\\(next\\) \\? previous : new Set\\(previous\\)\\.add\\(next\\)\\)/);
+  assert.match(source, /visitedModules\\.has\\("photo"\\)/);
+});
