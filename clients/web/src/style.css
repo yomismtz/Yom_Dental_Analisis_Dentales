@@ -2752,3 +2752,20 @@ textarea { width: 100%; }
 .integrated-footer{color:var(--integrated-muted,#66727c)}
 @media(max-width:600px){.integrated-app-identity{gap:8px}.integrated-bird-icon{width:64px;height:64px}.integrated-palette-swatches{flex-wrap:wrap}}
 @media print{.integrated-palette-swatches span{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* Compartir la aplicación con estudiantes */
+.floating-share-button{position:fixed;right:18px;bottom:24px;z-index:1100;width:52px;height:52px;display:grid;place-items:center;padding:0;border:1px solid var(--avis-border);border-radius:50%;background:var(--avis-plum);color:#fff;box-shadow:0 8px 24px rgba(25,35,45,.22);font-size:27px;line-height:1;cursor:pointer}
+.floating-share-button:hover{background:var(--avis-primary);transform:translateY(-2px)}
+.share-backdrop{position:fixed;inset:0;z-index:2200;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(20,28,35,.58);backdrop-filter:blur(4px)}
+.share-dialog{position:relative;width:min(100%,560px);max-height:min(88dvh,760px);overflow:auto;padding:30px;border:1px solid var(--avis-border);border-radius:20px;background:var(--avis-surface);color:var(--avis-plum);box-shadow:0 24px 80px rgba(0,0,0,.25)}
+.share-close{position:absolute;top:12px;right:12px;width:36px;height:36px;padding:0;border-radius:50%;font-size:24px}
+.share-eyebrow{margin:0 0 8px;color:var(--avis-accent);font-size:10px;font-weight:800;letter-spacing:.14em}
+.share-dialog h2{margin:0 40px 12px 0;font-size:26px;color:var(--avis-plum)}
+.share-dialog>p:not(.share-eyebrow){font-size:13px;line-height:1.7;color:var(--avis-muted)}
+.share-dialog .share-disclaimer{padding:11px 13px;border-left:3px solid var(--avis-accent);border-radius:8px;background:var(--avis-soft)}
+.share-link-label{display:block;margin:18px 0 6px;font-size:12px;font-weight:800}
+.share-link-input{width:100%;min-width:0;padding:11px;border:1px solid var(--avis-border);border-radius:9px;background:var(--avis-background);color:var(--avis-plum);font:inherit;font-size:12px}
+.share-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.share-actions button{flex:1;min-width:140px}
+.share-status{margin:12px 0 0;font-size:12px;color:var(--avis-primary)}
+@media(max-width:600px){.floating-share-button{right:14px;bottom:16px;width:48px;height:48px}.share-dialog{padding:24px 18px 20px;border-radius:18px}.share-dialog h2{font-size:23px}}
