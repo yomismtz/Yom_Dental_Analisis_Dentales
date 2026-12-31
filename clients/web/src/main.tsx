@@ -86,6 +86,8 @@ function App() {
   const [reportFormat, setReportFormat] = useState<"pdf" | "png" | "jpeg">("pdf");
   const [paletteAudioNotice, setPaletteAudioNotice] = useState("");
   const [birdInfoOpen, setBirdInfoOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareNotice, setShareNotice] = useState("");
   const [paletteId, setPaletteId] = useState("colibri");
   const [fontSize, setFontSize] = useState(16);
   const [fontChoice, setFontChoice] = useState("inter");
@@ -516,6 +518,35 @@ function App() {
     navigateModule("home");
   }
 
+  const shareUrl = "https://yom-dental-analisis-dentales-git-fix-audit-stab-77e8dc-yomismtz.vercel.app";
+  const shareText = "Yom Dental · Análisis Dentales. Entorno académico de apoyo para explorar análisis fotográfico, cefalométrico, panorámico, de modelos y de edad/maduración, además de integrar informes. Los resultados requieren revisión profesional y no sustituyen el diagnóstico clínico.";
+
+  async function shareApplication() {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "Yom Dental · Análisis Dentales", text: shareText, url: shareUrl });
+        setShareNotice("Se abrió el menú para compartir.");
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+        setShareNotice("Enlace copiado. Ya puedes enviarlo a tus alumnos.");
+      } else {
+        setShareNotice("Copia el enlace que aparece abajo para compartirlo.");
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") return;
+      setShareNotice("No se pudo compartir automáticamente. Copia el enlace manualmente.");
+    }
+  }
+
+  async function copyShareLink() {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setShareNotice("Enlace copiado al portapapeles.");
+    } catch {
+      setShareNotice("Selecciona y copia el enlace mostrado.");
+    }
+  }
+
   return (
     <main className="shell">
       <header className="topbar">
@@ -840,6 +871,27 @@ function App() {
           </div>
         </section>
       </div>
+      <button type="button" className="floating-share-button" aria-label="Compartir Yom Dental" title="Compartir Yom Dental" onClick={() => { setShareNotice(""); setShareOpen(true); }}>
+        <span aria-hidden="true">↗</span>
+      </button>
+      {shareOpen && createPortal((
+        <div className="share-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShareOpen(false); }}>
+          <section className="share-dialog" role="dialog" aria-modal="true" aria-labelledby="share-dialog-title">
+            <button type="button" className="share-close" aria-label="Cerrar ventana de compartir" onClick={() => setShareOpen(false)}>×</button>
+            <p className="share-eyebrow">RECURSO ACADÉMICO</p>
+            <h2 id="share-dialog-title">Comparte Yom Dental</h2>
+            <p>Yom Dental · Análisis Dentales es una plataforma web de apoyo académico que reúne herramientas para el análisis fotográfico, cefalométrico, panorámico, de modelos dentales y de edad y maduración. Permite organizar observaciones, revisar mediciones y generar informes con una identidad visual adaptable.</p>
+            <p className="share-disclaimer">Está diseñada para actividades de enseñanza y aprendizaje. Los resultados deben ser revisados por el profesional responsable; la aplicación no sustituye el diagnóstico ni el criterio clínico. Para proteger la privacidad, utiliza imágenes ficticias o desidentificadas.</p>
+            <label className="share-link-label" htmlFor="yomdental-share-link">Enlace para tus alumnos</label>
+            <input id="yomdental-share-link" className="share-link-input" readOnly value={shareUrl} onFocus={(event) => event.currentTarget.select()} />
+            <div className="share-actions">
+              <button type="button" className="primary" onClick={shareApplication}>Compartir enlace</button>
+              <button type="button" className="secondary" onClick={copyShareLink}>Copiar enlace</button>
+            </div>
+            {shareNotice && <p className="share-status" role="status">{shareNotice}</p>}
+          </section>
+        </div>
+      ), document.body)}
       <footer className="yomdental-footer">
         <strong>YomDental</strong> · Este sistema fue generado por la Dra. Yomira Salgado Martínez
         <span>Cirujano Dentista · Especialidad en Ortodoncia · Maestría en Ciencias Odontológicas · Doctorado en Educación</span>
