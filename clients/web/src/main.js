@@ -59,3 +59,44 @@ document.querySelectorAll('[data-sound]').forEach(btn=>btn.addEventListener('cli
   activeAudio=new Audio(raw(b.audio));
   activeAudio.play().catch(()=>{btn.textContent='Audio no disponible';});
 }));
+
+
+// Galería de personajes: 30 aves y sus ilustraciones dentales disponibles.
+const characterRoot = 'https://raw.githubusercontent.com/yomismtz/Yom_Dental_Analisis_Dentales_VERCEL/feature/personajes-dentistas-aves/';
+const assetUrl = path => characterRoot + path.split('/').map(encodeURIComponent).join('/');
+async function renderDentistCharacters(){
+  try {
+    const response = await fetch(assetUrl('assets/personajes/dentistas_con_aves/catalogo_personajes.json'));
+    if (!response.ok) throw new Error('No se pudo cargar el catálogo');
+    const catalog = await response.json();
+    const section = document.createElement('section');
+    section.className = 'character-section';
+    section.innerHTML = `
+      <div class="character-heading">
+        <p class="eyebrow">COLECCIÓN ESPECIAL</p>
+        <h2>Dentistas y sus aves</h2>
+        <p>30 identidades de aves con las ilustraciones de dentistas disponibles.</p>
+      </div>
+      <div class="character-grid"></div>`;
+    const grid = section.querySelector('.character-grid');
+    catalog.characters.forEach(character => {
+      const card = document.createElement('article');
+      card.className = 'character-card';
+      const portrait = character.dentist_image || character.bird_image;
+      const image = document.createElement('img');
+      image.src = assetUrl(portrait);
+      image.alt = character.dentist_image ? 'Dentista con ' + character.name : 'Ave: ' + character.name;
+      image.loading = 'lazy';
+      const heading = document.createElement('h3');
+      heading.textContent = character.name;
+      const note = document.createElement('p');
+      note.textContent = character.dentist_image ? 'Dentista + ave' : 'Ave · ilustración de dentista pendiente';
+      card.append(image, heading, note);
+      grid.append(card);
+    });
+    document.querySelector('.shell').append(section);
+  } catch (error) {
+    console.error('Galería de personajes:', error);
+  }
+}
+renderDentistCharacters();
