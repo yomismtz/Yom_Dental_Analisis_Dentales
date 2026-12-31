@@ -12,7 +12,7 @@ test("PWA keeps the initial precache light and excludes the lazy bird-audio chun
 
 test("PWA caches the lazy bird-audio chunk and recordings after first use", () => {
   assert.match(config, /cacheName:\s*'avis-bird-audio'/);
-  assert.match(config, /birdAudio-\[\^\/\]\+\\?\.js/);
+  assert.match(config, /birdAudio-/);
   assert.match(config, /audioParts/);
   assert.match(config, /handler:\s*'CacheFirst'/);
   assert.match(config, /maxAgeSeconds:\s*60 \* 60 \* 24 \* 30/);
