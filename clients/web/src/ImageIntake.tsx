@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 
 type Props = { onChange: (event: React.ChangeEvent<HTMLInputElement>) => void; label: string; backgroundRemoval?: boolean };
-type Adjustments = { zoom: number; x: number; y: number; contrast: number; saturation: number; sharpness: number };
+type Adjustments = { zoom: number; x: number; y: number; brightness: number; contrast: number; saturation: number; sharpness: number };
 
-const initial: Adjustments = { zoom: 1, x: 0, y: 0, contrast: 100, saturation: 100, sharpness: 0 };
+const initial: Adjustments = { zoom: 1, x: 0, y: 0, brightness: 100, contrast: 100, saturation: 100, sharpness: 0 };
 
-export default function ImageIntake({ onChange, label, backgroundRemoval = false }: Props) {
+export default function ImageIntake({ onChange, label, backgroundRemoval = true }: Props) {
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -112,7 +112,7 @@ export default function ImageIntake({ onChange, label, backgroundRemoval = false
       canvas.height = Math.max(1, Math.round(cropHeight));
       const context = canvas.getContext("2d");
       if (!context) return;
-      context.filter = `contrast(${adjust.contrast}%) saturate(${adjust.saturation}%)`;
+      context.filter = `brightness(${adjust.brightness}%) contrast(${adjust.contrast}%) saturate(${adjust.saturation}%)`;
       context.drawImage(base, sx, sy, cropWidth, cropHeight, 0, 0, canvas.width, canvas.height);
     };
     image.src = sourceUrl;
@@ -151,7 +151,7 @@ export default function ImageIntake({ onChange, label, backgroundRemoval = false
       output.height = Math.max(1, Math.round(cropHeight));
       const ctx = output.getContext("2d", { willReadFrequently: true });
       if (!ctx) throw new Error("No se pudo generar la imagen ajustada.");
-      ctx.filter = `contrast(${adjust.contrast}%) saturate(${adjust.saturation}%)`;
+      ctx.filter = `brightness(${adjust.brightness}%) contrast(${adjust.contrast}%) saturate(${adjust.saturation}%)`;
       ctx.drawImage(base, sx, sy, cropWidth, cropHeight, 0, 0, output.width, output.height);
       if (adjust.sharpness > 0) {
         const original = ctx.getImageData(0, 0, output.width, output.height);
@@ -237,9 +237,10 @@ export default function ImageIntake({ onChange, label, backgroundRemoval = false
         <div className="point-actions">
           <button type="button" className="secondary" onClick={() => setRotation(v => (v + 270) % 360)}>↶ Girar -90°</button>
           <button type="button" className="secondary" onClick={() => setRotation(v => (v + 90) % 360)}>↷ Girar +90°</button>
+          <button type="button" className="secondary" onClick={() => setAdjust(v => ({...v, x:0, y:0}))}>Centrar imagen</button>
           <button type="button" className="secondary" onClick={() => {setRotation(0);setAdjust(initial);}}>Restablecer</button>
         </div>
-        {backgroundRemoval && <div className="point-controls">
+        <div className="point-controls">
           <label className="visual-field"><span><input type="checkbox" checked={removeBackground} onChange={e=>setRemoveBackground(e.target.checked)} /> Eliminar fondo y guardar transparencia</span></label>
           {removeBackground && <>
             <label className="visual-field"><span>Detección del fondo</span><select value={backgroundMode} onChange={e=>setBackgroundMode(e.target.value as "auto"|"color")}><option value="auto">Automática · analizar bordes y sombras</option><option value="color">Por color seleccionado</option></select></label>
@@ -248,18 +249,19 @@ export default function ImageIntake({ onChange, label, backgroundRemoval = false
             <label className="visual-field"><span>Suavizado de sombras y bordes: {backgroundFeather}</span><input type="range" min="8" max="100" value={backgroundFeather} onChange={e=>setBackgroundFeather(Number(e.target.value))}/></label>
             <p className="clinical-note">Se eliminan zonas similares al fondo conectadas con los bordes, para ayudar a conservar las superficies claras interiores. Revisa la imagen antes de aplicarla.</p>
           </>}
-        </div>}
+        </div>
         <div className="image-editor-controls">
           {([
             ["Recorte / zoom","zoom",1,3,.05],
             ["Desplazar recorte horizontal","x",-100,100,1],
             ["Desplazar recorte vertical","y",-100,100,1],
+            ["Brillo","brightness",50,160,1],
             ["Contraste","contrast",50,180,1],
             ["Saturación","saturation",0,200,1],
             ["Nitidez","sharpness",0,100,1],
           ] as const).map(([title,key,min,max,step]) => <label key={key} className="visual-field"><span>{title}: {adjust[key]}{key==="zoom"?"×":key==="contrast"||key==="saturation"?"%":""}</span><input type="range" min={min} max={max} step={step} value={adjust[key]} onChange={e=>setAdjust(v=>({...v,[key]:Number(e.target.value)}))}/></label>)}
         </div>
-        <p className="clinical-note">El recorte y los ajustes se guardan en una copia. Para conservar la apariencia diagnóstica original, evita exagerar nitidez, contraste o saturación.</p>
+        <p className="clinical-note">El recorte, centrado, brillo, contraste, saturación y nitidez se guardan en una copia. La eliminación de fondo está disponible en todos los campos de imagen. En fotografías y radiografías clínicas, conserva también el archivo original: los ajustes visuales pueden modificar la apariencia de hallazgos y no deben sustituir la imagen diagnóstica sin editar.</p>
         {cameraError && <p className="error-text" role="alert">{cameraError}</p>}
         <div className="point-actions"><button type="button" className="primary" disabled={processing} onClick={applyAndUpload}>{processing?"Procesando…":"Aplicar ajustes y subir"}</button><button type="button" className="secondary" disabled={processing} onClick={closeEditor}>Cancelar</button></div>
       </div>
