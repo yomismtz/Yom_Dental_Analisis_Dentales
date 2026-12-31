@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - fix/audit-stabilization-2026-12
+      - feature/hero-dentista-paleta-original
     paths:
       - "clients/web/**"
       - "tests/**"
