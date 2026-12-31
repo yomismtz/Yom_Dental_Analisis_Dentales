@@ -39,3 +39,12 @@ test("report-generation dependencies are deferred until export", () => {
   assert.ok(source.includes('import("./reportImage")'));
   assert.doesNotMatch(source, /import\s+\{[^}]*buildPhotoReportPdf[^}]*\}\s+from\s+["']\.\/pdfReport["']/);
 });
+
+test("Android/browser Back restores the previous SPA module instead of leaving the app", () => {
+  assert.match(source, /window\.history\.replaceState\([\s\S]*screen: "home"/);
+  assert.match(source, /window\.addEventListener\("popstate", handlePopState\)/);
+  assert.match(source, /const candidate = event\.state\?\.screen as Screen \| undefined/);
+  assert.match(source, /setScreen\(next\)/);
+  assert.match(source, /window\.history\.pushState\([\s\S]*screen: next/);
+  assert.match(source, /function returnHome\(\) \{\s*navigateModule\("home"\);\s*\}/);
+});
