@@ -133,11 +133,12 @@ function normalizedGain(buffer: AudioBuffer, start = 0, duration = buffer.durati
   }
   if (!activeSamples || !peak) return 1;
   const rms = Math.sqrt(sumSquares / activeSamples);
-  const targetRms = 0.1585; // approximately -16 dBFS
+  // Match the active-signal RMS of every bird call to the same target
+  // (-20 dBFS). Peak control is handled by the shared compressor below.
+  const targetRms = 0.1;
   const rmsGain = targetRms / rms;
-  const peakCeilingGain = 0.89 / peak;
-  // Avoid excessive amplification of recordings whose source is mostly noise.
-  return Math.max(0.25, Math.min(rmsGain, peakCeilingGain, 10));
+  // Keep silent/noisy source files from receiving unbounded amplification.
+  return Math.max(0.05, Math.min(rmsGain, 24));
 }
 
 function playBuffer(context: AudioContext, buffer: AudioBuffer, start: number, duration: number, gainValue: number): void {
@@ -146,11 +147,12 @@ function playBuffer(context: AudioContext, buffer: AudioBuffer, start: number, d
   const limiter = context.createDynamicsCompressor();
   source.buffer = buffer;
   gain.gain.value = gainValue;
-  limiter.threshold.value = -2;
-  limiter.knee.value = 2;
-  limiter.ratio.value = 16;
-  limiter.attack.value = 0.002;
-  limiter.release.value = 0.18;
+  // Shared peak control prevents louder transients from clipping after RMS matching.
+  limiter.threshold.value = -20;
+  limiter.knee.value = 8;
+  limiter.ratio.value = 12;
+  limiter.attack.value = 0.003;
+  limiter.release.value = 0.25;
   source.connect(gain);
   gain.connect(limiter);
   limiter.connect(context.destination);
