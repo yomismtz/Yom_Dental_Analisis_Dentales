@@ -882,7 +882,7 @@ function App() {
             <h2 id="share-dialog-title">Comparte Yom Dental</h2>
             <p>Yom Dental · Análisis Dentales es una plataforma web de apoyo académico que reúne herramientas para el análisis fotográfico, cefalométrico, panorámico, de modelos dentales y de edad y maduración. Permite organizar observaciones, revisar mediciones y generar informes con una identidad visual adaptable.</p>
             <p className="share-disclaimer">Está diseñada para actividades de enseñanza y aprendizaje. Los resultados deben ser revisados por el profesional responsable; la aplicación no sustituye el diagnóstico ni el criterio clínico. Para proteger la privacidad, utiliza imágenes ficticias o desidentificadas.</p>
-            <label className="share-link-label" htmlFor="yomdental-share-link">Enlace para tus alumnos</label>
+            <label className="share-link-label" htmlFor="yomdental-share-link">Enlace para compartir</label>
             <input id="yomdental-share-link" className="share-link-input" readOnly value={shareUrl} onFocus={(event) => event.currentTarget.select()} />
             <div className="share-actions">
               <button type="button" className="primary" onClick={shareApplication}>Compartir enlace</button>
