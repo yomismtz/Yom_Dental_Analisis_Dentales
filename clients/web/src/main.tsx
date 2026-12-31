@@ -523,7 +523,7 @@ function App() {
     navigateModule("home");
   }
 
-  const shareUrl = "https://yom-dental-analisis-dentales-git-fix-audit-stab-77e8dc-yomismtz.vercel.app";
+  const shareUrl = "https://yom-dental-analisis-dentales.vercel.app";
   const shareText = "Yom Dental · Análisis Dentales. Entorno académico de apoyo para explorar análisis fotográfico, cefalométrico, panorámico, de modelos y de edad/maduración, además de integrar informes. Los resultados requieren revisión profesional y no sustituyen el diagnóstico clínico.";
 
   async function shareApplication() {
