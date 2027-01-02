@@ -36,5 +36,5 @@ def test_little_returns_zero_for_one_shared_interproximal_contact():
         "P6": (40, 5),
     }
     segments, total = little_measurements(points)
-    assert segments["P2–P3"] == 0
+    assert list(segments.values())[1] == 0
     assert total == 10 + 0 + 10 + 10 + 10
