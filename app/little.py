@@ -6,26 +6,36 @@ from PySide6.QtWidgets import (QDialog, QGraphicsView, QGraphicsScene, QLabel, Q
     QComboBox, QVBoxLayout, QHBoxLayout, QSplitter, QTableWidget, QTableWidgetItem,
     QHeaderView, QDialogButtonBox, QTextEdit, QFormLayout, QMessageBox)
 
+# Seis puntos anatómicos consecutivos en los dientes anteriores.
+# Cada punto se coloca sobre el contacto anatómico correspondiente; dos puntos
+# pueden compartir exactamente la misma coordenada.
 CONTACTS = [
-    ("P1", "Referencia en el sector del canino derecho"),
-    ("P2", "Referencia entre lateral y central derechos"),
-    ("P3", "Referencia interincisiva derecha"),
-    ("P4", "Referencia interincisiva izquierda"),
-    ("P5", "Referencia entre central y lateral izquierdos"),
-    ("P6", "Referencia en el sector del canino izquierdo"),
+    ("P1", "Punto de contacto del canino derecho"),
+    ("P2", "Punto de contacto del lateral derecho"),
+    ("P3", "Punto de contacto del central derecho"),
+    ("P4", "Punto de contacto del central izquierdo"),
+    ("P5", "Punto de contacto del lateral izquierdo"),
+    ("P6", "Punto de contacto del canino izquierdo"),
 ]
+# Los cinco desplazamientos interproximales consecutivos del índice de Little.
 SEGMENTS = [
-    ("P1–P2", "P1", "P2"), ("P2–P3", "P2", "P3"),
-    ("P3–P4", "P3", "P4"), ("P4–P5", "P4", "P5"),
-    ("P5–P6", "P5", "P6"),
+    ("Canino der. – lateral der.", "P1", "P2"),
+    ("Lateral der. – central der.", "P2", "P3"),
+    ("Entre centrales", "P3", "P4"),
+    ("Central izq. – lateral izq.", "P4", "P5"),
+    ("Lateral izq. – canino izq.", "P5", "P6"),
 ]
 
 def little_measurements(points):
     measures = {}
     for label, first, second in SEGMENTS:
         if first in points and second in points:
-            measures[label] = math.hypot(points[second][0]-points[first][0],
-                                         points[second][1]-points[first][1])
+            # Distancia euclidiana entre los dos puntos anatómicos que delimitan
+            # cada desplazamiento. Si coinciden (contacto compartido), el valor
+            # correcto es exactamente 0; no se debe descartar ni duplicar el punto.
+            dx = points[second][0] - points[first][0]
+            dy = points[second][1] - points[first][1]
+            measures[label] = 0.0 if dx == 0 and dy == 0 else math.hypot(dx, dy)
     return measures, sum(measures.values()) if len(measures) == 5 else None
 
 class LittleCanvas(QGraphicsView):
@@ -120,11 +130,11 @@ class LittleDialog(QDialog):
         self.status = QComboBox()
         self.status.addItems(["Pendiente", "En proceso", "Completo"])
         self.status.setCurrentText(self.existing.get("status", "Pendiente"))
-        self.hint = QLabel("Selecciona un contacto, activa colocación y haz clic en la imagen. Rueda para zoom; arrastra para desplazarte.")
+        self.hint = QLabel("Coloca cada punto en el contacto anatómico del diente correspondiente. Dos puntos pueden coincidir si comparten el mismo contacto; su desplazamiento será 0. Rueda para zoom; arrastra para desplazarte.")
         self.hint.setWordWrap(True)
         self.progress = QLabel()
         self.table = QTableWidget(5, 2)
-        self.table.setHorizontalHeaderLabels(["Segmento", "Distancia relativa (px)"])
+        self.table.setHorizontalHeaderLabels(["Espacio / desplazamiento interproximal", "Medida (px)"])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.total = QLabel()
@@ -171,8 +181,9 @@ class LittleDialog(QDialog):
         buttons.rejected.connect(self.reject)
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel(
-            "Little suma cinco desplazamientos entre seis referencias de contacto de los seis dientes anteriores. "
-            "Las distancias se expresan en píxeles relativos; no equivalen a milímetros."
+            "Little suma cinco desplazamientos en línea recta entre los puntos anatómicos de contacto de los seis dientes anteriores. "
+            "Si dos puntos comparten la misma ubicación, ese segmento mide 0 px. "
+            "Las medidas son relativas a la imagen y no equivalen a milímetros sin calibración."
         ))
         layout.addWidget(splitter, 1)
         layout.addWidget(buttons)
