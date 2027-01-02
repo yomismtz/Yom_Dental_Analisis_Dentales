@@ -24,3 +24,17 @@ def test_little_returns_zero_for_coincident_contacts():
     points = {key: (10, 10) for key in ("P1", "P2", "P3", "P4", "P5", "P6")}
     segments, total = little_measurements(points)
     assert total == 0
+
+
+def test_little_returns_zero_for_one_shared_interproximal_contact():
+    points = {
+        "P1": (0, 0),
+        "P2": (10, 5),
+        "P3": (10, 5),  # P2 y P3 comparten exactamente el mismo punto
+        "P4": (20, 5),
+        "P5": (30, 5),
+        "P6": (40, 5),
+    }
+    segments, total = little_measurements(points)
+    assert segments["P2–P3"] == 0
+    assert total == 10 + 0 + 10 + 10 + 10
